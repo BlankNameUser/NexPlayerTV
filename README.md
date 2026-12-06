@@ -1,9 +1,12 @@
 # NexPlayerTV
 
-NexPlayer for Google TV — a customized VLC-based video player for Android TV,
-built to play movies and series stored on a home router's SMB share.
+NexPlayer for Google TV — a personal VLC-based video player for Android TV,
+focused on playing movies and series from an SMB share. It does the SMB part
+well — auto-discovery on the LAN, browsing with real libVLC, saved logins —
+instead of the fancy extras other players pile on.
 
-The library lives on a Cudy router with an external USB SSD shared over SMB.
+This is a personal project, so it may not meet everyone's requirements.
+
 NexPlayerTV auto-discovers the server on your Wi-Fi, signs in once, remembers
 the login, and plays everything with real VLC codecs — 1080p series, 4K HDR
 movies — through a clean Leanback home screen made for the TV.
@@ -47,7 +50,11 @@ suffix is gone — and the TV home About card shows "v1.1".
 - Engine: prebuilt libVLC **3.6.5** AAR (`org.videolan.android:libvlc-all:3.6.5`, VLC 3.0.22) — real VLC codecs, all formats kept.
 - SMB discovery: JCIFS-ng 2.1.10 (discovery only); browsing is libVLC.
 - TV: Leanback 1.0.0. Language: Java · AGP 8.5.2 · compileSdk / targetSdk 34 · minSdk 21.
-- Tested on Haier Matrixx TV EE, S80 Series, 2 GB RAM, native 4K.
+- Tested on a 4K Android TV.
+
+## Troubleshooting
+
+- **No sound?** Go to Settings → Audio output and change it to **OpenSL ES**.
 
 ## Build
 

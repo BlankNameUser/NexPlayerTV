@@ -11,8 +11,8 @@ versionCode **7**, signed with the new NexPlayer release key.
   `c30eba4ef96ca8a79d57c490249c3ba9d5b3b14f6257f65b6242ebec87353da9`
 - Build logs: `build-final-tv.log` (BUILD SUCCESSFUL in 29 s),
   `build-final-phone.log` (BUILD SUCCESSFUL in 48 s), 0 `error:` lines.
-- Not tested on a real device — no device on this VM. Neel tests on
-  his Haier (TV) and phone.
+- Not tested on a real device — no device on this VM. Testing is done on
+  the TV (TV) and phone.
 
 Everything in tv6 is in here unchanged (SIGN IN icon next to the text,
 SMB setup focus that actually lands, pair with no outline trace,
@@ -43,7 +43,7 @@ LibVLC in `VlcSmb` is untouched; browsing decodes no frames):
    (VLC's else branch, also the fallback on any read failure).
    Specs are read from `/proc/cpuinfo` (+
    `/sys/devices/system/cpu/cpu0/cpufreq/cpuinfo_max_freq`, falling back
-   to the largest `cpu MHz` line). On Neel's Haier (quad-core, >1.2 GHz)
+   to the largest `cpu MHz` line). On the TV (quad-core, >1.2 GHz)
    this returns 1 — VLC's own default for a fast device.
 2. `--avcodec-skip-frame 0` and `--avcodec-skip-idct 0` — frame skip
    stays OFF, VLC's default when its frame-skip pref is off. Skipping
@@ -173,7 +173,7 @@ The first `assembleTvRelease` FAILED at `lintVitalTvRelease` (debug
 builds never run it): `ResourceCycle` — the TV selectors
 `btn_pair_left.xml`, `btn_pair_right.xml`, `field_bg.xml` each
 referenced a nine-patch PNG **of the same resource name**
-(`@drawable/btn_pair_left` etc.). On the Haier the density-qualified
+(`@drawable/btn_pair_left` etc.). On the TV the density-qualified
 PNG won at runtime, so tv4–tv6 worked and the selectors were
 effectively dead there; on any other density the selector would
 reference itself. Fix: the three selector XMLs are DELETED. The
@@ -240,9 +240,9 @@ on the release build now.
 - Nothing pushed to GitHub. The repo still holds the v17 phone
   state; a fresh snapshot push (new key is NOT in the repo — the
   keystore/properties live outside the source tree) is a separate
-  decision for Neel.
+  decision for the author.
 
-## Test checklist for Neel (Haier + phone)
+## Test checklist (the TV + phone)
 
 Install with `adb install -r nexplayer-1.0-tv-release.apk` (TV) /
 `nexplayer-1.0-phone-release.apk` (phone). NOTE: this is the first
@@ -253,7 +253,7 @@ signature will NOT install over the debug build — Android refuses
 a signature change. Uninstall the debug NexPlayer first, then
 install v1.0. Saved logins / favorites / history live in app data
 and will be lost on uninstall; the SMB server itself is unaffected
-— just sign in again once. If Neel wants to keep his data, the
+— just sign in again once. If the author wants to keep his data, the
 alternative is to keep using the tv6 debug build; the release build
 is the final one going forward.) (b) Play Protect may show its
 "App scan recommended" prompt once for the new signing key — tap
