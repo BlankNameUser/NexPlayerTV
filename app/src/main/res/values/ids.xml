@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- IDs for views that exist only in the TV layouts, referenced from
+     shared code (BrowserActivity — the "Last played" chip). Declared
+     here so R.id.* exists in BOTH flavors: on the phone findViewById
+     returns null and the TV-only code paths are skipped. (The TV
+     layout's @+id creates the same resource — no conflict.) -->
+<resources>
+    <item name="lastPlayedChip" type="id"/>
+    <item name="lastPlayedText" type="id"/>
+</resources>

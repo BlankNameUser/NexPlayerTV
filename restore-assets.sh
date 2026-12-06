@@ -1,0 +1,41 @@
+#!/bin/bash
+# Restores the binary assets stored base64-encoded in binary-assets/
+# (launcher icons, TV banner, nine-patch focus assets, Gradle wrapper jar)
+# back into the project tree. Run once after cloning, before building.
+set -e
+cd "$(dirname "$0")"
+decode() { mkdir -p "$(dirname "$2")"; base64 -d "binary-assets/$1" > "$2"; }
+decode "app/src/main/res/drawable/ic_launcher_background.png.b64" "app/src/main/res/drawable/ic_launcher_background.png"
+decode "app/src/main/res/drawable/ic_launcher_foreground.png.b64" "app/src/main/res/drawable/ic_launcher_foreground.png"
+decode "app/src/main/res/mipmap-hdpi/ic_launcher.png.b64" "app/src/main/res/mipmap-hdpi/ic_launcher.png"
+decode "app/src/main/res/mipmap-mdpi/ic_launcher.png.b64" "app/src/main/res/mipmap-mdpi/ic_launcher.png"
+decode "app/src/main/res/mipmap-xhdpi/ic_launcher.png.b64" "app/src/main/res/mipmap-xhdpi/ic_launcher.png"
+decode "app/src/main/res/mipmap-xxhdpi/ic_launcher.png.b64" "app/src/main/res/mipmap-xxhdpi/ic_launcher.png"
+decode "app/src/main/res/mipmap-xxxhdpi/ic_launcher.png.b64" "app/src/main/res/mipmap-xxxhdpi/ic_launcher.png"
+decode "app/src/tv/res/drawable/tv_banner.png.b64" "app/src/tv/res/drawable/tv_banner.png"
+decode "app/src/tv/res/drawable/welcome_icon.png.b64" "app/src/tv/res/drawable/welcome_icon.png"
+decode "app/src/tv/res/drawable-night-xhdpi/btn_pair_right.9.png.b64" "app/src/tv/res/drawable-night-xhdpi/btn_pair_right.9.png"
+decode "app/src/tv/res/drawable-night-xhdpi/btn_pair_right_focused.9.png.b64" "app/src/tv/res/drawable-night-xhdpi/btn_pair_right_focused.9.png"
+decode "app/src/tv/res/drawable-night-xhdpi/btn_tv_white.9.png.b64" "app/src/tv/res/drawable-night-xhdpi/btn_tv_white.9.png"
+decode "app/src/tv/res/drawable-night-xhdpi/btn_tv_white_focused.9.png.b64" "app/src/tv/res/drawable-night-xhdpi/btn_tv_white_focused.9.png"
+decode "app/src/tv/res/drawable-night-xhdpi/field_bg.9.png.b64" "app/src/tv/res/drawable-night-xhdpi/field_bg.9.png"
+decode "app/src/tv/res/drawable-night-xhdpi/field_bg_focused.9.png.b64" "app/src/tv/res/drawable-night-xhdpi/field_bg_focused.9.png"
+decode "app/src/tv/res/drawable-night-xhdpi/tv_card.9.png.b64" "app/src/tv/res/drawable-night-xhdpi/tv_card.9.png"
+decode "app/src/tv/res/drawable-night-xhdpi/tv_card_focused.9.png.b64" "app/src/tv/res/drawable-night-xhdpi/tv_card_focused.9.png"
+decode "app/src/tv/res/drawable-xhdpi/brand_badge.png.b64" "app/src/tv/res/drawable-xhdpi/brand_badge.png"
+decode "app/src/tv/res/drawable-xhdpi/btn_pair_left.9.png.b64" "app/src/tv/res/drawable-xhdpi/btn_pair_left.9.png"
+decode "app/src/tv/res/drawable-xhdpi/btn_pair_left_focused.9.png.b64" "app/src/tv/res/drawable-xhdpi/btn_pair_left_focused.9.png"
+decode "app/src/tv/res/drawable-xhdpi/btn_pair_right.9.png.b64" "app/src/tv/res/drawable-xhdpi/btn_pair_right.9.png"
+decode "app/src/tv/res/drawable-xhdpi/btn_pair_right_focused.9.png.b64" "app/src/tv/res/drawable-xhdpi/btn_pair_right_focused.9.png"
+decode "app/src/tv/res/drawable-xhdpi/btn_tv_primary.9.png.b64" "app/src/tv/res/drawable-xhdpi/btn_tv_primary.9.png"
+decode "app/src/tv/res/drawable-xhdpi/btn_tv_primary_focused.9.png.b64" "app/src/tv/res/drawable-xhdpi/btn_tv_primary_focused.9.png"
+decode "app/src/tv/res/drawable-xhdpi/btn_tv_white.9.png.b64" "app/src/tv/res/drawable-xhdpi/btn_tv_white.9.png"
+decode "app/src/tv/res/drawable-xhdpi/btn_tv_white_focused.9.png.b64" "app/src/tv/res/drawable-xhdpi/btn_tv_white_focused.9.png"
+decode "app/src/tv/res/drawable-xhdpi/field_bg.9.png.b64" "app/src/tv/res/drawable-xhdpi/field_bg.9.png"
+decode "app/src/tv/res/drawable-xhdpi/field_bg_focused.9.png.b64" "app/src/tv/res/drawable-xhdpi/field_bg_focused.9.png"
+decode "app/src/tv/res/drawable-xhdpi/tv_card.9.png.b64" "app/src/tv/res/drawable-xhdpi/tv_card.9.png"
+decode "app/src/tv/res/drawable-xhdpi/tv_card_focused.9.png.b64" "app/src/tv/res/drawable-xhdpi/tv_card_focused.9.png"
+decode "app/src/tv/res/drawable-xhdpi/welcome_glyph.png.b64" "app/src/tv/res/drawable-xhdpi/welcome_glyph.png"
+decode "gradle/wrapper/gradle-wrapper.jar.b64" "gradle/wrapper/gradle-wrapper.jar"
+chmod +x gradlew
+echo "Assets restored."

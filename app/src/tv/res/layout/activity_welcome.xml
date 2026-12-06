@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- TV override of the phone layout — v1-tv4, one single minimalist page.
+     v1-tv3 left two things Neel circled in photo 8331:
+     (1) The icon was the full stock icon (white rounded-square card +
+     soft shadow) on a white page — the card's edges/shadow showed
+     against the page, looking pasted on. Now the icon is
+     welcome_glyph.png: the gradient play glyph ONLY, on a transparent
+     background — it melts into the page, light or dark, no card, no
+     shadow, no visible corners at all.
+     (2) CONTINUE was a giant full-width slab. Now it is a COMPACT
+     centered button (280dp, the same width as a home card), using the
+     designed nine-patch btn_primary asset.
+     (3) The page was top-heavy with a big empty bottom half. The
+     whole column is now centred vertically, so the page is balanced.
+     The CONTINUE label was already visible in tv3 — kept. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical" android:gravity="center"
+    android:padding="48dp" android:background="@color/nex_bg">
+    <ImageView android:id="@+id/welcomeIcon"
+        android:layout_width="96dp" android:layout_height="96dp"
+        android:src="@drawable/welcome_glyph"
+        android:contentDescription="NexPlayer icon"/>
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:layout_marginTop="20dp"
+        android:text="@string/welcome_title"
+        android:textSize="28sp" android:textStyle="bold"
+        android:textColor="@color/nex_text"/>
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:layout_marginTop="8dp" android:gravity="center"
+        android:text="@string/welcome_sub"
+        android:textSize="17sp"
+        android:textColor="@color/nex_text_secondary"/>
+    <Button android:id="@+id/btnContinue"
+        android:layout_width="280dp" android:layout_height="56dp"
+        android:layout_marginTop="32dp"
+        android:background="@drawable/btn_primary"
+        android:text="@string/continue_btn"
+        android:textColor="#FFFFFF" android:textSize="20sp" android:textStyle="bold"/>
+</LinearLayout>

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Player icon-button background (v1-tv3): transparent normally, a
+     visible focus pill when the D-pad lands on it. The old background
+     was @android:color/transparent in every state, so even when focus
+     reached the subtitles / audio / aspect / fullscreen / "..." buttons
+     nothing showed it — the controls looked unreachable. Shared with
+     the phone (the default state is identical to before, so the phone
+     UI does not change; the focused state only ever shows under
+     D-pad/keyboard navigation). -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_focused="true">
+        <shape android:shape="rectangle">
+            <corners android:radius="12dp"/>
+            <solid android:color="#33FFFFFF"/>
+            <stroke android:width="2dp" android:color="#FFFFFF"/>
+        </shape>
+    </item>
+    <item android:drawable="@android:color/transparent"/>
+</selector>

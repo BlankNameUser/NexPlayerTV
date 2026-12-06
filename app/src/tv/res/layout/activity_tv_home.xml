@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- TV home container — plain FrameLayout, background is the app page
+     colour (light/dark follow the Settings theme, same as the phone).
+     TV stays clean: no frost, no blur, just the flat surface. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/tvHomeContainer"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/nex_bg" />

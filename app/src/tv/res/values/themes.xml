@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- TV theme — Leanback parent (dark 10-foot styling) with NexPlayer
+         colours. The page background and text follow the saved day/night
+         theme via the night-aware nex_* colours, same as the phone.
+         TV stays clean: no frost, no blur anywhere in the TV flavor. -->
+    <style name="Theme.NexPlayer.Tv" parent="Theme.Leanback">
+        <item name="colorPrimary">@color/nex_blue</item>
+        <item name="colorPrimaryDark">@color/nex_blue_dark</item>
+        <item name="colorAccent">@color/nex_blue</item>
+        <item name="android:windowBackground">@color/nex_bg</item>
+        <item name="android:textColorPrimary">@color/nex_text</item>
+        <item name="android:textColorSecondary">@color/nex_text_secondary</item>
+        <item name="android:statusBarColor">@color/nex_bg</item>
+        <item name="android:navigationBarColor">@color/nex_bg</item>
+        <!-- v1-tv4 (photo 8335): Leanback's title colour is #EEEEEE
+             (made for a dark background) — on our light page the
+             "NexPlayer" wordmark was a ghost. This override keeps
+             Leanback's title font (sans-serif-light, 44sp) and only
+             darkens the colour to nex_title_brand: slightly visible,
+             readable, not loud. -->
+        <item name="browseTitleTextStyle">@style/NexTvTitleText</item>
+    </style>
+
+    <style name="NexTvTitleText" parent="Widget.Leanback.Title.Text">
+        <item name="android:textAppearance">@style/NexTvTitleTextAppearance</item>
+    </style>
+
+    <style name="NexTvTitleTextAppearance" parent="TextAppearance.Leanback.Title">
+        <item name="android:textColor">@color/nex_title_brand</item>
+    </style>
+</resources>

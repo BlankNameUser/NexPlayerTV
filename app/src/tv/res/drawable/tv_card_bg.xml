@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- TV card background — v1-tv4: designed nine-patch PNG assets, NOT
+     XML shapes. Both states are painted from the SAME rounded-rect
+     mask (18dp radius), so their outer silhouettes are byte-identical:
+     the unfocused state has a 1dp hairline drawn inside the outline,
+     the focused state has the 3dp blue ring drawn inside the SAME
+     outline. Root cause of the tv3 corner mismatch (photo 8333): the
+     old XML shapes drew the stroke CENTRED on the path, so the 3dp
+     focused ring stuck out 1.5dp beyond the card while the 1dp
+     hairline stuck out only 0.5dp — the focused card's corners sat
+     higher/tighter than its neighbour's. That cannot happen now. -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_focused="true" android:drawable="@drawable/tv_card_focused" />
+    <item android:drawable="@drawable/tv_card" />
+</selector>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- TV white button — v1.0-tv5: for secondary actions (Details) that
+     used to borrow the card background. Designed nine-patch PNG assets
+     (btn_tv_white), NOT an XML shape: white with a 1dp hairline, and a
+     3dp blue ring when focused — the same ring/hairline weights as the
+     cards and the primary buttons (one system). The focused state is
+     the same outline, so the button never changes size or shape. -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_focused="true" android:drawable="@drawable/btn_tv_white_focused" />
+    <item android:drawable="@drawable/btn_tv_white" />
+</selector>

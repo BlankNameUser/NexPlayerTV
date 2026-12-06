@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- TV primary button — v1-tv4: designed nine-patch PNG assets, NOT an
+     XML shape. The blue pill is 18dp radius (matches the cards — the
+     old XML pill was 24dp); the focused state is the same pill with a
+     white ring drawn INSIDE the same outline, so the button never
+     changes size or shape when focused. -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_focused="true" android:drawable="@drawable/btn_tv_primary_focused" />
+    <item android:drawable="@drawable/btn_tv_primary" />
+</selector>

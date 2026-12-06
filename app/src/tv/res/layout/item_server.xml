@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- TV override of the phone layout: same IDs and structure,
+     only bigger text/targets for the 10-foot UI. No blur, no frost. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:orientation="horizontal" android:gravity="center_vertical"
+    android:paddingStart="24dp" android:paddingEnd="24dp"
+    android:paddingTop="20dp" android:paddingBottom="20dp"
+    android:background="@drawable/tv_card_bg"
+    android:focusable="true">
+    <ImageView android:id="@+id/serverIcon"
+        android:layout_width="56dp" android:layout_height="56dp"
+        android:src="@drawable/ic_server"
+        android:contentDescription="Server"/>
+    <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
+        android:layout_weight="1" android:orientation="vertical"
+        android:layout_marginStart="18dp">
+        <TextView android:id="@+id/serverName"
+            android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:textSize="20sp" android:textStyle="bold"
+            android:textColor="@color/nex_text"
+            android:maxLines="1" android:ellipsize="end"/>
+        <TextView android:id="@+id/serverIp"
+            android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:textSize="16sp" android:textColor="@color/nex_text_secondary"
+            android:maxLines="1" android:ellipsize="end"/>
+    </LinearLayout>
+</LinearLayout>

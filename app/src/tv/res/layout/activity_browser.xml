@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- TV override of the phone layout: same IDs and structure,
+     only bigger text/targets for the 10-foot UI. No blur, no frost.
+     v1-tv3 changes:
+     - Header buttons (Back / view mode / star) now use tv_card_bg
+       (blue focus ring) instead of the plain card_bg. ROOT CAUSE of
+       the tv2 "favorite toast flipping on its own": the header buttons
+       had NO visible focus state, so when D-pad Up moved focus off the
+       list onto the star, nothing showed it — and OK then toggled the
+       favourite, looking like navigation itself flipped it. Now the
+       focused header button always shows the blue ring.
+     - "Last played" chip (feature 7): a small tappable chip under the
+       header, shown only when this folder has a last-played episode.
+       Tapping it resumes that episode. GONE by default; BrowserActivity
+       fills and shows it (TV only — the view does not exist in the
+       phone layout, so the phone is untouched). -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical" android:background="@color/nex_bg">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="horizontal" android:gravity="center_vertical" android:padding="20dp">
+        <ImageButton android:id="@+id/btnBack" android:layout_width="56dp" android:layout_height="56dp"
+            android:background="@drawable/tv_card_bg" android:src="@drawable/ic_back"
+            android:contentDescription="Back"/>
+        <TextView android:id="@+id/tvTitle" android:layout_width="0dp" android:layout_height="wrap_content"
+            android:layout_weight="1" android:layout_marginStart="12dp"
+            android:textSize="24sp" android:textStyle="bold" android:maxLines="1"
+            android:ellipsize="end" android:textColor="@color/nex_text"/>
+        <ImageButton android:id="@+id/btnViewMode" android:layout_width="56dp" android:layout_height="56dp"
+            android:background="@drawable/tv_card_bg" android:src="@drawable/ic_grid"
+            android:contentDescription="Toggle list or grid"/>
+        <ImageButton android:id="@+id/btnPin" android:layout_width="56dp" android:layout_height="56dp"
+            android:layout_marginStart="8dp" android:background="@drawable/tv_card_bg"
+            android:src="@drawable/ic_star" android:contentDescription="Pin to home"/>
+    </LinearLayout>
+    <!-- v1-tv3 feature 7 — "Last played" tab for this folder. Small,
+         clean, under the header (the marked area in photo 8324). -->
+    <LinearLayout android:id="@+id/lastPlayedChip"
+        android:layout_width="wrap_content" android:layout_height="48dp"
+        android:layout_marginStart="20dp" android:layout_marginTop="2dp"
+        android:orientation="horizontal" android:gravity="center_vertical"
+        android:background="@drawable/tv_card_bg"
+        android:paddingStart="14dp" android:paddingEnd="16dp"
+        android:focusable="true" android:clickable="true"
+        android:visibility="gone"
+        android:contentDescription="Last played episode — tap to resume">
+        <ImageView android:layout_width="22dp" android:layout_height="22dp"
+            android:src="@drawable/ic_history" android:tint="@color/nex_blue"
+            android:contentDescription="Last played"/>
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:text="Last played" android:textSize="15sp" android:textStyle="bold"
+            android:textColor="@color/nex_blue"/>
+        <TextView android:id="@+id/lastPlayedText"
+            android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_marginStart="8dp"
+            android:textSize="16sp"
+            android:textColor="@color/nex_text"
+            android:maxLines="1" android:ellipsize="end"/>
+    </LinearLayout>
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/mediaList"
+        android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
+        android:padding="20dp" android:clipToPadding="false"/>
+    <TextView android:id="@+id/emptyView"
+        android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:layout_gravity="center" android:visibility="gone"
+        android:text="Nothing here yet" android:textSize="20sp"
+        android:textColor="@color/nex_text_secondary"/>
+    <!-- v11 fix 1: explicit "Sign in" action on the error screen, so
+         the user can retry with credentials even if the sign-in dialog
+         was dismissed. Hidden unless a listing failed needing creds. -->
+    <!-- v1-tv6 (Bug 1): the key glyph used to be a drawableStart —
+         pinned to the button's start edge while the text centred, so a
+         wide button showed a big empty gap between icon and text
+         (photo 8343). The icon is now part of the centred text itself
+         (TvUtil.setKeyIconText, shared code) — one centred unit, icon
+         right next to "SIGN IN". drawableStart removed. Shadow kill:
+         no framework elevation shadow on this button. -->
+    <Button android:id="@+id/btnSignIn"
+        android:layout_width="wrap_content" android:layout_height="64dp"
+        android:layout_gravity="center" android:layout_marginTop="16dp"
+        android:background="@drawable/btn_primary"
+        android:text="Sign in"
+        android:stateListAnimator="@null"
+        android:elevation="0dp"
+        android:outlineProvider="none"
+        android:textColor="#FFFFFF"
+        android:textSize="20sp" android:textStyle="bold"
+        android:visibility="gone"/>
+    <!-- v13: "Details" — shows the full diagnostics wall in a dialog
+         with Copy) instead of dumping it on screen. Hidden unless a
+         listing failed with diagnostics to show.
+         v1-tv5: uses the white button asset (btn_white) instead of
+         borrowing the card background — same 3dp blue focus ring as
+         every other button. -->
+    <Button android:id="@+id/btnDetails"
+        android:layout_width="280dp" android:layout_height="60dp"
+        android:layout_gravity="center" android:layout_marginTop="12dp"
+        android:background="@drawable/btn_white"
+        android:text="Details"
+        android:textColor="@color/nex_blue"
+        android:textSize="19sp" android:textStyle="bold"
+        android:visibility="gone"/>
+</LinearLayout>

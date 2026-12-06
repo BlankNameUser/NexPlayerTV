@@ -1,0 +1,212 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- TV override of the phone layout — v1-tv3.
+     v1-tv2 BUG (photo 8318): CONNECT and CONTINUE were stacked full-width
+     at the very bottom after a long empty drop, and too big. Fixes:
+     - The server list was a FIXED 320dp tall even when only 2 servers
+       were found (TR3000 + LAPTOP) — a ~170dp empty gap pushing
+       everything down. Now wrap_content: the list is only as tall as
+       its servers, so the manual form and the buttons ride straight up.
+     - CONNECT and CONTINUE are now SIDE BY SIDE in one horizontal row
+       (equal weight, 8dp gap), not stacked.
+     - Buttons 64/60dp -> 56dp, fields 20->18sp, margins tightened.
+     The page can still scroll (scan results vary), but the travel to
+     the buttons is cut by ~170dp and the buttons are one row, not two. -->
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:background="@color/nex_bg">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="vertical" android:padding="32dp">
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:text="@string/smb_title" android:textSize="28sp" android:textStyle="bold"
+            android:textColor="@color/nex_text"/>
+        <!-- Scan button + spinner (v7): the ~12 s scan used to give no
+             feedback at all. The spinner spins while scanning and the
+             button is disabled, so it is obvious the scan is running. -->
+        <!-- v1-tv5 (Follow-up 7): the Scan button is now a fixed 280dp
+             like every other primary button, and the row is centered —
+             it used to stretch full-width with no visible focus state.
+             It gets focus when the page opens (SmbSetupActivity), and
+             its focused state is the redesigned btn_primary ring. -->
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:orientation="horizontal" android:gravity="center_vertical|center_horizontal">
+            <Button android:id="@+id/btnScan"
+                android:layout_width="280dp" android:layout_height="56dp"
+                android:background="@drawable/btn_primary"
+                android:text="@string/smb_scan"
+                android:textColor="#FFFFFF" android:textSize="19sp" android:textStyle="bold"/>
+            <ImageView android:id="@+id/scanSpinner"
+                android:layout_width="32dp" android:layout_height="32dp"
+                android:layout_marginStart="12dp"
+                android:src="@drawable/ic_refresh"
+                android:visibility="gone"
+                android:contentDescription="Scanning"/>
+        </LinearLayout>
+        <TextView android:id="@+id/scanStatus"
+            android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:textSize="16sp" android:textColor="@color/nex_text_secondary"/>
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/serverList"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"/>
+        <!-- v11 fix 1: explicit "Sign in" action — shown after a failed
+             share listing that needs credentials, so the user can retry
+             even if the sign-in dialog was dismissed. -->
+        <!-- v1-tv5 (Follow-up 7): fixed 280dp, centered, clear focus
+             ring — it used to be full-width with no visible focus. -->
+        <!-- v1-tv6 (Bug 1): the key glyph used to be a drawableStart —
+             pinned to the button's start edge while the text centred,
+             so a wide button showed a big empty gap between icon and
+             text (photo 8343). The icon is now part of the centred text
+             itself (TvUtil.setKeyIconText, shared code) — one centred
+             unit, icon right next to "SIGN IN". drawableStart removed.
+             Shadow kill (Bug 2b): no framework elevation shadow on this
+             button — stateListAnimator/elevation/outline all off. -->
+        <Button android:id="@+id/btnSignIn"
+            android:layout_width="280dp" android:layout_height="56dp"
+            android:layout_marginTop="12dp"
+            android:layout_gravity="center_horizontal"
+            android:background="@drawable/btn_primary"
+            android:text="Sign in"
+            android:stateListAnimator="@null"
+            android:elevation="0dp"
+            android:outlineProvider="none"
+            android:textColor="#FFFFFF"
+            android:textSize="16sp" android:textStyle="bold"
+            android:visibility="gone"/>
+        <!-- v13: "Details" — full diagnostics in a dialog (with Copy)
+             instead of a wall of text in the status line. -->
+        <!-- v1-tv5 (Follow-up 7): fixed 280dp, centered, and it now uses
+             the white button asset (btn_white) instead of borrowing the
+             card background — same 3dp blue focus ring as everything
+             else. It used to be full-width with no visible focus. -->
+        <Button android:id="@+id/btnDetails"
+            android:layout_width="280dp" android:layout_height="56dp"
+            android:layout_marginTop="12dp"
+            android:layout_gravity="center_horizontal"
+            android:background="@drawable/btn_white"
+            android:text="Details"
+            android:textColor="@color/nex_blue"
+            android:textSize="19sp" android:textStyle="bold"
+            android:visibility="gone"/>
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="@string/smb_manual" android:textSize="19sp" android:textStyle="bold"
+            android:textColor="@color/nex_text"/>
+        <!-- v1-tv5 (Follow-up 7): every field now has a VISIBLE focus
+             indicator — a rounded box (18dp radius, same as cards and
+             buttons) with a 1dp hairline, and a 3dp BLUE ring when
+             focused (field_bg). Before, a field showed only a thin
+             underline when focused, which nobody could see from the
+             couch. All four fields + CONNECT + CONTINUE now show a
+             clear rounded indicator. -->
+        <!-- v1-tv6 (Bug 2a): these fields used to be multi-line capable
+             (no singleLine / maxLines / imeOptions), so D-pad Down was
+             eaten by the EditText for cursor movement and focus could
+             never leave the password field for the buttons below — and
+             there was no explicit focus chain at all, only geometric
+             search inside a ScrollView. Now: single-line (Down always
+             means "move focus"), Enter walks the form (Next) and on the
+             password field acts as CONNECT (Done), and the Down chain is
+             pinned explicitly (etPass -> CONNECT). SmbSetupActivity also
+             drives the focus ring explicitly in code (tv5's selector
+             never visibly switched on this page — proven by pixel
+             measurement of Neel's tv5 video: 0 blue px on the focused
+             password field's edges). -->
+        <EditText android:id="@+id/etHost"
+            android:layout_width="match_parent" android:layout_height="56dp"
+            android:layout_marginTop="6dp" android:hint="@string/smb_host_hint"
+            android:background="@drawable/field_bg"
+            android:paddingStart="16dp" android:paddingEnd="16dp"
+            android:gravity="center_vertical"
+            android:singleLine="true" android:maxLines="1"
+            android:imeOptions="actionNext"
+            android:nextFocusDown="@+id/etShare"
+            android:inputType="textUri" android:text="192.168.10.1" android:textSize="18sp"/>
+        <EditText android:id="@+id/etShare"
+            android:layout_width="match_parent" android:layout_height="56dp"
+            android:layout_marginTop="6dp" android:hint="@string/smb_share_hint"
+            android:background="@drawable/field_bg"
+            android:paddingStart="16dp" android:paddingEnd="16dp"
+            android:gravity="center_vertical"
+            android:singleLine="true" android:maxLines="1"
+            android:imeOptions="actionNext"
+            android:nextFocusDown="@+id/etUser"
+            android:nextFocusUp="@+id/etHost"
+            android:inputType="text" android:textSize="18sp"/>
+        <EditText android:id="@+id/etUser"
+            android:layout_width="match_parent" android:layout_height="56dp"
+            android:layout_marginTop="6dp" android:hint="@string/smb_user_hint"
+            android:background="@drawable/field_bg"
+            android:paddingStart="16dp" android:paddingEnd="16dp"
+            android:gravity="center_vertical"
+            android:singleLine="true" android:maxLines="1"
+            android:imeOptions="actionNext"
+            android:nextFocusDown="@+id/etPass"
+            android:nextFocusUp="@+id/etShare"
+            android:inputType="text" android:textSize="18sp"/>
+        <EditText android:id="@+id/etPass"
+            android:layout_width="match_parent" android:layout_height="56dp"
+            android:layout_marginTop="6dp" android:hint="@string/smb_pass_hint"
+            android:background="@drawable/field_bg"
+            android:paddingStart="16dp" android:paddingEnd="16dp"
+            android:gravity="center_vertical"
+            android:singleLine="true" android:maxLines="1"
+            android:imeOptions="actionDone"
+            android:nextFocusDown="@+id/btnConnect"
+            android:nextFocusUp="@+id/etUser"
+            android:inputType="textPassword" android:textSize="18sp"/>
+        <!-- v1-tv4: CONNECT and CONTINUE as ONE clean unit — the pair
+             buttons are designed nine-patch assets: CONNECT is rounded
+             on the LEFT corners only, CONTINUE on the RIGHT only, square
+             inner corners, 0dp gap, so there is no notch in the middle
+             (photo 8332) and their radii match the server cards above.
+             Same height, same radius, one straight seam. -->
+        <!-- v1-tv5: the pair is now a FIXED 560dp unit, centered —
+             two 280dp buttons, 0dp gap, square inner corners, one
+             straight seam (same as tv4's intent, but the buttons now
+             render at exactly their native 280dp size, so the
+             nine-patch never stretches and no seam band can appear).
+             The focused state of each half is the redesigned true-
+             stroke ring (white on CONNECT, blue on CONTINUE). -->
+        <!-- v1-tv6 (Bug 2b): no framework shadow on this pair, ever —
+             stateListAnimator / elevation / outline are all off, so no
+             drop-shadow halo can peek out at the outer corners (the
+             trace Neel circled in photo markup_8351_18_slc2.jpg). The
+             white CONTINUE half is also solid now, no hairline
+             (make-tv6-assets.py) — the pair blends totally into the
+             background when unfocused, no trace. The focused rings are
+             unchanged (white on CONNECT, blue on CONTINUE). -->
+        <!-- v1-tv6 (Bug 2a): the focus path is pinned explicitly — Down
+             from the password field lands on CONNECT (nextFocusDown on
+             etPass), Left/Right move between the two halves, Up from
+             either half goes back to the password field. No reliance on
+             geometric focus search inside the ScrollView. -->
+        <LinearLayout android:layout_width="560dp" android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:layout_gravity="center_horizontal"
+            android:orientation="horizontal">
+            <Button android:id="@+id/btnConnect"
+                android:layout_width="280dp" android:layout_height="56dp"
+                android:background="@drawable/btn_pair_left"
+                android:stateListAnimator="@null"
+                android:elevation="0dp"
+                android:outlineProvider="none"
+                android:nextFocusRight="@+id/btnSkip"
+                android:nextFocusUp="@+id/etPass"
+                android:text="@string/smb_connect"
+                android:textColor="#FFFFFF" android:textSize="19sp" android:textStyle="bold"/>
+            <Button android:id="@+id/btnSkip"
+                android:layout_width="280dp" android:layout_height="56dp"
+                android:background="@drawable/btn_pair_right"
+                android:stateListAnimator="@null"
+                android:elevation="0dp"
+                android:outlineProvider="none"
+                android:nextFocusLeft="@+id/btnConnect"
+                android:nextFocusUp="@+id/etPass"
+                android:text="@string/continue_btn"
+                android:textColor="@color/nex_blue" android:textSize="19sp" android:textStyle="bold"/>
+        </LinearLayout>
+    </LinearLayout>
+</ScrollView>

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Play/pause circle background (v1-tv3): the plain white ring
+     (circle_outline) normally, a brighter filled circle when the D-pad
+     lands on it — so the focused play/pause button is unmistakable.
+     Shared with the phone (default state identical to circle_outline). -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_focused="true">
+        <shape android:shape="oval">
+            <solid android:color="#66FFFFFF"/>
+            <stroke android:width="3dp" android:color="#FFFFFF"/>
+        </shape>
+    </item>
+    <item android:drawable="@drawable/circle_outline"/>
+</selector>
