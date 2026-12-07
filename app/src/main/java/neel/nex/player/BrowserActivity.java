@@ -1,12 +1,14 @@
 package neel.nex.player;
 
 import android.app.AlertDialog;
+import android.content.BroadcastReceiver;
 import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
 import android.os.Bundle;
+import android.os.Environment;
 import android.text.InputType;
 import android.view.Gravity;
 import android.view.KeyEvent;
@@ -54,6 +56,10 @@ public class BrowserActivity extends AppCompatActivity {
     private int mode;
     private String currentUri;
     private String smbUser = "", smbPass = "";
+    /** v1.4: APK tapped while no login was on file for its server —
+     *  the sign-in dialog is showing; when it closes, install this
+     *  APK with the login just typed instead of reloading the list. */
+    private MediaItem pendingApkItem = null;
     private MediaAdapter adapter;
     private ThumbnailLoader thumbs;
     private HistoryStore history;
@@ -82,6 +88,17 @@ public class BrowserActivity extends AppCompatActivity {
     private View lastPlayedChip;
     /** v1-tv3: the item the chip currently points at, if any. */
     private MediaItem lastPlayedItem;
+    /** v1.3 (TV only): URI of the video just opened in the player.
+     *  When the user comes back to this folder, the next episode in
+     *  this folder is offered once (see maybeShowUpNext). Cleared the
+     *  first time the reloaded list is shown after the return — so the
+     *  offer appears at most once per return, and never when a folder
+     *  is simply opened. Set only for videos (never APKs/audio). */
+    private String returningFromPlayerUri = null;
+    /** v2.0: USB mount/unmount monitor — if the volume this folder
+     *  lives on is unplugged, go back Home instead of showing a
+     *  dead folder. Registered in onResume, unregistered in onPause. */
+    private BroadcastReceiver usbReceiver;
 
     @Override protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -198,6 +215,18 @@ public class BrowserActivity extends AppCompatActivity {
         load();
     }
 
+    /** v1.4: result of the storage-permission ask from the APK
+     *  install flow (Android 8 and below only — Android 10+ needs no
+     *  storage permission for its own Downloads file). Granted: the
+     *  download continues into the public Downloads folder. Denied:
+     *  the download still goes ahead into the app-private Downloads
+     *  dir, which needs no permission at all. */
+    @Override public void onRequestPermissionsResult(int requestCode, String[] permissions,
+                                                    int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        ApkInstaller.onStoragePermissionResult(this, requestCode, grantResults);
+    }
+
     @Override protected void onResume() {
         super.onResume();
         // v15: the adapter's SMB credentials go stale after a sign-in
@@ -208,6 +237,36 @@ public class BrowserActivity extends AppCompatActivity {
         updatePinButton();
         // Refresh badges (watched/resume) after coming back from the player.
         load();
+        // v2.0: watch for the USB volume vanishing under this folder.
+        usbReceiver = UsbStorageMonitor.register(this, new UsbStorageMonitor.Listener() {
+            @Override public void onVolumesChanged(List<UsbStorageMonitor.UsbVolume> volumes) {
+                onUsbVolumesChanged();
+            }
+        });
+    }
+
+    @Override protected void onPause() {
+        super.onPause();
+        UsbStorageMonitor.unregister(this, usbReceiver);
+        usbReceiver = null;
+    }
+
+    /** v2.0: if this folder lives on a USB volume that was just
+     *  unplugged, go back Home safely — no crash, no stuck screen.
+     *  Internal storage (the primary shared storage dir) never
+     *  triggers this, and SMB folders are untouched (mode check). */
+    private void onUsbVolumesChanged() {
+        if (mode != MODE_INTERNAL || currentUri == null || isFinishing()) return;
+        File cur = new File(currentUri);
+        if (!cur.getAbsolutePath().startsWith("/storage/")) return;
+        try {
+            File primary = Environment.getExternalStorageDirectory();
+            if (cur.getCanonicalPath().startsWith(primary.getCanonicalPath())) return;
+        } catch (Exception ignored) {}
+        if (!cur.exists()) {
+            Toast.makeText(this, "USB storage removed", Toast.LENGTH_SHORT).show();
+            finish();
+        }
     }
 
     /** v15: push the activity's current SMB credentials into the
@@ -381,7 +440,48 @@ public class BrowserActivity extends AppCompatActivity {
             startActivity(i);
             return;
         }
+        if (item.isApk()) {
+            // v1.2: an .apk row is NEVER played — it opens the
+            // install flow (confirm dialog -> download -> system
+            // installer).
+            // v2.0: APKs now also appear in LOCAL folders (internal
+            // storage and USB volumes) — for those there is no server
+            // and no login at all, so the SMB credential dance below
+            // is skipped entirely and ApkInstaller copies the local
+            // file straight to Downloads instead of JCIFS.
+            if (item.isSmb) {
+                // v1.4: the login that makes BROWSING work is not always
+                // in smbUser/smbPass — libVLC keeps a successful login in
+                // its own keystore (VlcSmb postLogin store=true), so a
+                // folder opened through it browses fine while these fields
+                // are still empty, and the JCIFS download then fails as
+                // guest ("Size: Unknown", then "Could not download").
+                // Resolve the saved login for this host first; if there
+                // is none on file at all, ASK to sign in BEFORE any
+                // download is attempted — never fail with a generic toast.
+                if (smbUser == null || smbUser.isEmpty()) {
+                    String[] saved = new Prefs(this).credsFor(SmbClient.hostOf(item.uri));
+                    if (saved != null) {
+                        smbUser = saved[0];
+                        smbPass = saved[1];
+                        syncAdapterCreds();
+                    }
+                }
+                if (smbUser == null || smbUser.isEmpty()) {
+                    pendingApkItem = item;
+                    askCredentialsForServer(SmbClient.hostOf(item.uri));
+                    return;
+                }
+            }
+            ApkInstaller.promptInstall(this, item, smbUser, smbPass, smb);
+            return;
+        }
         if (item.isMedia()) {
+            // v1.3 (TV only): remember which video was opened, so the
+            // folder can offer the NEXT episode when the player closes
+            // and the user comes back here. Videos only — an APK never
+            // reaches the player, and audio never gets the offer.
+            if (item.isVideo()) returningFromPlayerUri = item.uri;
             String playUri = item.isSmb ? SmbClient.playUri(item.uri, smbUser, smbPass) : item.uri;
             Intent i = new Intent(this, PlayerActivity.class);
             i.putExtra(PlayerActivity.EXTRA_URI, playUri);
@@ -403,6 +503,9 @@ public class BrowserActivity extends AppCompatActivity {
             // v9: playback must use the SMB domain that browsed
             // successfully (WORKGROUP / server hostname), if any.
             i.putExtra(PlayerActivity.EXTRA_SMB_DOMAIN, smb.lastDomain());
+            // v1.3 (TV only): the folder this video was opened from —
+            // the player keys its per-folder subtitle memory by it.
+            i.putExtra(PlayerActivity.EXTRA_FOLDER_URI, currentUri);
             startActivity(i);
         }
     }
@@ -469,7 +572,7 @@ public class BrowserActivity extends AppCompatActivity {
                             // to guests but will not show a share's
                             // contents without a login. Dead-ending on
                             // "Nothing here yet" with no prompt is the
-                            // bug Neel hit in v14 (tap sda1 as guest ->
+                            // bug the author hit in v14 (tap the USB share as guest ->
                             // empty, never asked, had to find the
                             // manual form himself). Treat it as "needs
                             // credentials": offer sign-in right here,
@@ -519,6 +622,9 @@ public class BrowserActivity extends AppCompatActivity {
                             listView.scrollToPosition(next);
                         }
                         updateLastPlayedChip();
+                        // v1.3 (TV only): offer the next episode after
+                        // coming back from the player — once per return.
+                        maybeShowUpNext();
                         // v1-tv3 (TV): after a (re)load the RecyclerView
                         // has no focused child — D-pad arrows do nothing
                         // and the user cannot tell where they are (the
@@ -549,23 +655,72 @@ public class BrowserActivity extends AppCompatActivity {
         }).start();
     }
 
+    /** v1.3 (TV only): the next VIDEO in this folder's existing order
+     *  after the given item — same folder only, never another folder.
+     *  Used by the Up-next prompt and the Up-next chip. Returns null
+     *  when there is no next video (last episode, or one-video folder).
+     *  Generic: derived from the actual folder contents at runtime —
+     *  no folder name, episode number or count is assumed. */
+    private static MediaItem nextVideoAfter(List<MediaItem> items, MediaItem item) {
+        if (items == null || item == null) return null;
+        int at = -1;
+        for (int i = 0; i < items.size(); i++) {
+            MediaItem it = items.get(i);
+            if (!it.isDirectory && it.isVideo() && item.uri.equals(it.uri)) {
+                at = i;
+                break;
+            }
+        }
+        if (at < 0) return null;
+        for (int i = at + 1; i < items.size(); i++) {
+            MediaItem it = items.get(i);
+            if (!it.isDirectory && it.isVideo()) return it;
+        }
+        return null;
+    }
+
     /** v1-tv3 (TV only): show the "Last played" chip when this folder
      *  has a last-played episode, hide it otherwise. The chip view
-     *  exists only in the TV layout — on the phone this is a no-op. */
+     *  exists only in the TV layout — on the phone this is a no-op.
+     *  v1.3: when the last-played episode is WATCHED, the chip points
+     *  at the NEXT episode instead and says "Up next" — tapping it
+     *  plays that next episode. When the last episode was only
+     *  stopped part-way (not watched), the chip keeps saying
+     *  "Last played" and resumes it. When the watched episode is
+     *  the last one in the folder there is no next episode, so the
+     *  chip stays "Last played" on it. */
     private void updateLastPlayedChip() {
         if (lastPlayedChip == null) return;
-        lastPlayedItem = history.lastPlayed(adapter.getItems());
-        if (lastPlayedItem == null) {
+        MediaItem last = history.lastPlayed(adapter.getItems());
+        if (last == null) {
+            lastPlayedItem = null;
             lastPlayedChip.setVisibility(View.GONE);
             return;
         }
+        MediaItem target = last;
+        boolean upNext = false;
+        if (history.isWatched(last.uri)) {
+            MediaItem next = nextVideoAfter(adapter.getItems(), last);
+            if (next != null) {
+                target = next;
+                upNext = true;
+            }
+        }
+        lastPlayedItem = target;
+        TextView prefix = findViewById(R.id.lastPlayedLabel);
+        if (prefix != null) {
+            prefix.setText(upNext ? R.string.up_next_title : R.string.chip_last_played);
+        }
+        lastPlayedChip.setContentDescription(upNext
+                ? "Up next episode — tap to play"
+                : "Last played episode — tap to resume");
         TextView label = findViewById(R.id.lastPlayedText);
-        if (label != null) label.setText(lastPlayedLabel(lastPlayedItem));
+        if (label != null) label.setText(lastPlayedLabel(target));
         lastPlayedChip.setVisibility(View.VISIBLE);
     }
 
     /** Chip label: short name + the episode token, so the episode
-     *  number is always visible ("Fool Night S01E06"). shortName()
+     *  number is always visible ("Example Show S01E06"). shortName()
      *  alone drops the episode token; displayName() keeps the whole
      *  release string. Movies (no episode token) show just the short
      *  name. */
@@ -581,6 +736,155 @@ public class BrowserActivity extends AppCompatActivity {
             }
         }
         return shortName;
+    }
+
+    /** v1.3 (TV only): "Up next" offer after the player closes.
+     *  Runs on the UI thread, once per return, after the folder list
+     *  has reloaded (so the order is the folder's real order). The
+     *  next episode is the next VIDEO in this folder's existing order
+     *  after the one just played — same folder only, never another
+     *  folder, and never an APK / audio / subfolder. No next video
+     *  (last episode, or a one-video folder) -> no offer at all.
+     *  The flag is cleared here whatever happens, so a second load
+     *  (rotation, coming back from a subfolder) never re-shows it.
+     *  Phone: the flag is cleared and nothing is shown — the offer
+     *  is TV-only, and the phone flow is untouched. */
+    private void maybeShowUpNext() {
+        String playedUri = returningFromPlayerUri;
+        returningFromPlayerUri = null;
+        if (!TvUtil.isTelevision(this)) return;
+        if (playedUri == null) return;
+        List<MediaItem> items = adapter.getItems();
+        MediaItem played = null;
+        for (MediaItem it : items) {
+            if (!it.isDirectory && it.isVideo() && playedUri.equals(it.uri)) {
+                played = it;
+                break;
+            }
+        }
+        if (played == null) return;
+        MediaItem next = nextVideoAfter(items, played);
+        if (next == null) return;
+        showUpNextDialog(next);
+    }
+
+    /** v1.3 (TV only): the "Up next" prompt itself. An offer, never
+     *  auto-play: "Play next" opens the next episode in the player,
+     *  "Stay here" (or Back) dismisses and leaves the user in the
+     *  folder — never kicks them out to Home. Default focus is on
+     *  "Play next"; Left/Right moves between the two choices.
+     *  The buttons are real image assets, not XML shapes: "Play
+     *  next" is the blue 18dp pill (btn_tv_primary), "Stay here"
+     *  the rounded card (tv_card) — both with the tv5+ 3dp focus
+     *  ring inside the same outline. The ring is swapped explicitly
+     *  on focus change (tv6 lesson: the selector alone is not
+     *  trusted to switch visibly at runtime), resolved by name so
+     *  the phone flavor — where these TV-only drawables do not
+     *  exist — still compiles (falls back to the shared assets). */
+    private void showUpNextDialog(final MediaItem next) {
+        final float d = getResources().getDisplayMetrics().density;
+        LinearLayout root = new LinearLayout(this);
+        root.setOrientation(LinearLayout.VERTICAL);
+        int pad = (int) (28 * d);
+        root.setPadding(pad, (int) (24 * d), pad, (int) (20 * d));
+        TextView title = new TextView(this);
+        title.setText(R.string.up_next_title);
+        title.setTextSize(22);
+        title.setTypeface(null, android.graphics.Typeface.BOLD);
+        title.setTextColor(getResources().getColor(R.color.nex_text));
+        root.addView(title);
+        TextView ep = new TextView(this);
+        ep.setText(lastPlayedLabel(next));
+        ep.setTextSize(18);
+        ep.setTextColor(getResources().getColor(R.color.nex_text));
+        LinearLayout.LayoutParams epLp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT);
+        epLp.topMargin = (int) (10 * d);
+        root.addView(ep, epLp);
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        LinearLayout.LayoutParams rowLp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT);
+        rowLp.topMargin = (int) (24 * d);
+        root.addView(row, rowLp);
+        final Button btnPlay = new Button(this);
+        btnPlay.setText(R.string.up_next_play);
+        btnPlay.setTextSize(18);
+        btnPlay.setTextColor(android.graphics.Color.WHITE);
+        btnPlay.setMinHeight((int) (56 * d));
+        btnPlay.setPadding((int) (28 * d), 0, (int) (28 * d), 0);
+        wireUpNextButton(btnPlay, "btn_tv_primary_focused", "btn_tv_primary",
+                R.drawable.btn_primary);
+        final Button btnStay = new Button(this);
+        btnStay.setText(R.string.up_next_stay);
+        btnStay.setTextSize(18);
+        btnStay.setTextColor(getResources().getColor(R.color.nex_text));
+        btnStay.setMinHeight((int) (56 * d));
+        btnStay.setPadding((int) (28 * d), 0, (int) (28 * d), 0);
+        wireUpNextButton(btnStay, "tv_card_focused", "tv_card",
+                R.drawable.card_bg);
+        // D-pad Left/Right between the two choices, deterministically
+        // (geometric focus search alone is not trusted on TV).
+        btnPlay.setId(View.generateViewId());
+        btnStay.setId(View.generateViewId());
+        btnPlay.setNextFocusRightId(btnStay.getId());
+        btnStay.setNextFocusLeftId(btnPlay.getId());
+        LinearLayout.LayoutParams playLp = new LinearLayout.LayoutParams(
+                0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
+        LinearLayout.LayoutParams stayLp = new LinearLayout.LayoutParams(
+                0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
+        stayLp.leftMargin = (int) (12 * d);
+        row.addView(btnPlay, playLp);
+        row.addView(btnStay, stayLp);
+        final AlertDialog dialog = new AlertDialog.Builder(this)
+                .setView(root)
+                .setCancelable(true)
+                .create();
+        btnPlay.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) {
+                dialog.dismiss();
+                onItemClick(next);
+            }
+        });
+        btnStay.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) {
+                dialog.dismiss();
+            }
+        });
+        // Back (or tapping outside) dismisses — the user stays in the
+        // folder, exactly where they were. Nothing else to do.
+        dialog.setOnCancelListener(new DialogInterface.OnCancelListener() {
+            @Override public void onCancel(DialogInterface d) { }
+        });
+        dialog.show();
+        // Default focus on "Play next".
+        btnPlay.post(new Runnable() {
+            @Override public void run() { btnPlay.requestFocus(); }
+        });
+    }
+
+    /** Wire a v1.3 Up-next button to its TV image assets with an
+     *  explicit focus swap (see showUpNextDialog). If the TV-only
+     *  assets are absent (phone flavor), fall back to the shared
+     *  drawable, which is a selector and handles focus itself. */
+    private void wireUpNextButton(final Button b, String focusedName,
+                                  String unfocusedName, int fallbackRes) {
+        final int focusedId = getResources().getIdentifier(
+                focusedName, "drawable", getPackageName());
+        final int unfocusedId = getResources().getIdentifier(
+                unfocusedName, "drawable", getPackageName());
+        if (focusedId == 0 || unfocusedId == 0) {
+            b.setBackgroundResource(fallbackRes);
+            return;
+        }
+        b.setBackgroundResource(unfocusedId);
+        b.setOnFocusChangeListener(new View.OnFocusChangeListener() {
+            @Override public void onFocusChange(View v, boolean hasFocus) {
+                v.setBackgroundResource(hasFocus ? focusedId : unfocusedId);
+            }
+        });
     }
 
     /** Ask for a server's username/password, then list its shares with them. */
@@ -621,7 +925,7 @@ public class BrowserActivity extends AppCompatActivity {
         });
         TextView hint = new TextView(this);
         // v1-tv4: generic wording — the old hint named "your router's
-        // USB Sharing panel", which is specific to Neel's router and
+        // USB Sharing panel", which is specific to the author's router and
         // means nothing for any other server.
         hint.setText("Type it exactly — passwords are case-sensitive.");
         hint.setTextSize(13);
@@ -630,7 +934,7 @@ public class BrowserActivity extends AppCompatActivity {
         layout.addView(cbShow);
         layout.addView(hint);
         // v1-tv4: generic wording — "(your router has a fixed one)"
-        // is specific to Neel's router; other servers have no fixed
+        // is specific to the author's router; other servers have no fixed
         // router username, so the dialog must not say that.
         final AlertDialog dialog = new AlertDialog.Builder(this)
                 .setTitle("Sign in to " + host)
@@ -695,6 +999,16 @@ public class BrowserActivity extends AppCompatActivity {
         // re-sync now, or thumbnails in the reloaded folder load as
         // guest and fail even though the user just signed in.
         syncAdapterCreds();
+        // v1.4: an APK was tapped with no login on file — the dialog
+        // above just supplied one (or Guest). Carry on with the
+        // install now, with the login just typed; the folder is
+        // already showing, so no list reload is needed.
+        if (pendingApkItem != null) {
+            MediaItem apk = pendingApkItem;
+            pendingApkItem = null;
+            ApkInstaller.promptInstall(this, apk, smbUser, smbPass, smb);
+            return;
+        }
         if (!sharesHost.isEmpty() || SmbClient.isServerRoot(currentUri)) {
             showingShares = true;
             ((TextView) findViewById(R.id.tvTitle)).setText("Shares on " + host);
@@ -809,8 +1123,8 @@ public class BrowserActivity extends AppCompatActivity {
             for (String s : servers) {
                 String[] p = s.split("\\|", -1);
                 String host = p[0];
-                // v3: show the hostname the server emits (LAPTOP /
-                // TR3000), not a bare IP, when one is known.
+                // v3: show the hostname the server emits (a Windows PC /
+                // the home router), not a bare IP, when one is known.
                 String label = SmbClient.displayNameFor(host);
                 if (!label.equals(host)) label = label + " (" + host + ")";
                 out.add(new MediaItem(label, "smb://" + host + "/", true, true, 0));
@@ -829,7 +1143,11 @@ public class BrowserActivity extends AppCompatActivity {
                     if (f.getName().startsWith(".")) continue;
                     boolean isDir = f.isDirectory();
                     MediaItem m = new MediaItem(f.getName(), f.getAbsolutePath(), isDir, false, isDir ? 0 : f.length());
-                    if (isDir || m.isMedia()) out.add(m);
+                    // v2.0: .apk files are listed in local folders too
+                    // (internal storage AND USB volumes) so they can be
+                    // installed with the v1.2 flow — tapping one never
+                    // plays it (see onItemClick).
+                    if (isDir || m.isMedia() || m.isApk()) out.add(m);
                 }
             }
         }

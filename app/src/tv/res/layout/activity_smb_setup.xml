@@ -3,7 +3,7 @@
      v1-tv2 BUG (photo 8318): CONNECT and CONTINUE were stacked full-width
      at the very bottom after a long empty drop, and too big. Fixes:
      - The server list was a FIXED 320dp tall even when only 2 servers
-       were found (TR3000 + LAPTOP) — a ~170dp empty gap pushing
+       were found (the home router + a Windows PC) — a ~170dp empty gap pushing
        everything down. Now wrap_content: the list is only as tall as
        its servers, so the manual form and the buttons ride straight up.
      - CONNECT and CONTINUE are now SIDE BY SIDE in one horizontal row
@@ -112,7 +112,7 @@
              pinned explicitly (etPass -> CONNECT). SmbSetupActivity also
              drives the focus ring explicitly in code (tv5's selector
              never visibly switched on this page — proven by pixel
-             measurement of Neel's tv5 video: 0 blue px on the focused
+             measurement of the author's tv5 video: 0 blue px on the focused
              password field's edges). -->
         <EditText android:id="@+id/etHost"
             android:layout_width="match_parent" android:layout_height="56dp"
@@ -173,7 +173,7 @@
         <!-- v1-tv6 (Bug 2b): no framework shadow on this pair, ever —
              stateListAnimator / elevation / outline are all off, so no
              drop-shadow halo can peek out at the outer corners (the
-             trace Neel circled in photo markup_8351_18_slc2.jpg). The
+             trace the author circled in photo markup_8351_18_slc2.jpg). The
              white CONTINUE half is also solid now, no hairline
              (make-tv6-assets.py) — the pair blends totally into the
              background when unfocused, no trace. The focused rings are

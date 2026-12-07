@@ -10,6 +10,16 @@
     <uses-permission android:name="android.permission.READ_MEDIA_AUDIO" />
     <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- v1.2: install APKs found in an SMB folder. The actual install
+         is always done by Android's own installer; this only lets
+         NexPlayer ask for it. -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <!-- v1.4: writing the downloaded APK into the public Downloads
+         folder on Android 8 and below needs this (Android 10+ uses
+         MediaStore for its own files and needs no storage permission).
+         MANAGE_EXTERNAL_STORAGE above is NOT used for this — all-files
+         access is never requested for the APK download. -->
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="28" />
 
     <application
         android:name=".NexPlayerApp"
@@ -37,6 +47,19 @@
             android:configChanges="orientation|screenSize|keyboardHidden"
             android:screenOrientation="landscape" />
         <activity android:name=".SettingsActivity" android:exported="false" />
+        <activity android:name=".SetupWizardActivity" android:exported="false" />
         <activity android:name=".AboutActivity" android:exported="false" />
+        <!-- v1.2: hand a downloaded APK to the system installer.
+             Only getCacheDir()/apk-install/ is exposed (see
+             res/xml/file_paths.xml) — nothing else. -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="neel.nex.player.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths" />
+        </provider>
     </application>
 </manifest>

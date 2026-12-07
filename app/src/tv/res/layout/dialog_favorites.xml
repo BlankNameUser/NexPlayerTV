@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- v1.9: Favorites chooser, restyled to match the rest of NexPlayer.
+     The old grey AlertDialog list is gone — this is a white card
+     (the SAME tv_card nine-patch asset as the home cards, 18dp
+     roundish corners), blue star + title, rows that use tv_card_bg
+     (white + the same 3dp blue focus ring as every card/button),
+     and CANCEL as a proper blue primary pill (btn_tv_primary
+     nine-patch, 18dp). No new XML shapes for visible elements — every
+     visible surface reuses a designed nine-patch asset.
+     v1.9 fix (regression from v1.8): the rows were a ListView whose
+     selection never reached the row views (tv_card_bg only answers
+     state_focused, ListView selection sets state_selected) and whose
+     focus never landed on a row — only CANCEL was reachable by D-pad.
+     The rows are now real focusable views in a LinearLayout with an
+     explicit focus chain (row -> row -> CANCEL), so every favourite
+     can be reached and opened with the D-pad. Behaviour is otherwise
+     unchanged: same list, tap opens the favourite, CANCEL / Back
+     dismisses. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="560dp"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:background="@drawable/tv_card"
+    android:padding="20dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="horizontal"
+        android:gravity="center_vertical">
+
+        <ImageView
+            android:layout_width="28dp"
+            android:layout_height="28dp"
+            android:src="@drawable/ic_star"
+            android:tint="@color/nex_blue" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="10dp"
+            android:text="Favorites"
+            android:textSize="22sp"
+            android:textStyle="bold"
+            android:textColor="@color/nex_text" />
+    </LinearLayout>
+
+    <!-- v1.9: plain container, NOT a ListView — every row added here is
+         a focusable view of its own (see TvHomeFragment.openFavoriteCard),
+         so the D-pad can land on it and the tv_card_bg focus ring shows. -->
+    <LinearLayout
+        android:id="@+id/favList"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:orientation="vertical" />
+
+    <Button
+        android:id="@+id/favCancel"
+        android:layout_width="match_parent"
+        android:layout_height="52dp"
+        android:layout_marginTop="12dp"
+        android:background="@drawable/btn_primary"
+        android:text="Cancel"
+        android:textColor="#FFFFFF"
+        android:textSize="18sp"
+        android:textStyle="bold"
+        android:stateListAnimator="@null"
+        android:elevation="0dp"
+        android:outlineProvider="none" />
+
+</LinearLayout>

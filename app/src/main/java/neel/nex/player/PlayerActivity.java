@@ -138,6 +138,11 @@ public class PlayerActivity extends AppCompatActivity {
      *  ("WORKGROUP" or the server hostname), or "" — playback must
      *  use the same domain (via --smb-domain). */
     public static final String EXTRA_SMB_DOMAIN = "smb_domain";
+    /** v1.3 (TV only): the URI of the folder the video was opened
+     *  from — the per-folder subtitle preference is keyed by this.
+     *  Passed by BrowserActivity (currentUri); null when the player
+     *  was opened without a folder (then no preference applies). */
+    public static final String EXTRA_FOLDER_URI = "folder_uri";
 
     private LibVLC libVLC;
     private MediaPlayer player;
@@ -145,6 +150,10 @@ public class PlayerActivity extends AppCompatActivity {
     private String title;
     private HistoryStore history;
     private Prefs prefs;
+    /** v1.3 (TV only): per-folder subtitle track memory. */
+    private FolderSubtitlePrefs folderSubs;
+    /** v1.3 (TV only): folder this video was opened from (EXTRA_FOLDER_URI). */
+    private String folderUri;
     private String smbUser = "";
     private String smbPass = "";
     /** v9: SMB domain that browsed this folder ("" = none). */
@@ -284,6 +293,9 @@ public class PlayerActivity extends AppCompatActivity {
         // v9: the SMB domain that browsed the folder successfully.
         smbDomain = getIntent().getStringExtra(EXTRA_SMB_DOMAIN);
         if (smbDomain == null) smbDomain = "";
+        // v1.3 (TV only): folder for the per-folder subtitle memory.
+        folderUri = getIntent().getStringExtra(EXTRA_FOLDER_URI);
+        if (folderUri == null) folderUri = "";
         // v9: history is keyed by the credential-stripped URI (see
         // historyKey) — the play URI itself now carries the encoded
         // userinfo (VLC's method), which must never be stored.
@@ -297,6 +309,7 @@ public class PlayerActivity extends AppCompatActivity {
             forceSmb1 = prefs.preferSmb1();
         }
         history = new HistoryStore(this);
+        folderSubs = new FolderSubtitlePrefs(this);
 
         ((TextView) findViewById(R.id.tvPlayerTitle)).setText(title == null ? "" : title);
         seekBar = findViewById(R.id.seekBar);
@@ -432,7 +445,7 @@ public class PlayerActivity extends AppCompatActivity {
      *   - ARMv6 or MIPS -> 4
      *   - >2 cores AND (max freq >= 1200 MHz OR BogoMIPS >= 1200) -> 1
      *   - anything else, or unreadable specs -> 3 (VLC's else branch)
-     *  On Neel's Haier (quad-core, >1.2 GHz) this returns 1 — VLC's
+     *  On the TV (quad-core, >1.2 GHz) this returns 1 — VLC's
      *  own default for a fast device. Never throws: any read failure
      *  falls through to 3. */
     private static int deblockingValue() {
@@ -936,17 +949,69 @@ public class PlayerActivity extends AppCompatActivity {
                     try { player.setAudioTrack(id); } catch (Exception ignored) {}
                 }
             }
-            String subLang = prefs.prefSubLang();
-            if ("none".equals(subLang)) {
-                try { player.setSpuTrack(-1); } catch (Exception ignored) {}
-            } else {
-                int id = findTrack(player.getSpuTracks(), subLang);
-                if (id >= 0) {
-                    trackSwitching = true;
-                    try { player.setSpuTrack(id); } catch (Exception ignored) {}
+            // v1.3 (TV only): a subtitle track the user picked in THIS
+            // folder before wins over the global language default —
+            // even over "none": picking a track in a folder is an
+            // explicit choice for that folder. No stored pick (or the
+            // picked track missing in this episode) -> the global
+            // preferred-language default, exactly as before.
+            if (!applyFolderSubtitlePref()) {
+                String subLang = prefs.prefSubLang();
+                if ("none".equals(subLang)) {
+                    try { player.setSpuTrack(-1); } catch (Exception ignored) {}
+                } else {
+                    int id = findTrack(player.getSpuTracks(), subLang);
+                    if (id >= 0) {
+                        trackSwitching = true;
+                        try { player.setSpuTrack(id); } catch (Exception ignored) {}
+                    }
                 }
             }
         } catch (Exception ignored) {}
+    }
+
+    /** v1.3 (TV only): apply the subtitle track the user picked in
+     *  this folder before (see FolderSubtitlePrefs). Returns true
+     *  when a stored preference existed AND was applied — including
+     *  VALUE_OFF (subtitles stay off). Returns false when there is
+     *  no preference for this folder, when this is not the TV, or
+     *  when the stored track name is missing in this episode — the
+     *  caller then falls back to the preferred-language default.
+     *  Matches by exact track NAME (case-insensitive, trimmed), never
+     *  by index: track order/count varies between episodes, so an
+     *  index would pick the wrong subtitle. */
+    private boolean applyFolderSubtitlePref() {
+        if (!TvUtil.isTelevision(this)) return false;
+        if (folderUri == null || folderUri.isEmpty()) return false;
+        if (folderSubs == null) return false;
+        String pref = folderSubs.get(folderUri);
+        if (pref == null) return false;
+        try {
+            if (FolderSubtitlePrefs.VALUE_OFF.equals(pref)) {
+                player.setSpuTrack(-1);
+                return true;
+            }
+            int id = findTrackByName(player.getSpuTracks(), pref);
+            if (id < 0) return false;
+            trackSwitching = true;
+            player.setSpuTrack(id);
+            return true;
+        } catch (Exception ignored) {
+            return false;
+        }
+    }
+
+    /** First track whose name equals the given name (case-insensitive,
+     *  trimmed), or -1. Tracks with no name never match. */
+    private static int findTrackByName(MediaPlayer.TrackDescription[] tracks, String name) {
+        if (tracks == null || name == null) return -1;
+        String want = name.trim().toLowerCase(java.util.Locale.US);
+        if (want.isEmpty()) return -1;
+        for (MediaPlayer.TrackDescription t : tracks) {
+            if (t == null || t.name == null) continue;
+            if (t.name.trim().toLowerCase(java.util.Locale.US).equals(want)) return t.id;
+        }
+        return -1;
     }
 
     /** First track whose name contains the language name or code, or -1. */
@@ -1308,6 +1373,8 @@ public class PlayerActivity extends AppCompatActivity {
                     if (id == null || player == null) return;
                     trackSwitching = true;
                     try { player.setSpuTrack(id); } catch (Exception ignored) {}
+                    // v1.3 (TV only): remember this pick for the folder.
+                    saveFolderSubtitlePick(id);
                     dialog.dismiss();
                     pokeControls();
                 }
@@ -1316,6 +1383,30 @@ public class PlayerActivity extends AppCompatActivity {
         } catch (Exception e) {
             showErrorDialog("Could not list tracks");
         }
+    }
+
+    /** v1.3 (TV only): remember the subtitle track the user just
+     *  picked, by NAME, for this folder — the next episodes in this
+     *  folder will auto-select the same-named track. "Disable track"
+     *  is remembered as VALUE_OFF. A track with no real name is NOT
+     *  stored: the "Track N" fallback is really an index, and track
+     *  indices differ between episodes, so storing it would
+     *  mis-select later. */
+    private void saveFolderSubtitlePick(int trackId) {
+        if (!TvUtil.isTelevision(this)) return;
+        if (folderUri == null || folderUri.isEmpty()) return;
+        if (folderSubs == null || player == null) return;
+        try {
+            if (trackId == -1) {
+                folderSubs.set(folderUri, FolderSubtitlePrefs.VALUE_OFF);
+                return;
+            }
+            String name = trackName(player.getSpuTracks(), trackId);
+            if (name == null) return;
+            name = name.trim();
+            if (name.isEmpty() || name.startsWith("Track ")) return;
+            folderSubs.set(folderUri, name);
+        } catch (Exception ignored) {}
     }
 
     /** Fill one column of the Audio & Subtitles panel: "Disable track"

@@ -113,6 +113,14 @@ public class MediaAdapter extends RecyclerView.Adapter<MediaAdapter.VH> {
         } else if (item.isDirectory) {
             sub = "Folder";
             setIcon(h, R.drawable.ic_folder);
+        } else if (item.isApk()) {
+            // v1.2: APK rows are distinct, never playable. Package
+            // icon, name + size, NO video frame, NO resolution badge,
+            // NO thumbnail/parse attempt (thumbs.load is only called
+            // for video below). No history badge either — the badge
+            // block is gated on isVideo().
+            sub = item.size > 0 ? "APK • " + MediaItem.formatSize(item.size) : "APK";
+            setIcon(h, R.drawable.ic_apk);
         } else if (item.isVideo()) {
             sub = "Video";
             setFrame(h);

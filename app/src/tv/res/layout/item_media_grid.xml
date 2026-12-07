@@ -1,12 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- TV override of the phone layout: same IDs and structure,
-     only bigger text/targets for the 10-foot UI. No blur, no frost. -->
+     only bigger text/targets for the 10-foot UI. No blur, no frost.
+     v1.8: thumb 150dp -> 120dp tall, text one step smaller, so the
+     grid matches the smaller list rows and shows more per screen. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent" android:layout_height="wrap_content"
     android:orientation="vertical"
-    android:background="@drawable/tv_card_bg" android:padding="12dp"
+    android:background="@drawable/tv_card_bg" android:padding="10dp"
     android:focusable="true">
-    <FrameLayout android:layout_width="match_parent" android:layout_height="150dp">
+    <FrameLayout android:layout_width="match_parent" android:layout_height="120dp">
         <ImageView android:id="@+id/itemThumb"
             android:layout_width="match_parent" android:layout_height="match_parent"
             android:background="@drawable/thumb_bg_light" android:scaleType="centerCrop"
@@ -24,17 +26,17 @@
     </FrameLayout>
     <TextView android:id="@+id/itemName"
         android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:layout_marginTop="8dp" android:textSize="17sp" android:textStyle="bold"
+        android:layout_marginTop="8dp" android:textSize="15sp" android:textStyle="bold"
         android:maxLines="2" android:ellipsize="end"
         android:textColor="@color/nex_text"/>
     <TextView android:id="@+id/itemSub"
         android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:textSize="14sp"
+        android:textSize="12sp"
         android:textColor="@color/nex_text_secondary"/>
     <TextView android:id="@+id/itemBadge"
         android:layout_width="wrap_content" android:layout_height="wrap_content"
         android:layout_marginTop="4dp"
-        android:textSize="14sp" android:textStyle="bold"
+        android:textSize="12sp" android:textStyle="bold"
         android:background="@drawable/badge_bg"
         android:paddingStart="8dp" android:paddingEnd="8dp"
         android:paddingTop="2dp" android:paddingBottom="2dp"

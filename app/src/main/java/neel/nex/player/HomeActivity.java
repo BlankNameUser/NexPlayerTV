@@ -68,7 +68,7 @@ public class HomeActivity extends AppCompatActivity {
         findViewById(R.id.btnLocal).setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) { openLocal(); }
         });
-        // v1.0-tv5: Streams is DELETED (Neel, 7 Dec 2026 — "delete that
+        // v1.0-tv5: Streams is DELETED (the author, 7 Dec 2026 — "delete that
         // totally, it doesn't work, nor i need either"). The Streams
         // card, StreamsActivity, its layout, manifest entry, strings
         // and icon are all gone, so there is no route to it from here
@@ -154,7 +154,7 @@ public class HomeActivity extends AppCompatActivity {
      *  pinned item's name, or "No favourites yet". The old "Pinned
      *  favourites" text section + horizontal list are GONE — this
      *  card replaces them. v16: the name is SHORTENED (MediaItem.
-     *  shortName — "Fool Night S01", not the full raw release name)
+     *  shortName — "Example Show S01", not the full raw release name)
      *  and the subtitle is ONE line, so the card can never grow
      *  taller than its twin (see activity_home.xml — both Video
      *  cards are the same fixed height). */

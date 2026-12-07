@@ -35,7 +35,7 @@ import java.util.Set;
 /**
  * SMB User Mode setup: auto-scan the network for SMB servers, tap a server
  * to see its shares, tap a share to open it.
- * Manual entry is always available (prefilled with Neel's router 192.168.10.1).
+ * Manual entry is always available (prefilled with the author's router the router's address).
  * Saved servers are remembered in Prefs.
  *
  * v4 credential fix (root cause of the v3 "Access denied" with no prompt):
@@ -181,7 +181,7 @@ public class SmbSetupActivity extends AppCompatActivity {
             });
         }
         // v1.0-tv6 (Bug 2a): tv5's focus fix did NOT actually land on
-        // this page in practice (Neel's tv5 video, 20s: no element ever
+        // this page in practice (the author's tv5 video, 20s: no element ever
         // shows a ring). Three compounding causes, all fixed here —
         // see wireTvFocus() below. Phone is untouched (TV-gated).
         if (TvUtil.isTelevision(this)) wireTvFocus();
@@ -191,7 +191,7 @@ public class SmbSetupActivity extends AppCompatActivity {
     // ------------------------------------------------------------------
     // v1.0-tv6 (Bug 2a) — TV focus on this page, made deterministic.
     // tv5's Follow-up 7 fix (field_bg / btn_pair_* selectors + Scan
-    // requestFocus) did NOT visibly land on Neel's Haier. Pixel
+    // requestFocus) did NOT visibly land on the TV. Pixel
     // measurement of his tv5 video proves it: the focused password
     // field (cursor visible) shows ZERO blue pixels on its edges in
     // every frame, while the field_bg_focused asset carries 7552 blue
@@ -400,7 +400,7 @@ public class SmbSetupActivity extends AppCompatActivity {
         // v10 TWO-PHASE discovery (the v9 complaint: "this one scan's,
         // and takes hell lotta time" while VLC's search is flawless).
         // Phase 1 (<1 s): cached servers + a fast probe of known hosts
-        // only — TR3000/LAPTOP appear immediately. Phase 2 (background):
+        // only — the home router/a Windows PC appear immediately. Phase 2 (background):
         // the full /24 sweep + mDNS, merged in as it lands, and the
         // cache is updated so the next open is instant again.
         new Thread(new Runnable() {
@@ -660,7 +660,7 @@ public class SmbSetupActivity extends AppCompatActivity {
         });
         TextView hint = new TextView(this);
         // v1-tv4: generic wording — the old hint named "your router's
-        // USB Sharing panel", which is specific to Neel's router and
+        // USB Sharing panel", which is specific to the author's router and
         // means nothing for any other server.
         hint.setText("Type it exactly — passwords are case-sensitive.");
         hint.setTextSize(13);
@@ -669,7 +669,7 @@ public class SmbSetupActivity extends AppCompatActivity {
         layout.addView(cbShow);
         layout.addView(hint);
         // v1-tv4: generic wording — "(your router has a fixed one)"
-        // is specific to Neel's router; other servers have no fixed
+        // is specific to the author's router; other servers have no fixed
         // router username, so the dialog must not say that.
         final AlertDialog dialog = new AlertDialog.Builder(this)
                 .setTitle("Sign in to " + host)
@@ -734,8 +734,8 @@ public class SmbSetupActivity extends AppCompatActivity {
         String host = text(R.id.etHost);
         String share = text(R.id.etShare);
         // v8: the Share field is OPTIONAL — blank means auto-detect
-        // (usually sda1). And if the typed "share" equals the host
-        // itself or the host's NBNS hostname (e.g. typing "TR3000" as
+        // (usually the USB share). And if the typed "share" equals the host
+        // itself or the host's NBNS hostname (e.g. typing "the home router" as
         // the share), it is NOT a share name — treat it as blank, never
         // as a share. A blank share opens the share list, not an empty
         // folder.
@@ -791,7 +791,7 @@ public class SmbSetupActivity extends AppCompatActivity {
      *  so after a manual CONNECT there was no way forward and SMB
      *  User Mode was a dead end ("no meaning of SMB user mode").
      *  CONTINUE now takes the user into Home, where the connected
-     *  server stays one tap away (Home -> Local Network -> TR3000,
+     *  server stays one tap away (Home -> Local Network -> the home router,
      *  saved login, no re-typing). */
     private void finishSetup() {
         new Prefs(this).setFirstRunDone();

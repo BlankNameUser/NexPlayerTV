@@ -71,7 +71,7 @@
     <string name="settings_verbose">Verbose / debug logs</string>
     <string name="settings_verbose_note">Writes the VLC log to a file in the app cache (vlc.log)</string>
     <string name="about_title">About NexPlayer</string>
-    <string name="about_text">Powered by VLC (libVLC) — all VLC codecs, subtitles and network playback included.\n\nMade for Neel. White theme by default, dark theme in Settings.</string>
+    <string name="about_text">Powered by VLC (libVLC) — all VLC codecs, subtitles and network playback included.\n\nWhite theme by default, dark theme in Settings.</string>
     <string name="smb_title">SMB User Mode</string>
     <string name="smb_scan">Scan network</string>
     <string name="smb_scanning">Scanning your network for SMB servers…</string>
@@ -86,4 +86,45 @@
     <string name="browser_details_title">Why did it fail?</string>
     <string name="browser_details_copy">Copy</string>
     <string name="browser_details_copied">Diagnostics copied</string>
+    <!-- v1.2: install an APK from an SMB folder. -->
+    <string name="apk_install_install">Install</string>
+    <string name="apk_install_downloading">Downloading</string>
+    <string name="apk_install_download_failed">Could not download this file — check the connection and try again.</string>
+    <string name="apk_install_not_valid">This file does not look like a valid APK.</string>
+    <string name="apk_install_no_installer">No installer found on this device.</string>
+    <string name="apk_install_allow_title">Allow installs from NexPlayer</string>
+    <string name="apk_install_allow_msg">Android blocks installing apps from NexPlayer until you allow it. Turn on “Allow from this source” for NexPlayer, then tap the APK again.</string>
+    <string name="apk_install_open_settings">Open Settings</string>
+    <!-- v1.4: real reasons when the APK download fails, and the
+         sign-in / storage permission asks before downloading. -->
+    <string name="apk_install_signin_title">Sign in to this server first</string>
+    <string name="apk_install_signin_msg">This server needs a username and password before NexPlayer can download the APK. Sign in, then tap the APK again.</string>
+    <string name="apk_install_auth_failed">Sign-in failed — the username or password was rejected by this server.</string>
+    <string name="apk_install_not_found">That APK is no longer in this folder.</string>
+    <string name="apk_install_no_permission">NexPlayer could not save the file — permission was denied.</string>
+    <string name="apk_install_interrupted">Download interrupted — check the connection and try again.</string>
+    <string name="apk_install_storage_title">Allow NexPlayer to save the APK?</string>
+    <string name="apk_install_storage_msg">The APK is downloaded to the Downloads folder first, then installed. NexPlayer needs storage permission to save it there.</string>
+    <string name="apk_install_storage_allow">Allow</string>
+    <string name="apk_diag_title">APK download failed — details</string>
+    <string name="apk_diag_details">Details</string>
+    <!-- v1.3 (TV only): "Up next" offer after the player closes. -->
+    <string name="up_next_title">Up next</string>
+    <string name="up_next_play">Play next</string>
+    <string name="up_next_stay">Stay here</string>
+    <!-- v1.3 (TV only): Last-played chip prefix when the last episode was only stopped part-way. -->
+    <string name="chip_last_played">Last played</string>
+    <!-- v2.0 (TV only): Permissions &amp; setup wizard in Settings. -->
+    <string name="settings_permissions_setup">Permissions &amp; setup</string>
+    <string name="settings_permissions_setup_sub">Storage, SMB User Mode and USB — change your setup any time</string>
+    <string name="settings_permissions_setup_open">Open Permissions &amp; setup</string>
+    <string name="wizard_title">Permissions &amp; setup</string>
+    <string name="wizard_grant_all_files">Grant all-files access</string>
+    <string name="wizard_grant_media">Grant media access</string>
+    <string name="wizard_storage_note">All-files access is what lets NexPlayer read your internal storage and USB drives. If it is not granted, open the system screen and allow it, then come back here.</string>
+    <string name="wizard_smb_setup">Set up / change SMB user</string>
+    <string name="wizard_smb_note">This opens the same SMB setup as first run. Your saved login is replaced only after you save it there. Back returns to this wizard; Continue in the SMB setup goes to Home.</string>
+    <string name="wizard_usb_refresh">Refresh USB state</string>
+    <string name="wizard_usb_settings">Open system settings</string>
+    <string name="wizard_usb_note">USB access follows from the storage permission (Step 1) — there is no separate USB permission. A mounted drive appears as a “USB storage” card on Home automatically; unplug it and the card goes away.</string>
 </resources>

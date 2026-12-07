@@ -9,7 +9,7 @@ import androidx.leanback.widget.ShadowOverlayHelper;
  * Two Leanback 1.0.0 defaults broke the Home polish, both proven by
  * decompiling the AAR (leanback-1.0.0, javap on the shipped classes):
  *
- * 1) SQUARE-ISH OUTER AROUND THE SELECTED CARD (Neel's confirmed
+ * 1) SQUARE-ISH OUTER AROUND THE SELECTED CARD (the author's confirmed
  *    diagnosis, 7 Dec 2026: "when selected, it gets squareish outer,
  *    and selected bar/thing corners stays rounds"). The row wraps every
  *    card in a ShadowOverlayContainer whose dynamic elevation shadow

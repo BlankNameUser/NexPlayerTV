@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- v1.9: one row of the Favorites chooser. Same tv_card_bg as the
+     home cards — white with a 1dp hairline, 3dp blue focus ring when
+     the D-pad lands on it, 18dp roundish corners.
+     v1.9 fix: the row is a REAL focusable + clickable view (a ListView
+     row never got focus, so only CANCEL was reachable). The focus
+     chain (row -> row -> CANCEL) is wired in code in
+     TvHomeFragment.openFavoriteCard, because the row count is dynamic. -->
+<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="56dp"
+    android:layout_marginBottom="8dp"
+    android:background="@drawable/tv_card_bg"
+    android:gravity="center_vertical"
+    android:paddingStart="16dp"
+    android:paddingEnd="16dp"
+    android:textSize="18sp"
+    android:textColor="@color/nex_text"
+    android:maxLines="1"
+    android:ellipsize="end"
+    android:focusable="true"
+    android:focusableInTouchMode="true"
+    android:clickable="true" />

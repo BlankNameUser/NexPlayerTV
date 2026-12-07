@@ -1,20 +1,25 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- One TV home card — big 10-foot target (280x180dp), icon + title + one-line
-     subtitle. The background is tv_card_bg: a plain card that gains a blue
-     focus ring when the D-pad lands on it. -->
+<!-- One TV home card — v1.8: ~30% smaller than the old 280x180dp card
+     (now 196x126dp) so the Home fits more on one screen, same 10-foot
+     look. Icon/title/subtitle all scaled with the card (x0.7), so
+     nothing is cramped or clipped. The background is tv_card_bg: the
+     SAME 18dp nine-patch assets as before, and the Leanback shadow
+     outline radius stays 18dp to match them exactly (tv5 rule — the
+     corner radius is defined by the asset, not the card size, so the
+     inside/outside corners stay concentric). -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="280dp"
-    android:layout_height="180dp"
+    android:layout_width="196dp"
+    android:layout_height="126dp"
     android:orientation="vertical"
-    android:padding="20dp"
+    android:padding="14dp"
     android:gravity="center_vertical"
     android:focusable="true"
     android:background="@drawable/tv_card_bg">
 
     <ImageView
         android:id="@+id/tvCardIcon"
-        android:layout_width="52dp"
-        android:layout_height="52dp"
+        android:layout_width="36dp"
+        android:layout_height="36dp"
         android:src="@drawable/ic_star"
         android:tint="@color/nex_blue" />
 
@@ -22,8 +27,8 @@
         android:id="@+id/tvCardTitle"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="12dp"
-        android:textSize="24sp"
+        android:layout_marginTop="8dp"
+        android:textSize="17sp"
         android:textStyle="bold"
         android:textColor="@color/nex_text"
         android:maxLines="1"
@@ -33,8 +38,8 @@
         android:id="@+id/tvCardSub"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="4dp"
-        android:textSize="16sp"
+        android:layout_marginTop="3dp"
+        android:textSize="11sp"
         android:textColor="@color/nex_text_secondary"
         android:maxLines="1"
         android:ellipsize="end" />

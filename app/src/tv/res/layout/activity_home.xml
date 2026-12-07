@@ -5,7 +5,7 @@
      never runs on TV — TvHomeActivity is the TV home — so this
      layout is never inflated in the TV flavor. -->
 <!-- NexPlayer home — v11: CARD/GRID style (was list rows in v6).
-     v16 SEAMLESS + SYMMETRY pass (Neel's marked screenshot + the VLC
+     v16 SEAMLESS + SYMMETRY pass (the author's marked screenshot + the VLC
      About screen as reference): the whole screen is ONE continuous
      merged surface — the page background IS the card surface
      (@color/nex_card), so nothing floats as a separate island on a
@@ -170,7 +170,7 @@
                     android:textColor="@color/nex_text_secondary" android:gravity="center"/>
             </LinearLayout>
 
-            <!-- v1.0-tv5: Streams card DELETED (Neel, 7 Dec 2026).
+            <!-- v1.0-tv5: Streams card DELETED (the author, 7 Dec 2026).
                  Add server now sits in its old slot (row 2, column 0),
                  so it takes the column-0 margin (end 6dp, no start). -->
             <LinearLayout android:id="@+id/btnAddServer"
