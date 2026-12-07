@@ -9,19 +9,37 @@ This is a personal project, so it may not meet everyone's requirements.
 
 NexPlayerTV auto-discovers the server on your Wi-Fi, signs in once, remembers
 the login, and plays everything with real VLC codecs — 1080p series, 4K HDR
-movies — through a clean Leanback home screen made for the TV.
+movies — through a clean Leanback home screen made for the TV. Plug in a USB
+drive and a USB storage card appears too — unplug it and it's gone.
 
-Package: `neel.nex.player` · Current version: **1.1** (Dec 2026,
-versionCode 9) · TV v1.0 release APK was 47.9 MB, SHA-256
-`8e381c558647b8ae79cab9ebbfdade03cf0c80f473fcc9ef7880951daddcd671`
+Package: `neel.nex.player` · Current version: **2.2** (Dec 2026,
+versionCode 20) · Latest published release is still v1.0 (47.9 MB, SHA-256
+`8e381c558647b8ae79cab9ebbfdade03cf0c80f473fcc9ef7880951daddcd671`) —
+the 2.x source is on `main`, a 2.x release is not published yet.
 
 This is the TV variant. The same project also has a phone flavor, but this
 repo is the TV source — the phone source lives in the separate NexPlayer repo.
 
-v1.1 is a version-only change over v1.0: versionName 1.1, versionCode 9
-(9 is above the phone-final 1.0's code 8, so 1.1 installs over it).
-About now shows just "NexPlayer 1.1" — the stale "(phone test build)"
-suffix is gone — and the TV home About card shows "v1.1".
+## What's new since v1.1
+
+- **Install APKs from the share (v1.2–v1.7)** — tap an APK in any SMB folder
+  and it downloads and installs/updates it, with on-screen error details if
+  it fails. v1.7 fixed the real cause of the early failures: the SMB library
+  was being started on the UI thread (`NetworkOnMainThreadException`), so it
+  now starts on a background thread using the TV's own LAN address.
+- **Up-next + subtitle memory (v1.3)** — an Up-next chip on the next episode,
+  and subtitle choices remembered per folder.
+- **Smaller, denser home (v1.8–v1.9)** — home cards ~30% smaller so three
+  episode rows fit on one screen, and the favorites popup redesigned. v1.9
+  fixed the v1.8 regressions: favorite rows are focusable again, and the
+  corners are redrawn anti-aliased at native size instead of distorted.
+- **USB/OTG storage (v2.0)** — a USB storage card appears on Home only while
+  a drive is plugged in, ported from original VLC's `ExternalMonitor`.
+  Browse and play from the drive like any other folder.
+- **Permissions & setup wizard (v2.0)** — Settings has a wizard to manage
+  storage, SMB User Mode and USB permissions, so the setup can be changed
+  later instead of being fixed at first run.
+- **v2.1 / v2.2** — version-only bumps, no other changes.
 
 ## Features
 
@@ -32,10 +50,18 @@ suffix is gone — and the TV home About card shows "v1.1".
 - **SMB, the VLC way** — server discovery on the LAN, share/folder browsing
   with libVLC (`ParseNetwork | DoInteract`), the native VLC login dialog,
   credentials stored in the libVLC keystore. Saved logins are reused silently.
+- **USB storage** — plug in a USB/OTG drive and a card appears on Home;
+  browse and play from it like any other folder. Unplug it and it's gone.
+- **Install APKs from the share** — tap an APK in an SMB folder to download
+  and install/update it, with on-screen error details if it fails.
+- **Setup wizard** — a permissions & setup wizard in Settings (storage, SMB
+  User Mode, USB) so the setup can be changed later.
 - **Favorites** — star any folder to pin it on Home.
 - **Smart resume & next episode** — playback resumes at the exact second you
   stopped (unless you're in the last 3 minutes), opening a folder lands on
   the next unwatched episode, and each folder has its own Last-played tab.
+- **Up-next & subtitle memory** — an Up-next chip on the next episode, and
+  subtitle choices remembered per folder.
 - **Resolution badges** — every video shows its resolution (4K / 1080p /
   720p / SD) by the shorter side, from parsed video-track metadata.
   No thumbnails are generated over SMB.
@@ -55,6 +81,11 @@ suffix is gone — and the TV home About card shows "v1.1".
 ## Troubleshooting
 
 - **No sound?** Go to Settings → Audio output and change it to **OpenSL ES**.
+- **USB drive not showing?** The USB card only appears while a drive is
+  plugged in and readable — unplug it and the card goes away.
+- **APK won't install from the share?** The app asks for the install
+  permission when needed; if the download fails, the on-screen Details
+  show the exact error.
 
 ## Build
 
