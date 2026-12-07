@@ -108,6 +108,31 @@ public class HistoryStore {
         return -1;
     }
 
+    /** v2.2-phone: forget one item's history (used after a delete,
+     *  so a deleted file never comes back as Resume / Up-next).
+     *  v2.3-tv: same on TV. */
+    public synchronized void remove(String uri) {
+        if (uri == null) return;
+        try {
+            JSONObject all = load();
+            all.remove(uri);
+            save(all);
+        } catch (Exception ignored) {}
+    }
+
+    /** v2.5-phone: forget a whole list of items' history (batch
+     *  delete). v2.3-tv: same on TV. */
+    public synchronized void removeAll(java.util.List<String> uris) {
+        if (uris == null || uris.isEmpty()) return;
+        try {
+            JSONObject all = load();
+            for (String uri : uris) {
+                if (uri != null) all.remove(uri);
+            }
+            save(all);
+        } catch (Exception ignored) {}
+    }
+
     /**
      * v1-tv3: the most recently played video in this folder — for the TV
      * "Last played" chip. The entry with the latest "updated" timestamp

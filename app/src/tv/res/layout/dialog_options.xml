@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- v2.4-tv: the long-press options menu (Select / Delete / Copy /
+     Cancel), rebuilt as a proper layout. v2.3 built the rows as
+     programmatic TextViews with tv_card_bg as their background —
+     but the tv_card nine-patch's native size is 392x252px
+     (196x126dp), so its intrinsic minimum height forced every row
+     to ~126dp tall with the text at the top and a huge empty blue
+     rectangle on the focused row: the "totally awkward" panel in
+     Neel's photo. The fix is the same one as the v1.9 Favorites
+     popup (which Neel liked): a FIXED 56dp row height with the text
+     vertically centred, so the nine-patch stretches to the row
+     instead of the row stretching to the nine-patch. The panel is
+     560dp wide and wraps its four rows — no giant dead space.
+     All surfaces are ?attr/ so the menu follows White and Dimm. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="560dp"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:background="?attr/card"
+    android:padding="20dp">
+
+    <TextView
+        android:id="@+id/optTitle"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:textSize="22sp"
+        android:textStyle="bold"
+        android:textColor="?attr/nexText"
+        android:maxLines="1"
+        android:ellipsize="end" />
+
+    <!-- Rows are added here in code (see
+         BrowserActivity.showItemOptionsDialog): real focusable
+         views, first row focused on open, explicit focus chain
+         row -> row -> Cancel. -->
+    <LinearLayout
+        android:id="@+id/optList"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:orientation="vertical" />
+
+</LinearLayout>

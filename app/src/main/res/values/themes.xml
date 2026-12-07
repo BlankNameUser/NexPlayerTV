@@ -23,6 +23,89 @@
         <item name="android:windowLightNavigationBar">@bool/light_system_bars</item>
         <item name="android:textColorPrimary">@color/nex_text</item>
         <item name="android:textColorSecondary">@color/nex_text_secondary</item>
+        <!-- v2.4-tv: AlertDialogs (delete/copy confirms, Up-next,
+             sign-in, diagnostics) use the card colour, so they follow
+             White / dark / Dimm instead of staying default-white. -->
+        <item name="colorBackgroundFloating">@color/nex_card</item>
+        <!-- v2.4-tv: theme attributes — the White values. Layouts use
+             ?attr/nexBg etc. so the same layout renders in White or
+             Dimm. The @color/nex_* values resolve to the values-night
+             variants when dark mode is on, so dark keeps working. -->
+        <item name="nexBg">@color/nex_bg</item>
+        <item name="nexCard">@color/nex_card</item>
+        <item name="nexBlue">@color/nex_blue</item>
+        <item name="nexBlueLight">@color/nex_blue_light</item>
+        <item name="nexText">@color/nex_text</item>
+        <item name="nexTextSecondary">@color/nex_text_secondary</item>
+        <item name="nexDivider">@color/nex_divider</item>
+        <item name="nexTitleBrand">@color/nex_title_brand</item>
+        <item name="nexBtnPrimaryText">#FFFFFF</item>
+        <!-- v2.5.1-tv: nexBlueDark is #0084FF here (same as nexBlue),
+             not @color/nex_blue_dark (#006DD6). The TV icon vectors
+             use ?attr/nexBlueDark for their fill, so the White TV
+             icons stay exactly the #0084FF they always were. The
+             attribute is unused anywhere else (verified by grep),
+             so this changes nothing on the phone. -->
+        <item name="nexBlueDark">#0084FF</item>
+        <item name="cardBg">@drawable/tv_card_bg</item>
+        <item name="card">@drawable/tv_card</item>
+        <item name="btnPrimary">@drawable/btn_primary</item>
+        <item name="btnWhite">@drawable/btn_white</item>
+        <item name="btnDanger">@drawable/btn_danger</item>
+        <item name="fieldBg">@drawable/field_bg</item>
+        <item name="pairLeft">@drawable/btn_pair_left</item>
+        <item name="pairRight">@drawable/btn_pair_right</item>
+        <item name="albumPlaceholder">@drawable/ic_album_placeholder</item>
+    </style>
+
+    <!-- v2.4-tv: Dimm theme — the rose theme that replaces the
+         non-working dark option on TV.
+         v2.5.1-tv: palette reworked — Neel said the v2.4 pink
+         background felt harsh, not soothing. The pink is no longer
+         the background: background is warm ivory #F4EFE8, surfaces
+         are cream #E5D9CC, coral pink #EA9897 is the primary accent
+         (buttons, highlights), muted sage #A3A88B the secondary
+         accent (pair-right buttons), warm charcoal #403A35 all text,
+         deep coral #BD6868 the focus outline. Readability (the
+         reason for the derived shades): charcoal on ivory 9.8:1, on
+         cream 8.1:1, on coral 5.0:1 (so primary-button text is
+         charcoal, NOT white — white on coral is only 2.2:1);
+         secondary text #6E6258 on ivory 5.1:1, on cream 4.2:1;
+         deep coral on ivory 3.4:1, on cream 2.8:1 (accent text and
+         icons use nexBlueDark, the deep coral — coral itself on
+         ivory is only 1.9:1, too faint for text/icons). The video
+         player keeps its own black theme and is NOT Dimm. -->
+    <style name="Theme.NexPlayer.Dimm" parent="Theme.NexPlayer">
+        <item name="colorPrimary">#EA9897</item>
+        <item name="colorPrimaryDark">#BD6868</item>
+        <item name="colorAccent">#EA9897</item>
+        <item name="android:windowBackground">#F4EFE8</item>
+        <item name="android:statusBarColor">#F4EFE8</item>
+        <item name="android:navigationBarColor">#F4EFE8</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar">true</item>
+        <item name="android:textColorPrimary">#403A35</item>
+        <item name="android:textColorSecondary">#6E6258</item>
+        <item name="colorBackgroundFloating">#E5D9CC</item>
+        <item name="nexBg">#F4EFE8</item>
+        <item name="nexCard">#E5D9CC</item>
+        <item name="nexBlue">#EA9897</item>
+        <item name="nexBlueDark">#BD6868</item>
+        <item name="nexBlueLight">#F5DDD8</item>
+        <item name="nexText">#403A35</item>
+        <item name="nexTextSecondary">#6E6258</item>
+        <item name="nexDivider">#C9BBA6</item>
+        <item name="nexTitleBrand">#BD6868</item>
+        <item name="nexBtnPrimaryText">#403A35</item>
+        <item name="cardBg">@drawable/tv_card_bg_dimm</item>
+        <item name="card">@drawable/tv_card_dimm</item>
+        <item name="btnPrimary">@drawable/btn_primary_dimm</item>
+        <item name="btnWhite">@drawable/btn_white_dimm</item>
+        <item name="btnDanger">@drawable/btn_danger</item>
+        <item name="fieldBg">@drawable/field_bg_dimm</item>
+        <item name="pairLeft">@drawable/btn_pair_left_dimm</item>
+        <item name="pairRight">@drawable/btn_pair_right_dimm</item>
+        <item name="albumPlaceholder">@drawable/ic_album_placeholder_dimm</item>
     </style>
 
     <!-- Fullscreen video player: no action bar, no blue status bar —
@@ -56,5 +139,30 @@
         <item name="android:windowDrawsSystemBarBackgrounds">true</item>
         <item name="android:statusBarColor">@color/black</item>
         <item name="android:navigationBarColor">@color/black</item>
+        <item name="colorBackgroundFloating">@color/black</item>
+        <!-- v2.4-tv: the theme attributes, with the player's own
+             black/blue values — the player is NOT Dimm, but it uses
+             ?attr/nexBlue vectors (ic_play/ic_pause/ic_audio), so the
+             attribute must resolve here or those icons render
+             transparent. Blue accents on black, as before. -->
+        <item name="nexBg">@color/black</item>
+        <item name="nexCard">@color/black</item>
+        <item name="nexBlue">@color/nex_blue</item>
+        <item name="nexBlueDark">#0084FF</item>
+        <item name="nexBlueLight">@color/nex_blue_light</item>
+        <item name="nexText">@color/white</item>
+        <item name="nexTextSecondary">#B3B3B3</item>
+        <item name="nexDivider">#333333</item>
+        <item name="nexTitleBrand">@color/white</item>
+        <item name="nexBtnPrimaryText">#FFFFFF</item>
+        <item name="cardBg">@drawable/tv_card_bg</item>
+        <item name="card">@drawable/tv_card</item>
+        <item name="btnPrimary">@drawable/btn_primary</item>
+        <item name="btnWhite">@drawable/btn_white</item>
+        <item name="btnDanger">@drawable/btn_danger</item>
+        <item name="fieldBg">@drawable/field_bg</item>
+        <item name="pairLeft">@drawable/btn_pair_left</item>
+        <item name="pairRight">@drawable/btn_pair_right</item>
+        <item name="albumPlaceholder">@drawable/ic_album_placeholder</item>
     </style>
 </resources>

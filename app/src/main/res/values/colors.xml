@@ -3,6 +3,8 @@
     <!-- NexPlayer — Facebook/Messenger iOS-inspired, white theme default.
          Beautiful blueish accent (#0084FF Messenger blue). -->
     <color name="nex_blue">#0084FF</color>
+    <color name="nex_red">#D32F2F</color>
+    <color name="nex_red_light">#FDECEA</color>
     <color name="nex_blue_dark">#006DD6</color>
     <color name="nex_blue_light">#E7F3FF</color>
     <color name="nex_bg">#F5F7FA</color>
@@ -13,8 +15,8 @@
     <!-- v1-tv4: Leanback home title wordmark — slightly visible on the
          light page (the Leanback default #EEEEEE was a ghost). -->
     <color name="nex_title_brand">#8A94A6</color>
-    <color name="nex_green">#31A24C</color>
-    <color name="nex_orange">#F5A623</color>
+    <!-- v2.4-tv polish: nex_green / nex_orange removed — defined
+         here but never referenced anywhere (lint UnusedResources). -->
     <color name="black">#000000</color>
     <color name="white">#FFFFFF</color>
 </resources>

@@ -9,16 +9,16 @@
      button 64->56dp. Same content, same order, same aesthetics. -->
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent" android:layout_height="match_parent"
-    android:background="@color/nex_bg">
+    android:background="?attr/nexBg">
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
         android:orientation="vertical" android:padding="20dp">
         <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
             android:text="@string/perm_title" android:textSize="26sp" android:textStyle="bold"
-            android:textColor="@color/nex_text"/>
+            android:textColor="?attr/nexText"/>
         <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
             android:layout_marginTop="6dp"
             android:text="@string/perm_sub" android:textSize="16sp"
-            android:textColor="@color/nex_text_secondary"/>
+            android:textColor="?attr/nexTextSecondary"/>
         <RadioGroup android:id="@+id/permGroup"
             android:layout_width="match_parent" android:layout_height="wrap_content"
             android:layout_marginTop="16dp">
@@ -26,38 +26,38 @@
                 android:layout_width="match_parent" android:layout_height="wrap_content"
                 android:checked="true" android:padding="6dp"
                 android:text="@string/perm_all" android:textSize="18sp"
-                android:textColor="@color/nex_text"/>
+                android:textColor="?attr/nexText"/>
             <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
                 android:layout_marginStart="44dp"
                 android:text="@string/perm_all_sub" android:textSize="14sp"
-                android:textColor="@color/nex_text_secondary"/>
+                android:textColor="?attr/nexTextSecondary"/>
             <RadioButton android:id="@+id/optStandard"
                 android:layout_width="match_parent" android:layout_height="wrap_content"
                 android:layout_marginTop="8dp" android:padding="6dp"
                 android:text="@string/perm_standard" android:textSize="18sp"
-                android:textColor="@color/nex_text"/>
+                android:textColor="?attr/nexText"/>
             <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
                 android:layout_marginStart="44dp"
                 android:text="@string/perm_standard_sub" android:textSize="14sp"
-                android:textColor="@color/nex_text_secondary"/>
+                android:textColor="?attr/nexTextSecondary"/>
             <RadioButton android:id="@+id/optSmb"
                 android:layout_width="match_parent" android:layout_height="wrap_content"
                 android:layout_marginTop="8dp" android:padding="6dp"
                 android:text="@string/perm_smb" android:textSize="18sp"
-                android:textColor="@color/nex_blue"/>
+                android:textColor="?attr/nexBlueDark"/>
             <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
                 android:layout_marginStart="44dp"
                 android:text="@string/perm_smb_sub" android:textSize="14sp"
-                android:textColor="@color/nex_text_secondary"/>
+                android:textColor="?attr/nexTextSecondary"/>
             <RadioButton android:id="@+id/optNone"
                 android:layout_width="match_parent" android:layout_height="wrap_content"
                 android:layout_marginTop="8dp" android:padding="6dp"
                 android:text="@string/perm_none" android:textSize="18sp"
-                android:textColor="@color/nex_text"/>
+                android:textColor="?attr/nexText"/>
             <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
                 android:layout_marginStart="44dp"
                 android:text="@string/perm_none_sub" android:textSize="14sp"
-                android:textColor="@color/nex_text_secondary"/>
+                android:textColor="?attr/nexTextSecondary"/>
         </RadioGroup>
         <!-- v1-tv5: CONTINUE was still FULL-WIDTH (tv4 only shrank the
              Welcome one) — a giant blue slab with the same ring artifact
@@ -68,13 +68,13 @@
             android:layout_width="280dp" android:layout_height="56dp"
             android:layout_marginTop="16dp"
             android:layout_gravity="center_horizontal"
-            android:background="@drawable/btn_primary"
+            android:background="?attr/btnPrimary"
             android:text="@string/continue_btn"
-            android:textColor="#FFFFFF" android:textSize="20sp" android:textStyle="bold"/>
+            android:textColor="?attr/nexBtnPrimaryText" android:textSize="20sp" android:textStyle="bold"/>
         <TextView android:id="@+id/allSetNote"
             android:layout_width="wrap_content" android:layout_height="wrap_content"
             android:layout_marginTop="10dp" android:layout_gravity="center_horizontal"
             android:text="@string/all_set_sub" android:textSize="14sp" android:gravity="center"
-            android:textColor="@color/nex_text_secondary"/>
+            android:textColor="?attr/nexTextSecondary"/>
     </LinearLayout>
 </ScrollView>

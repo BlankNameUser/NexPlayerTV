@@ -9,6 +9,7 @@ import androidx.appcompat.app.AppCompatActivity;
 public class MainActivity extends AppCompatActivity {
     @Override protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        ThemeHelper.apply(this);
         Prefs prefs = new Prefs(this);
         Intent next = prefs.isFirstRunDone()
                 ? HomeRouter.homeIntent(this)

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- v2.4-tv: one row of the long-press options menu. Same pattern
+     as the v1.9 Favorites row: FIXED 56dp height with the text
+     vertically centred (gravity=center_vertical) — the nine-patch
+     stretches to the row, never the other way round — on ?attr/cardBg
+     (white card + 1dp hairline, 3dp blue focus ring, 18dp roundish
+     corners; rose card + mauve ring in Dimm). A real focusable +
+     clickable view, so the D-pad lands on it and the ring shows. -->
+<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="56dp"
+    android:layout_marginBottom="8dp"
+    android:background="?attr/cardBg"
+    android:gravity="center_vertical"
+    android:paddingStart="16dp"
+    android:paddingEnd="16dp"
+    android:textSize="18sp"
+    android:textColor="?attr/nexText"
+    android:maxLines="1"
+    android:ellipsize="end"
+    android:focusable="true"
+    android:focusableInTouchMode="true"
+    android:clickable="true" />

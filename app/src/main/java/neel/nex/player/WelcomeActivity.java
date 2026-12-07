@@ -10,6 +10,7 @@ import androidx.appcompat.app.AppCompatActivity;
 public class WelcomeActivity extends AppCompatActivity {
     @Override protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        ThemeHelper.apply(this);
         setContentView(R.layout.activity_welcome);
         findViewById(R.id.btnContinue).setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) {

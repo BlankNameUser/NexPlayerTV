@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- v2.4-tv: theme attributes for the White / Dimm themes.
+     Layouts and drawables reference ?attr/nexBg etc. instead of
+     @color/nex_* so the SAME layout renders in White (day values)
+     or Dimm (rose values) depending on the activity theme.
+     The base themes (Theme.NexPlayer, Theme.NexPlayer.Tv) define
+     the White values; the Dimm themes override them. Dark mode
+     keeps working unchanged: the White values point at @color/nex_*
+     which resolve to the values-night variants when night is on. -->
+<resources>
+    <attr name="nexBg" format="color"/>
+    <attr name="nexCard" format="color"/>
+    <attr name="nexBlue" format="color"/>
+    <attr name="nexBlueDark" format="color"/>
+    <attr name="nexBlueLight" format="color"/>
+    <attr name="nexText" format="color"/>
+    <attr name="nexTextSecondary" format="color"/>
+    <attr name="nexDivider" format="color"/>
+    <attr name="nexTitleBrand" format="color"/>
+    <!-- v2.5.1-tv: text colour ON the primary button. White theme:
+         white text on the blue button; Dimm: white text on coral
+         pink is only ~2.2:1, so the Dimm value is the warm charcoal
+         (5.0:1 on coral). Used by every ?attr/btnPrimary button. -->
+    <attr name="nexBtnPrimaryText" format="color"/>
+    <attr name="cardBg" format="reference"/>
+    <attr name="card" format="reference"/>
+    <attr name="btnPrimary" format="reference"/>
+    <attr name="btnWhite" format="reference"/>
+    <attr name="btnDanger" format="reference"/>
+    <attr name="fieldBg" format="reference"/>
+    <attr name="pairLeft" format="reference"/>
+    <attr name="pairRight" format="reference"/>
+    <attr name="albumPlaceholder" format="reference"/>
+</resources>

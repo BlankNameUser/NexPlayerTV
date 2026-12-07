@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- TV card background, Dimm theme — designed nine-patch PNG assets, NOT
+     XML shapes. Both states are painted from the SAME rounded-rect
+     mask (18dp radius), so their outer silhouettes are byte-identical:
+     the unfocused state has a 1dp hairline drawn inside the outline,
+     the focused state has the 3dp accent ring drawn inside the SAME
+     outline. Dimm fill #E5D9CC, hairline #C9BBA6, focus ring #BD6868. -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_focused="true" android:drawable="@drawable/tv_card_focused_dimm" />
+    <item android:drawable="@drawable/tv_card_dimm" />
+</selector>

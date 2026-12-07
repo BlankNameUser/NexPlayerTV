@@ -281,6 +281,29 @@ public class SmbClient {
         // every JCIFS domain retry multiplies the wait.
         p.setProperty("jcifs.smb.client.responseTimeout", "3000");
         p.setProperty("jcifs.smb.client.soTimeout", "3000");
+        // v2.3-tv (from phone v2.5.3): the v2.5.1 "uncap" is NOT
+        // ported — it broke copying. v2.5.1 raised
+        // rcv/snd/transaction_buf_size to 262144 on the theory that
+        // jcifs' 64 KB defaults capped throughput. What actually
+        // happened, proven by Neel's screenshot ("Request size
+        // 261632 exceeds allowable size 65536", command=SMB2_WRITE):
+        // the negotiate step computes the per-request size as
+        // min(transactionBufferSize - overhead, min(sendBufferSize,
+        // serverMaxWriteSize)) — with the raised values that came out
+        // as 261632 — but the transport enforces a SEPARATE hard
+        // ceiling, maximumBufferSize = 0x10000 (65536), hardcoded in
+        // jcifs-ng's BaseConfiguration with NO property to raise it
+        // (SmbTransportImpl.sendrecv throws when a single message
+        // exceeds it). The two caps disagreed, so EVERY SMB write
+        // failed. 65535 keeps the negotiated per-request size under
+        // that ceiling. Speed comes from FileCopier's parallel
+        // chunked transfer (several requests in flight at once),
+        // which is how other SMB apps reach 40+ MB/s against a 64 KB
+        // per-request limit. Never raise these properties again
+        // without also checking maximumBufferSize.
+        p.setProperty("jcifs.smb.client.rcv_buf_size", "65535");
+        p.setProperty("jcifs.smb.client.snd_buf_size", "65535");
+        p.setProperty("jcifs.smb.client.transaction_buf_size", "65535");
         // v1.7: construction runs on a BACKGROUND thread — this is
         // the fix for the failure the v1.6 diagnostics video proved.
         // The constructor itself must do NO network work and return

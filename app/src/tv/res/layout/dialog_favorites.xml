@@ -20,7 +20,7 @@
     android:layout_width="560dp"
     android:layout_height="wrap_content"
     android:orientation="vertical"
-    android:background="@drawable/tv_card"
+    android:background="?attr/card"
     android:padding="20dp">
 
     <LinearLayout
@@ -33,7 +33,7 @@
             android:layout_width="28dp"
             android:layout_height="28dp"
             android:src="@drawable/ic_star"
-            android:tint="@color/nex_blue" />
+            android:tint="?attr/nexBlueDark" />
 
         <TextView
             android:layout_width="wrap_content"
@@ -42,7 +42,7 @@
             android:text="Favorites"
             android:textSize="22sp"
             android:textStyle="bold"
-            android:textColor="@color/nex_text" />
+            android:textColor="?attr/nexText" />
     </LinearLayout>
 
     <!-- v1.9: plain container, NOT a ListView — every row added here is
@@ -60,9 +60,9 @@
         android:layout_width="match_parent"
         android:layout_height="52dp"
         android:layout_marginTop="12dp"
-        android:background="@drawable/btn_primary"
+        android:background="?attr/btnPrimary"
         android:text="Cancel"
-        android:textColor="#FFFFFF"
+        android:textColor="?attr/nexBtnPrimaryText"
         android:textSize="18sp"
         android:textStyle="bold"
         android:stateListAnimator="@null"

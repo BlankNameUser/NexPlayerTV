@@ -10,7 +10,7 @@ import java.util.Set;
 public class Prefs {
     private static final String NAME = "nexplayer";
     public static final String KEY_FIRST_RUN = "first_run_done";
-    public static final String KEY_THEME = "theme"; // "white" (default) or "dark"
+    public static final String KEY_THEME = "theme"; // "white" (default), "dark", or "dimm" (v2.4-tv)
     public static final String KEY_HW = "hw";       // "full" (default), "decoding", "auto", "disabled"
     public static final String KEY_AUDIO = "audio"; // "audiotrack" (default, v7) or "opensles"
     public static final String KEY_HISTORY = "history_json";
@@ -48,6 +48,10 @@ public class Prefs {
     public String theme() { return sp.getString(KEY_THEME, "white"); }
     public void setTheme(String v) { sp.edit().putString(KEY_THEME, v).apply(); }
     public boolean isDark() { return "dark".equals(theme()); }
+    // v2.4-tv: Dimm replaces the non-working dark option on TV.
+    // A stale "dark" value is left alone — it still works on phone;
+    // on TV the Settings screen no longer offers it.
+    public boolean isDimm() { return "dimm".equals(theme()); }
 
     public String hwAccel() { return sp.getString(KEY_HW, "full"); }
     public void setHwAccel(String v) { sp.edit().putString(KEY_HW, v).apply(); }

@@ -687,6 +687,9 @@ public final class ApkInstaller {
         progress.setIndeterminate(true);
         progress.setCancelable(false);
         progress.show();
+        // v2.5-tv: framework ProgressDialogs stay white in Dimm —
+        // tint the window with the theme card (see ThemeHelper).
+        ThemeHelper.themeProgressDialog(activity, progress);
         new Thread(new Runnable() {
             @Override public void run() {
                 String error = null;

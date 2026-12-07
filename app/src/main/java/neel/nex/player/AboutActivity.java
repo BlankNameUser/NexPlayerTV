@@ -16,6 +16,7 @@ import androidx.appcompat.app.AppCompatActivity;
 public class AboutActivity extends AppCompatActivity {
     @Override protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        ThemeHelper.apply(this);
         setContentView(R.layout.activity_about);
         String version = BuildConfig.VERSION_NAME;
         if (version == null || version.isEmpty()) {

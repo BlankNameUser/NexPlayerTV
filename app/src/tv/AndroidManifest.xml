@@ -23,6 +23,14 @@
                 <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
             </intent-filter>
         </activity>
+        <!-- v2.3-tv: TV audio player — landscape, same player theme
+             as the video player. No background play: the activity
+             owns the engine and stops on Back / on leaving. -->
+        <activity
+            android:name=".TvAudioPlayerActivity"
+            android:exported="false"
+            android:theme="@style/Theme.NexPlayer.Player"
+            android:screenOrientation="landscape" />
     </application>
 
 </manifest>

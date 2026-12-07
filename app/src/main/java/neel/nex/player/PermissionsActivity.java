@@ -28,6 +28,7 @@ public class PermissionsActivity extends AppCompatActivity {
 
     @Override protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        ThemeHelper.apply(this);
         setContentView(R.layout.activity_permissions);
         group = findViewById(R.id.permGroup);
         findViewById(R.id.btnContinue).setOnClickListener(new View.OnClickListener() {

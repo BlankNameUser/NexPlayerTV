@@ -38,6 +38,15 @@ import androidx.fragment.app.FragmentActivity;
  */
 public class TvHomeActivity extends FragmentActivity {
 
+    /** v2.5-tv: the theme applied when this activity was created.
+     *  Settings recreates only ITSELF on a theme change — this
+     *  activity sits underneath in the back stack and is only
+     *  resumed, so it kept the White theme it was created with
+     *  while the rest of the UI went Dimm (Neel's video: Settings
+     *  pink, browser pink, home still white). onResume recreates
+     *  it when the saved theme has changed since creation. */
+    private String appliedTheme;
+
     @Override
     protected void attachBaseContext(Context newBase) {
         Prefs prefs = new Prefs(newBase);
@@ -50,6 +59,8 @@ public class TvHomeActivity extends FragmentActivity {
 
     @Override protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        appliedTheme = new Prefs(this).theme();
+        ThemeHelper.apply(this);
         if (!new Prefs(this).isFirstRunDone()) {
             startActivity(new Intent(this, WelcomeActivity.class));
             finish();
@@ -60,6 +71,18 @@ public class TvHomeActivity extends FragmentActivity {
             getSupportFragmentManager().beginTransaction()
                     .replace(R.id.tvHomeContainer, new TvHomeFragment())
                     .commit();
+        }
+    }
+
+    @Override protected void onResume() {
+        super.onResume();
+        // v2.5-tv: theme changed underneath us (Settings) while we
+        // were only paused — recreate so the home follows White /
+        // Dimm like every other screen. The guard makes this a
+        // one-shot: after recreate, appliedTheme matches again.
+        if (!isFinishing() && appliedTheme != null
+                && !appliedTheme.equals(new Prefs(this).theme())) {
+            recreate();
         }
     }
 }

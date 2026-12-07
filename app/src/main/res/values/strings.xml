@@ -26,6 +26,10 @@
     <string name="browse_local_sub">SMB servers on your Wi-Fi</string>
     <string name="browse_add_server">Add server</string>
     <string name="browse_add_server_sub">Add SMB server</string>
+    <!-- v2.1-phone: USB storage card on Home (OTG drive via adapter).
+         The card is only shown while a USB volume is mounted. -->
+    <string name="browse_usb">USB storage</string>
+    <string name="browse_usb_sub">USB drive connected</string>
     <string name="settings_sub">Theme, playback &amp; audio</string>
     <string name="about_sub">Powered by VLC</string>
     <string name="other_settings">Settings</string>
@@ -34,6 +38,11 @@
     <string name="settings_theme">Theme</string>
     <string name="settings_theme_white">White</string>
     <string name="settings_theme_dark">Dark</string>
+    <!-- v2.4-tv: Dimm — the warm theme (v2.5.1 palette: ivory
+         background #F4EFE8, cream surfaces #E5D9CC, coral primary
+         #EA9897, sage secondary #A3A88B, charcoal text #403A35,
+         deep-coral focus #BD6868). -->
+    <string name="settings_theme_dimm">Dimm</string>
     <string name="settings_hw">Hardware Acceleration</string>
     <string name="settings_hw_full">Full acceleration</string>
     <string name="settings_hw_decoding">Decoding acceleration</string>
@@ -127,4 +136,59 @@
     <string name="wizard_usb_refresh">Refresh USB state</string>
     <string name="wizard_usb_settings">Open system settings</string>
     <string name="wizard_usb_note">USB access follows from the storage permission (Step 1) — there is no separate USB permission. A mounted drive appears as a “USB storage” card on Home automatically; unplug it and the card goes away.</string>
+
+    <!-- v2.3-tv: delete / copy / multi-select / audio strings, ported from the phone line. -->
+    <string name="audio_playback_error">Playback error — this file may need a different decoder</string>
+    <string name="audio_queue">Up next in this folder</string>
+    <string name="audio_track_index">%1$d / %2$d</string>
+    <string name="audio_unknown_album">Unknown album</string>
+    <string name="audio_unknown_artist">Unknown artist</string>
+    <string name="cancel">Cancel</string>
+    <string name="copy_action">Copy</string>
+    <string name="copy_apply_to_all">Apply to all</string>
+    <string name="copy_cancelled">Copy cancelled</string>
+    <string name="copy_choose_folder">Choose a folder, not a file.</string>
+    <string name="copy_conflict_msg">“%1$s” already exists in %2$s. Overwrite it, or keep both?</string>
+    <string name="copy_conflict_title">A file with this name already exists</string>
+    <string name="copy_done">Copied to %1$s</string>
+    <string name="copy_failed_title">Couldn\'t copy</string>
+    <string name="copy_folder_conflict_msg">“%1$s” already exists in %2$s. Merge its contents into it, or keep both?</string>
+    <string name="copy_folder_conflict_title">A folder with this name already exists</string>
+    <string name="copy_folder_keep_both">Keep both (%1$s)</string>
+    <string name="copy_folder_merge">Merge</string>
+    <string name="copy_here">Copy here</string>
+    <string name="copy_keep_both">Keep both (%1$s)</string>
+    <string name="copy_no_permission_msg">Copying files to or from internal storage and USB drives needs all-files access. Allow it in Settings, then try again.</string>
+    <string name="copy_no_permission_title">Allow NexPlayer to copy files?</string>
+    <string name="copy_open_settings">Open Settings</string>
+    <string name="copy_overwrite">Overwrite</string>
+    <string name="copy_pick_scan_hint">Set up servers from the Home screen first.</string>
+    <string name="copy_pick_title">Choose a destination</string>
+    <string name="copy_progress_batch">Copying %1$d items</string>
+    <string name="copy_progress_title">Copying %1$s</string>
+    <string name="copy_to_prefix">Copy to: %1$s</string>
+    <string name="delete_button">Delete</string>
+    <string name="delete_confirm_msg">“%1$s” will be permanently deleted.</string>
+    <string name="delete_confirm_title">Delete this file?</string>
+    <string name="delete_counting">Counting files…</string>
+    <string name="delete_failed_title">Couldn\'t delete</string>
+    <string name="delete_folder_confirm_msg">“%1$s” and everything inside it will be permanently deleted.\n%2$d items inside.</string>
+    <string name="delete_folder_confirm_msg_nocount">“%1$s” and everything inside it will be permanently deleted.</string>
+    <string name="delete_folder_confirm_title">Delete this folder?</string>
+    <string name="delete_no_permission_msg">Deleting files from internal storage and USB drives needs all-files access. Allow it in Settings, then try again.</string>
+    <string name="delete_no_permission_title">Allow NexPlayer to delete files?</string>
+    <string name="delete_open_settings">Open Settings</string>
+    <string name="delete_progress">Deleting…</string>
+    <string name="home_internal">Internal memory</string>
+    <string name="ok">OK</string>
+    <string name="sel_copied">Copied %1$d items to %2$s</string>
+    <string name="sel_copy_partial_title">Copied %1$d of %2$d items</string>
+    <string name="sel_count">%1$d selected</string>
+    <string name="sel_delete_confirm_folders">Folders will be deleted with everything inside them.</string>
+    <string name="sel_delete_confirm_msg">%1$d items (%2$d files, %3$d folders) will be permanently deleted.</string>
+    <string name="sel_delete_confirm_title">Delete %1$d items?</string>
+    <string name="sel_delete_partial_title">Deleted %1$d of %2$d items</string>
+    <string name="sel_deleted">Deleted %1$d items</string>
+    <string name="sel_deselect_all">Deselect all</string>
+    <string name="sel_select_all">Select all</string>
 </resources>

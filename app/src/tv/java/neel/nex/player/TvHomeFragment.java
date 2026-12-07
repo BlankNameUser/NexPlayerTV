@@ -87,7 +87,7 @@ public class TvHomeFragment extends BrowseSupportFragment {
         // into the page (no card, no shadow).
         setBadgeDrawable(ContextCompat.getDrawable(requireContext(),
                 R.drawable.brand_badge));
-        setBrandColor(ContextCompat.getColor(requireContext(), R.color.nex_blue));
+        setBrandColor(ThemeHelper.resolveColor(requireContext(), R.attr.nexBlueDark));
         setHeadersState(HEADERS_ENABLED);
         setHeadersTransitionOnBackEnabled(true);
 

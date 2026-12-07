@@ -16,22 +16,93 @@
        phone layout, so the phone is untouched). -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent" android:layout_height="match_parent"
-    android:orientation="vertical" android:background="@color/nex_bg">
+    android:orientation="vertical" android:background="?attr/nexBg">
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
         android:orientation="horizontal" android:gravity="center_vertical" android:padding="20dp">
         <ImageButton android:id="@+id/btnBack" android:layout_width="56dp" android:layout_height="56dp"
-            android:background="@drawable/tv_card_bg" android:src="@drawable/ic_back"
+            android:background="?attr/cardBg" android:src="@drawable/ic_back"
             android:contentDescription="Back"/>
         <TextView android:id="@+id/tvTitle" android:layout_width="0dp" android:layout_height="wrap_content"
             android:layout_weight="1" android:layout_marginStart="12dp"
             android:textSize="24sp" android:textStyle="bold" android:maxLines="1"
-            android:ellipsize="end" android:textColor="@color/nex_text"/>
+            android:ellipsize="end" android:textColor="?attr/nexText"/>
         <ImageButton android:id="@+id/btnViewMode" android:layout_width="56dp" android:layout_height="56dp"
-            android:background="@drawable/tv_card_bg" android:src="@drawable/ic_grid"
+            android:background="?attr/cardBg" android:src="@drawable/ic_grid"
             android:contentDescription="Toggle list or grid"/>
         <ImageButton android:id="@+id/btnPin" android:layout_width="56dp" android:layout_height="56dp"
-            android:layout_marginStart="8dp" android:background="@drawable/tv_card_bg"
+            android:layout_marginStart="8dp" android:background="?attr/cardBg"
             android:src="@drawable/ic_star" android:contentDescription="Pin to home"/>
+    </LinearLayout>
+    <!-- v2.4-tv: the destination picker's "Copy here" bar — it used
+         to be a button at the BOTTOM of the file list, so in a folder
+         with lots of files Neel had to scroll all the way down to
+         reach it. It now lives here, in a fixed bar directly under
+         the header (where the Select All bar sits in selection mode):
+         always visible while browsing the picker, reachable with one
+         D-pad Up from the first row, never scrolled past. Same
+         behaviour — copies into the folder currently shown; the
+         title still shows the destination path. The bar is GONE
+         unless this browser IS the picker (the phone layout keeps
+         its own bottom button, so the phone is untouched). -->
+    <LinearLayout android:id="@+id/pickBar"
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="horizontal" android:gravity="center_vertical"
+        android:background="?attr/card"
+        android:layout_marginStart="20dp" android:layout_marginEnd="20dp" android:layout_marginTop="4dp"
+        android:paddingStart="12dp" android:paddingEnd="12dp"
+        android:paddingTop="10dp" android:paddingBottom="10dp"
+        android:visibility="gone">
+        <Button android:id="@+id/btnCopyHere"
+            android:layout_width="match_parent" android:layout_height="56dp"
+            android:background="?attr/btnPrimary"
+            android:text="@string/copy_here"
+            android:stateListAnimator="@null"
+            android:elevation="0dp"
+            android:outlineProvider="none"
+            android:textColor="?attr/nexBtnPrimaryText"
+            android:textSize="20sp" android:textStyle="bold"/>
+    </LinearLayout>
+    <!-- v2.3-tv: multi-select bar — shown only while items are
+         selected. Count + Select all / Deselect all + Delete + Copy.
+         Back (header or system) leaves selection mode first.
+         TV-sized: 56dp pills with real 12dp gaps between them (the
+         phone 2.5.1 lesson — no touching pills), solid image-asset
+         buttons (btn_white / btn_danger / btn_primary, each with the
+         3dp focus ring), 16sp text. -->
+    <LinearLayout android:id="@+id/selectionBar"
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="horizontal" android:gravity="center_vertical"
+        android:background="?attr/card"
+        android:layout_marginStart="20dp" android:layout_marginEnd="20dp" android:layout_marginTop="4dp"
+        android:paddingStart="12dp" android:paddingEnd="12dp"
+        android:paddingTop="10dp" android:paddingBottom="10dp"
+        android:visibility="gone">
+        <ImageButton android:id="@+id/btnSelClose" android:layout_width="48dp" android:layout_height="48dp"
+            android:background="?attr/cardBg" android:src="@drawable/ic_close"
+            android:contentDescription="Exit selection"/>
+        <TextView android:id="@+id/tvSelCount" android:layout_width="0dp" android:layout_height="wrap_content"
+            android:layout_weight="1" android:layout_marginStart="12dp"
+            android:textSize="17sp" android:textStyle="bold" android:maxLines="1"
+            android:ellipsize="end"
+            android:textColor="?attr/nexText"/>
+        <Button android:id="@+id/btnSelAll" android:layout_width="wrap_content" android:layout_height="56dp"
+            android:layout_marginStart="12dp"
+            android:minWidth="0dp" android:paddingStart="20dp" android:paddingEnd="20dp"
+            android:background="?attr/btnWhite"
+            android:text="@string/sel_select_all"
+            android:textColor="?attr/nexBlueDark" android:textSize="16sp" android:textStyle="bold"/>
+        <Button android:id="@+id/btnSelDelete" android:layout_width="wrap_content" android:layout_height="56dp"
+            android:layout_marginStart="12dp"
+            android:minWidth="0dp" android:paddingStart="20dp" android:paddingEnd="20dp"
+            android:background="?attr/btnDanger"
+            android:text="@string/delete_button"
+            android:textColor="#FFFFFF" android:textSize="16sp" android:textStyle="bold"/>
+        <Button android:id="@+id/btnSelCopy" android:layout_width="wrap_content" android:layout_height="56dp"
+            android:layout_marginStart="12dp"
+            android:minWidth="0dp" android:paddingStart="20dp" android:paddingEnd="20dp"
+            android:background="?attr/btnPrimary"
+            android:text="@string/copy_action"
+            android:textColor="?attr/nexBtnPrimaryText" android:textSize="16sp" android:textStyle="bold"/>
     </LinearLayout>
     <!-- v1.3: the "Last played" / "Up next" chip (see BrowserActivity.updateLastPlayedChip). -->
     <!-- v1-tv3 feature 7 — "Last played" tab for this folder. Small,
@@ -40,24 +111,24 @@
         android:layout_width="wrap_content" android:layout_height="48dp"
         android:layout_marginStart="20dp" android:layout_marginTop="2dp"
         android:orientation="horizontal" android:gravity="center_vertical"
-        android:background="@drawable/tv_card_bg"
+        android:background="?attr/cardBg"
         android:paddingStart="14dp" android:paddingEnd="16dp"
         android:focusable="true" android:clickable="true"
         android:visibility="gone"
         android:contentDescription="Last played episode — tap to resume">
         <ImageView android:layout_width="22dp" android:layout_height="22dp"
-            android:src="@drawable/ic_history" android:tint="@color/nex_blue"
+            android:src="@drawable/ic_history" android:tint="?attr/nexBlueDark"
             android:contentDescription="Last played"/>
         <TextView android:id="@+id/lastPlayedLabel"
             android:layout_width="wrap_content" android:layout_height="wrap_content"
             android:layout_marginStart="8dp"
             android:text="Last played" android:textSize="15sp" android:textStyle="bold"
-            android:textColor="@color/nex_blue"/>
+            android:textColor="?attr/nexBlueDark"/>
         <TextView android:id="@+id/lastPlayedText"
             android:layout_width="wrap_content" android:layout_height="wrap_content"
             android:layout_marginStart="8dp"
             android:textSize="16sp"
-            android:textColor="@color/nex_text"
+            android:textColor="?attr/nexText"
             android:maxLines="1" android:ellipsize="end"/>
     </LinearLayout>
     <androidx.recyclerview.widget.RecyclerView
@@ -68,7 +139,7 @@
         android:layout_width="wrap_content" android:layout_height="wrap_content"
         android:layout_gravity="center" android:visibility="gone"
         android:text="Nothing here yet" android:textSize="20sp"
-        android:textColor="@color/nex_text_secondary"/>
+        android:textColor="?attr/nexTextSecondary"/>
     <!-- v11 fix 1: explicit "Sign in" action on the error screen, so
          the user can retry with credentials even if the sign-in dialog
          was dismissed. Hidden unless a listing failed needing creds. -->
@@ -82,12 +153,12 @@
     <Button android:id="@+id/btnSignIn"
         android:layout_width="wrap_content" android:layout_height="64dp"
         android:layout_gravity="center" android:layout_marginTop="16dp"
-        android:background="@drawable/btn_primary"
+        android:background="?attr/btnPrimary"
         android:text="Sign in"
         android:stateListAnimator="@null"
         android:elevation="0dp"
         android:outlineProvider="none"
-        android:textColor="#FFFFFF"
+        android:textColor="?attr/nexBtnPrimaryText"
         android:textSize="20sp" android:textStyle="bold"
         android:visibility="gone"/>
     <!-- v13: "Details" — shows the full diagnostics wall in a dialog
@@ -99,9 +170,9 @@
     <Button android:id="@+id/btnDetails"
         android:layout_width="280dp" android:layout_height="60dp"
         android:layout_gravity="center" android:layout_marginTop="12dp"
-        android:background="@drawable/btn_white"
+        android:background="?attr/btnWhite"
         android:text="Details"
-        android:textColor="@color/nex_blue"
+        android:textColor="?attr/nexBlueDark"
         android:textSize="19sp" android:textStyle="bold"
         android:visibility="gone"/>
 </LinearLayout>

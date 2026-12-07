@@ -36,6 +36,22 @@ decode "app/src/tv/res/drawable-xhdpi/field_bg_focused.9.png.b64" "app/src/tv/re
 decode "app/src/tv/res/drawable-xhdpi/tv_card.9.png.b64" "app/src/tv/res/drawable-xhdpi/tv_card.9.png"
 decode "app/src/tv/res/drawable-xhdpi/tv_card_focused.9.png.b64" "app/src/tv/res/drawable-xhdpi/tv_card_focused.9.png"
 decode "app/src/tv/res/drawable-xhdpi/welcome_glyph.png.b64" "app/src/tv/res/drawable-xhdpi/welcome_glyph.png"
+# v2.3-tv delete-confirm assets
+decode "app/src/tv/res/drawable-xhdpi/btn_tv_danger.9.png.b64" "app/src/tv/res/drawable-xhdpi/btn_tv_danger.9.png"
+decode "app/src/tv/res/drawable-xhdpi/btn_tv_danger_focused.9.png.b64" "app/src/tv/res/drawable-xhdpi/btn_tv_danger_focused.9.png"
+# v2.4-tv Dimm nine-patches
+decode "app/src/tv/res/drawable-xhdpi/btn_pair_left_dimm.9.png.b64" "app/src/tv/res/drawable-xhdpi/btn_pair_left_dimm.9.png"
+decode "app/src/tv/res/drawable-xhdpi/btn_pair_left_focused_dimm.9.png.b64" "app/src/tv/res/drawable-xhdpi/btn_pair_left_focused_dimm.9.png"
+decode "app/src/tv/res/drawable-xhdpi/btn_pair_right_dimm.9.png.b64" "app/src/tv/res/drawable-xhdpi/btn_pair_right_dimm.9.png"
+decode "app/src/tv/res/drawable-xhdpi/btn_pair_right_focused_dimm.9.png.b64" "app/src/tv/res/drawable-xhdpi/btn_pair_right_focused_dimm.9.png"
+decode "app/src/tv/res/drawable-xhdpi/btn_tv_primary_dimm.9.png.b64" "app/src/tv/res/drawable-xhdpi/btn_tv_primary_dimm.9.png"
+decode "app/src/tv/res/drawable-xhdpi/btn_tv_primary_focused_dimm.9.png.b64" "app/src/tv/res/drawable-xhdpi/btn_tv_primary_focused_dimm.9.png"
+decode "app/src/tv/res/drawable-xhdpi/btn_tv_white_dimm.9.png.b64" "app/src/tv/res/drawable-xhdpi/btn_tv_white_dimm.9.png"
+decode "app/src/tv/res/drawable-xhdpi/btn_tv_white_focused_dimm.9.png.b64" "app/src/tv/res/drawable-xhdpi/btn_tv_white_focused_dimm.9.png"
+decode "app/src/tv/res/drawable-xhdpi/field_bg_dimm.9.png.b64" "app/src/tv/res/drawable-xhdpi/field_bg_dimm.9.png"
+decode "app/src/tv/res/drawable-xhdpi/field_bg_focused_dimm.9.png.b64" "app/src/tv/res/drawable-xhdpi/field_bg_focused_dimm.9.png"
+decode "app/src/tv/res/drawable-xhdpi/tv_card_dimm.9.png.b64" "app/src/tv/res/drawable-xhdpi/tv_card_dimm.9.png"
+decode "app/src/tv/res/drawable-xhdpi/tv_card_focused_dimm.9.png.b64" "app/src/tv/res/drawable-xhdpi/tv_card_focused_dimm.9.png"
 decode "gradle/wrapper/gradle-wrapper.jar.b64" "gradle/wrapper/gradle-wrapper.jar"
 chmod +x gradlew
 echo "Assets restored."

@@ -138,7 +138,7 @@ public class PlayerActivity extends AppCompatActivity {
      *  ("WORKGROUP" or the server hostname), or "" — playback must
      *  use the same domain (via --smb-domain). */
     public static final String EXTRA_SMB_DOMAIN = "smb_domain";
-    /** v1.3 (TV only): the URI of the folder the video was opened
+    /** v1.3: the URI of the folder the video was opened
      *  from — the per-folder subtitle preference is keyed by this.
      *  Passed by BrowserActivity (currentUri); null when the player
      *  was opened without a folder (then no preference applies). */
@@ -150,9 +150,9 @@ public class PlayerActivity extends AppCompatActivity {
     private String title;
     private HistoryStore history;
     private Prefs prefs;
-    /** v1.3 (TV only): per-folder subtitle track memory. */
+    /** v1.3: per-folder subtitle track memory. */
     private FolderSubtitlePrefs folderSubs;
-    /** v1.3 (TV only): folder this video was opened from (EXTRA_FOLDER_URI). */
+    /** v1.3: folder this video was opened from (EXTRA_FOLDER_URI). */
     private String folderUri;
     private String smbUser = "";
     private String smbPass = "";
@@ -293,7 +293,7 @@ public class PlayerActivity extends AppCompatActivity {
         // v9: the SMB domain that browsed the folder successfully.
         smbDomain = getIntent().getStringExtra(EXTRA_SMB_DOMAIN);
         if (smbDomain == null) smbDomain = "";
-        // v1.3 (TV only): folder for the per-folder subtitle memory.
+        // v1.3: folder for the per-folder subtitle memory.
         folderUri = getIntent().getStringExtra(EXTRA_FOLDER_URI);
         if (folderUri == null) folderUri = "";
         // v9: history is keyed by the credential-stripped URI (see
@@ -949,7 +949,7 @@ public class PlayerActivity extends AppCompatActivity {
                     try { player.setAudioTrack(id); } catch (Exception ignored) {}
                 }
             }
-            // v1.3 (TV only): a subtitle track the user picked in THIS
+            // v1.3: a subtitle track the user picked in THIS
             // folder before wins over the global language default —
             // even over "none": picking a track in a folder is an
             // explicit choice for that folder. No stored pick (or the
@@ -970,18 +970,18 @@ public class PlayerActivity extends AppCompatActivity {
         } catch (Exception ignored) {}
     }
 
-    /** v1.3 (TV only): apply the subtitle track the user picked in
+    /** v1.3: apply the subtitle track the user picked in
      *  this folder before (see FolderSubtitlePrefs). Returns true
      *  when a stored preference existed AND was applied — including
      *  VALUE_OFF (subtitles stay off). Returns false when there is
-     *  no preference for this folder, when this is not the TV, or
-     *  when the stored track name is missing in this episode — the
-     *  caller then falls back to the preferred-language default.
+     *  no preference for this folder or when the stored track name
+     *  is missing in this episode — the caller then falls back to
+     *  the preferred-language default. v2.1-phone: the TV-only gate
+     *  is gone — the phone applies the same memory.
      *  Matches by exact track NAME (case-insensitive, trimmed), never
      *  by index: track order/count varies between episodes, so an
      *  index would pick the wrong subtitle. */
     private boolean applyFolderSubtitlePref() {
-        if (!TvUtil.isTelevision(this)) return false;
         if (folderUri == null || folderUri.isEmpty()) return false;
         if (folderSubs == null) return false;
         String pref = folderSubs.get(folderUri);
@@ -1373,7 +1373,7 @@ public class PlayerActivity extends AppCompatActivity {
                     if (id == null || player == null) return;
                     trackSwitching = true;
                     try { player.setSpuTrack(id); } catch (Exception ignored) {}
-                    // v1.3 (TV only): remember this pick for the folder.
+                    // v1.3: remember this pick for the folder.
                     saveFolderSubtitlePick(id);
                     dialog.dismiss();
                     pokeControls();
@@ -1385,15 +1385,15 @@ public class PlayerActivity extends AppCompatActivity {
         }
     }
 
-    /** v1.3 (TV only): remember the subtitle track the user just
+    /** v1.3: remember the subtitle track the user just
      *  picked, by NAME, for this folder — the next episodes in this
      *  folder will auto-select the same-named track. "Disable track"
      *  is remembered as VALUE_OFF. A track with no real name is NOT
      *  stored: the "Track N" fallback is really an index, and track
      *  indices differ between episodes, so storing it would
-     *  mis-select later. */
+     *  mis-select later. v2.1-phone: the TV-only gate is gone — the
+     *  phone remembers the same way. */
     private void saveFolderSubtitlePick(int trackId) {
-        if (!TvUtil.isTelevision(this)) return;
         if (folderUri == null || folderUri.isEmpty()) return;
         if (folderSubs == null || player == null) return;
         try {

@@ -1,22 +1,22 @@
 # NexPlayerTV Changelog
 
-TV changes from v1.7 to v2.2. TV only — the phone flavor stays at 1.1
-(versionCode 9) throughout; phone v2.0 is deferred. The v1.0 release has
-its own changelog, and the v1.1–v1.6 builds (the APK-install diagnosis
-journey) are left out here.
+TV changes from v1.7 to v2.5.2. TV only — the phone flavor stays at 2.1
+(versionCode 10) throughout; the real phone line lives in phone-final/
+and is untouched by TV work. The v1.0 release has its own changelog,
+and the v1.1–v1.6 builds (the APK-install diagnosis journey) are left
+out here.
 
-**This release — v2.0** (versionCode 18): the attached APK is the v2.0 TV
-build, release-signed with the same key as v1.0, so it installs over v1.0
-as an update.
+**Latest build — v2.5.1** (versionCode 24): the attached APK is the
+v2.5.1 TV build, release-signed with the same key as v1.0, so it
+installs over v1.0 as an update.
 
-- File: `nexplayer-2.0-tv-release.apk` — 50,331,196 bytes (48.0 MB)
-- SHA-256: `fe234bf50ee965e974e5d3d5ef943c7ebe1dfad3c5cd4ff1fc4232c7ee520538`
+- File: `nexplayer-2.5.1-tv-release.apk` — 50,469,601 bytes (48.1 MB)
+- SHA-256: `ace2a5e81369c9f3dccae8d6e3edd6dfdb6df17bb9883cd2c777d71175837130`
 - Package: `neel.nex.player` · minSdk 21 · targetSdk 34
-- Source on `main` is now v2.2 (versionCode 20) — v2.1 and v2.2 are
-  version-only bumps with no code changes, so this v2.0 APK is the
-  latest build.
+- Source on `main` is now v2.5.2 (versionCode 25) — a version-only
+  bump with no code changes, so this v2.5.1 APK is the latest build.
 
-Install note: installs over v1.0–v1.9 (same key, higher versionCode).
+Install note: installs over v1.0–v2.5 (same key, higher versionCode).
 If a debug build is installed, uninstall it first (signature change —
 saved SMB login, favorites and history are lost on uninstall; sign in
 again once). Play Protect may show "App scan recommended" once for the
@@ -24,6 +24,71 @@ signing key — tap "Scan app", or install via ADB. Restart the TV once
 if the old banner still shows.
 
 ---
+
+## v2.5.2 — version-only bump (source, no build)
+
+- TV flavor: versionName `2.5.2`, versionCode **25** (above 2.5.1 code 24).
+- No code changes, no new APK. About / Home About row / TV About card
+  read the version dynamically, so a future 2.5.2 build shows "NexPlayer
+  2.5.2" / "v2.5.2" on its own. Phone flavor untouched.
+
+## v2.5.1 — Dimm palette rework
+
+APK: `nexplayer-2.5.1-tv-release.apk` — 50,469,601 bytes (48.1 MB),
+versionCode **24**,
+SHA-256 `ace2a5e81369c9f3dccae8d6e3edd6dfdb6df17bb9883cd2c777d71175837130`.
+
+- The v2.4 Dimm colours felt harsh, so the palette was reworked to
+  soothing colours: primary coral pink `#EA9897`, background warm ivory
+  `#F4EFE8`, secondary muted sage `#A3A88B`, surface cream `#E5D9CC`,
+  text warm charcoal `#403A35`, focus outline deep coral `#BD6868`.
+  The old pink background and `#A85D68` are gone.
+- Nothing else changed — palette only, no new features.
+
+## v2.5 — queue rows + Dimm reaching Home and the copy dialog
+
+APK: `nexplayer-2.5-tv-release.apk` — 50,471,025 bytes (48.1 MB),
+versionCode **23**,
+SHA-256 `c4b9509d5bd16b2de97b37f9b2a8624bf5868be3ec84d525bef429c96e8201f0`.
+
+- Fixed: audio queue rows showed only the playing song's name — the
+  rest were white text on light cards, invisible. Every row shows its
+  song now.
+- Fixed: Dimm didn't reach Home (it sat underneath in the back stack)
+  or the copy progress dialog. Home is recreated on resume when the
+  theme changes, and the dialog is tinted per theme.
+
+## v2.4 — options menu, audio icons, COPY HERE + Dimm theme
+
+APK: `nexplayer-2.4-tv-release.apk` — 50,470,920 bytes (48.1 MB),
+versionCode **22**,
+SHA-256 `94ad38cad4616fbd5912a41aaf7d7e8d10896932ba3ddd5619a76d14a8adead8`.
+
+- Fixed the awkward options menu (rows stretched to 126dp, text stuck
+  at the top) — rebuilt compact like the favourites popup, 56dp rows.
+- Fixed invisible audio player icons (white on white) — every button
+  shows a clear icon now.
+- Fixed COPY HERE sitting at the bottom of the list — now a fixed bar
+  under the header.
+- Added the Dimm theme (coral `#EA9897` replaces white, `#A85D68`
+  replaces sky blue, all over the UI) replacing the broken dark mode
+  on TV.
+
+## v2.3 — delete, cross-platform copy, multi-select, audio player
+
+APK: `nexplayer-2.3-tv-release.apk` — 50,406,217 bytes (48.1 MB),
+versionCode **21**,
+SHA-256 `b1b792d51e4bf57c8aad0567245e6b2f7a6c0da57d2de502606e0a9a80a43a48`.
+
+- Added: delete files and folders (long-press OK, confirm first, never
+  a storage root).
+- Added: copy files and folders cross-platform (Internal / SMB / OTG)
+  with the fast parallel engine.
+- Added: TV-style multi-select + Select all.
+- Added: proper audio player (no background play).
+- Selectors on every control; sharp, solid buttons.
+- Fixed: the TV layout's missing USB card slot (absent since the phone
+  port).
 
 ## v2.2 — version-only bump (source, no build)
 

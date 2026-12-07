@@ -1,5 +1,6 @@
 package neel.nex.player;
 
+import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.BroadcastReceiver;
 import android.content.ClipData;
@@ -48,6 +49,25 @@ public class BrowserActivity extends AppCompatActivity {
     public static final String EXTRA_TITLE = "title";
     public static final String EXTRA_SMB_USER = "smb_user";
     public static final String EXTRA_SMB_PASS = "smb_pass";
+    /** v2.4-phone: launch this browser as a DESTINATION picker for
+     *  a file copy (EXTRA_PICK_MODE=true). The picker navigates
+     *  in-place (no new activities per folder), shows only folders,
+     *  and returns the chosen folder via setResult — see
+     *  EXTRA_DEST_* below. The caller starts it with
+     *  startActivityForResult(REQ_PICK_DEST). */
+    public static final String EXTRA_PICK_MODE = "pick_mode";
+    /** v2.4-phone: pick-mode root — the picker opens on the
+     *  three-way root (Internal storage / Local Network / USB
+     *  storage) instead of a folder. Pass as EXTRA_URI. */
+    public static final String PICK_ROOT_URI = "nexplayer://pick-root";
+    /** v2.4-phone: result extras of a picked destination folder. */
+    public static final String EXTRA_DEST_URI = "dest_uri";
+    public static final String EXTRA_DEST_IS_SMB = "dest_is_smb";
+    public static final String EXTRA_DEST_USER = "dest_user";
+    public static final String EXTRA_DEST_PASS = "dest_pass";
+    public static final String EXTRA_DEST_TITLE = "dest_title";
+    /** v2.4-phone: request code for the destination picker. */
+    private static final int REQ_PICK_DEST = 2103;
 
     public static final int MODE_INTERNAL = 0;
     public static final int MODE_LOCAL = 1;
@@ -60,6 +80,80 @@ public class BrowserActivity extends AppCompatActivity {
      *  the sign-in dialog is showing; when it closes, install this
      *  APK with the login just typed instead of reloading the list. */
     private MediaItem pendingApkItem = null;
+    /** v2.2-phone: same shape for a DELETE that needs a login first —
+     *  the sign-in dialog is showing; when it closes, delete this
+     *  file with the login just typed (allowSignInAsk=false, so a
+     *  second failure reports instead of looping dialogs). */
+    private MediaItem pendingDeleteItem = null;
+    /** v2.2-phone: true ONLY when pendingDeleteItem was set by the
+     *  delete flow's onNeedsSignIn (not by a plain long-press). The
+     *  sign-in resume in openAfterSignIn consumes the pending delete
+     *  only when this is true — a stale long-press pending item must
+     *  never delete a file as a side effect of an unrelated sign-in. */
+    private boolean pendingDeleteNeedsSignIn = false;
+    /** v2.4-phone: a COPY that is waiting on the destination
+     *  picker (user has not chosen a folder yet) or on a sign-in.
+     *  Source login is snapshotted at copy start so a later
+     *  sign-in for the DESTINATION side cannot overwrite it (the
+     *  activity's smbUser/smbPass fields hold whichever login was
+     *  typed last). pendingCopySide says which side needed the
+     *  sign-in ("source" / "destination", FileCopier constants);
+     *  pendingCopyNeedsSignIn is true ONLY when the pending copy
+     *  really came from the copy flow's onNeedsSignIn. */
+    private MediaItem pendingCopyItem = null;
+    private String pendingCopySrcUser = "", pendingCopySrcPass = "";
+    private String pendingCopyDestUri = null;
+    private boolean pendingCopyDestIsSmb = false;
+    private String pendingCopyDestUser = "", pendingCopyDestPass = "";
+    private String pendingCopyDestTitle = "";
+    private boolean pendingCopyNeedsSignIn = false;
+    private String pendingCopySide = "";
+    /** v2.5-phone: multi-select state — the URIs selected in THIS
+     *  folder's activity (selection lives in one folder only;
+     *  opening a subfolder is a new activity with no selection). */
+    private final java.util.LinkedHashSet<String> selectedUris = new java.util.LinkedHashSet<>();
+    private boolean selectionMode = false;
+    /** v2.5-phone: a batch DELETE that is waiting on sign-in or a
+     *  permission — same shape as the single-item pendings. */
+    private java.util.List<MediaItem> pendingDeleteItems = null;
+    private boolean pendingDeleteBatchNeedsSignIn = false;
+    /** v2.5-phone: a batch COPY that is waiting on the destination
+     *  picker, a sign-in or a permission. pendingCopyItem is the
+     *  single file of a v2.4-style copy (one file, no folders);
+     *  pendingCopyItems is the whole selection otherwise. */
+    private java.util.List<MediaItem> pendingCopyItems = null;
+    private boolean pendingCopyBatchNeedsSignIn = false;
+    /** v2.5-phone: the indeterminate "Deleting…" dialog while a
+     *  batch delete runs (the batch itself has no progress UI). */
+    private android.app.ProgressDialog batchDeleteProgress = null;
+    /** v2.4-phone: pick mode — this activity IS the destination
+     *  picker for a copy. Navigation is in-place (see pickStack),
+     *  only folders are shown, and the "Copy here" button returns
+     *  the current folder as the destination. */
+    private boolean pickMode = false;
+    /** v2.4-phone: pick-mode root state — the three-way root
+     *  (Internal / Local Network / USB) or the USB volume list.
+     *  Both are shown by loadItems() instead of a real listing. */
+    private boolean pickRoot = false;
+    private boolean pickUsbList = false;
+    /** v2.4-phone: in-place navigation stack for pick mode — one
+     *  entry per folder level, so Back walks up instead of
+     *  finishing the picker. */
+    private final java.util.ArrayList<PickNav> pickStack = new java.util.ArrayList<>();
+    /** v2.4-phone: one pick-mode navigation level. */
+    private static final class PickNav {
+        final int mode;
+        final String uri;
+        final boolean showingShares;
+        final String sharesHost;
+        final boolean pickRoot;
+        final boolean pickUsbList;
+        final String title;
+        PickNav(int m, String u, boolean s, String h, boolean r, boolean ul, String t) {
+            mode = m; uri = u; showingShares = s; sharesHost = h;
+            pickRoot = r; pickUsbList = ul; title = t;
+        }
+    }
     private MediaAdapter adapter;
     private ThumbnailLoader thumbs;
     private HistoryStore history;
@@ -83,12 +177,12 @@ public class BrowserActivity extends AppCompatActivity {
     private String lastErrorDetails;
     /** v11: true while a listing is running — progress posts go to the empty view only then. */
     private boolean loading = false;
-    /** v1-tv3 (TV only): the "Last played" chip (null on the phone —
-     *  the view exists only in the TV browser layout). */
+    /** v1-tv3: the "Last played" chip (null only if the layout has
+     *  no chip view — the phone layout has one since v2.1-phone). */
     private View lastPlayedChip;
     /** v1-tv3: the item the chip currently points at, if any. */
     private MediaItem lastPlayedItem;
-    /** v1.3 (TV only): URI of the video just opened in the player.
+    /** v1.3: URI of the video just opened in the player.
      *  When the user comes back to this folder, the next episode in
      *  this folder is offered once (see maybeShowUpNext). Cleared the
      *  first time the reloaded list is shown after the return — so the
@@ -102,6 +196,7 @@ public class BrowserActivity extends AppCompatActivity {
 
     @Override protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        ThemeHelper.apply(this);
         setContentView(R.layout.activity_browser);
         Intent intent = getIntent();
         mode = intent.getIntExtra(EXTRA_MODE, MODE_INTERNAL);
@@ -134,7 +229,7 @@ public class BrowserActivity extends AppCompatActivity {
             listView.setItemAnimator(null);
             listView.setHasFixedSize(true);
         }
-        // v1-tv3 (TV only): the "Last played" chip. Tapping it resumes
+        // v1-tv3: the "Last played" chip. Tapping it resumes
         // that episode (same path as tapping its row).
         lastPlayedChip = findViewById(R.id.lastPlayedChip);
         if (lastPlayedChip != null) {
@@ -203,7 +298,16 @@ public class BrowserActivity extends AppCompatActivity {
         });
 
         findViewById(R.id.btnBack).setOnClickListener(new View.OnClickListener() {
-            @Override public void onClick(View v) { finish(); }
+            @Override public void onClick(View v) {
+                // v2.5-phone: in selection mode Back leaves selection
+                // first — it must never close the folder with items
+                // still selected.
+                if (selectionMode) { exitSelectionMode(); return; }
+                // v2.4-phone: in pick mode Back walks UP one folder
+                // level (or cancels at the root) instead of leaving.
+                if (pickMode) { onPickBack(); return; }
+                finish();
+            }
         });
         findViewById(R.id.btnViewMode).setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) { toggleViewMode(); }
@@ -211,8 +315,66 @@ public class BrowserActivity extends AppCompatActivity {
         findViewById(R.id.btnPin).setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) { togglePin(); }
         });
+        // v2.5-phone: the multi-select bar — X leaves selection,
+        // Select all toggles the whole folder, Delete / Copy act on
+        // the whole selection. Hidden unless selection mode is on.
+        findViewById(R.id.btnSelClose).setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) { exitSelectionMode(); }
+        });
+        findViewById(R.id.btnSelAll).setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) { toggleSelectAll(); }
+        });
+        findViewById(R.id.btnSelDelete).setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) { deleteSelection(); }
+        });
+        findViewById(R.id.btnSelCopy).setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) { copySelection(); }
+        });
+        // v2.4-phone: pick mode — the destination picker for a copy.
+        // No view-mode / pin / Last-played chip here (this is not a
+        // media folder); the "Copy here" button returns the current
+        // folder as the destination. The root shows the three
+        // storages instead of a real listing.
+        pickMode = intent.getBooleanExtra(EXTRA_PICK_MODE, false);
+        if (pickMode) {
+            pickRoot = PICK_ROOT_URI.equals(currentUri);
+            findViewById(R.id.btnViewMode).setVisibility(View.GONE);
+            findViewById(R.id.btnPin).setVisibility(View.GONE);
+            if (lastPlayedChip != null) lastPlayedChip.setVisibility(View.GONE);
+            // v2.4-tv: on TV the button lives in the fixed pick bar
+            // under the header (R.id.pickBar) — always visible in
+            // the picker, never scrolled past. The phone layout has
+            // no pick bar, so there the button itself is shown.
+            android.view.View pickBar = findViewById(R.id.pickBar);
+            android.widget.Button btnCopyHere = findViewById(R.id.btnCopyHere);
+            if (pickBar != null) {
+                pickBar.setVisibility(View.VISIBLE);
+            } else if (btnCopyHere != null) {
+                btnCopyHere.setVisibility(View.VISIBLE);
+            }
+            if (btnCopyHere != null) {
+                btnCopyHere.setOnClickListener(new View.OnClickListener() {
+                    @Override public void onClick(View v) { onPickConfirm(); }
+                });
+            }
+            if (pickRoot) {
+                ((TextView) findViewById(R.id.tvTitle))
+                        .setText(R.string.copy_pick_title);
+            }
+        }
         updatePinButton();
+        if (pickMode) updateCopyHereButton();
         load();
+    }
+
+    /** v2.4-phone: system Back in pick mode — walk up one folder
+     *  level, or cancel the picker at the root. Normal mode keeps
+     *  the default (finish). v2.5-phone: in selection mode Back
+     *  leaves selection first. */
+    @Override public void onBackPressed() {
+        if (selectionMode) { exitSelectionMode(); return; }
+        if (pickMode) { onPickBack(); return; }
+        super.onBackPressed();
     }
 
     /** v1.4: result of the storage-permission ask from the APK
@@ -225,6 +387,104 @@ public class BrowserActivity extends AppCompatActivity {
                                                     int[] grantResults) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults);
         ApkInstaller.onStoragePermissionResult(this, requestCode, grantResults);
+        // v2.2-phone: a local delete that waited on the storage
+        // permission (Android 8 and below only — Android 10+ uses the
+        // all-files settings screen, which has no result callback).
+        // Granted: carry on with the delete. Denied: the file stays,
+        // and the user can long-press again to be asked once more.
+        if (requestCode == FileDeleter.REQ_DELETE_STORAGE && pendingDeleteItem != null
+                && !pendingDeleteNeedsSignIn) {
+            boolean granted = grantResults != null && grantResults.length > 0
+                    && grantResults[0] == android.content.pm.PackageManager.PERMISSION_GRANTED;
+            final MediaItem item = pendingDeleteItem;
+            pendingDeleteItem = null;
+            pendingDeleteNeedsSignIn = false;
+            if (granted) {
+                deleteFileNow(item, false);
+            }
+        }
+        // v2.5-phone: a batch DELETE that waited on the storage
+        // permission (Android 8 and below only). Granted: carry on
+        // with the batch. Denied: nothing is deleted.
+        if (requestCode == FileDeleter.REQ_DELETE_STORAGE && pendingDeleteItems != null
+                && !pendingDeleteBatchNeedsSignIn) {
+            boolean granted = grantResults != null && grantResults.length > 0
+                    && grantResults[0] == android.content.pm.PackageManager.PERMISSION_GRANTED;
+            final java.util.List<MediaItem> batch = pendingDeleteItems;
+            pendingDeleteItems = null;
+            pendingDeleteBatchNeedsSignIn = false;
+            if (granted) {
+                deleteItemsNow(batch, false);
+            }
+        }
+        // v2.4-phone: a copy that waited on the storage permission
+        // (Android 8 and below only — Android 10+ uses the
+        // all-files settings screen, which has no result callback).
+        // Granted: carry on with the copy. Denied: nothing is
+        // copied, and the user can long-press Copy again.
+        if (requestCode == FileCopier.REQ_COPY_STORAGE && pendingCopyItem != null
+                && !pendingCopyNeedsSignIn) {
+            boolean granted = grantResults != null && grantResults.length > 0
+                    && grantResults[0] == android.content.pm.PackageManager.PERMISSION_GRANTED;
+            final MediaItem item = pendingCopyItem;
+            if (granted) {
+                copyFileNow(item, true);
+            } else {
+                pendingCopyItem = null;
+            }
+        }
+        // v2.5-phone: a batch COPY that waited on the storage
+        // permission (Android 8 and below only). Granted: carry on
+        // with the batch. Denied: nothing is copied.
+        if (requestCode == FileCopier.REQ_COPY_STORAGE && pendingCopyItems != null
+                && pendingCopyItem == null && !pendingCopyBatchNeedsSignIn) {
+            boolean granted = grantResults != null && grantResults.length > 0
+                    && grantResults[0] == android.content.pm.PackageManager.PERMISSION_GRANTED;
+            if (granted) {
+                copyItemsNow(true);
+            } else {
+                pendingCopyItems = null;
+            }
+        }
+    }
+
+    /** v2.4-phone: the destination picker answered. OK + a folder:
+     *  run the copy into it. Cancelled (or no pending copy): forget
+     *  the copy — nothing was copied, nothing is pending.
+     *  v2.5-phone: one file still takes the v2.4 single-file path
+     *  (same conflict dialog, same progress); anything else — one
+     *  folder, or several items — takes the batch path. */
+    @Override protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode != REQ_PICK_DEST) return;
+        if (resultCode != Activity.RESULT_OK || data == null
+                || pendingCopyItems == null || pendingCopyItems.isEmpty()) {
+            pendingCopyItems = null;
+            pendingCopyItem = null;
+            return;
+        }
+        pendingCopyDestUri = data.getStringExtra(EXTRA_DEST_URI);
+        pendingCopyDestIsSmb = data.getBooleanExtra(EXTRA_DEST_IS_SMB, false);
+        pendingCopyDestUser = data.getStringExtra(EXTRA_DEST_USER);
+        pendingCopyDestPass = data.getStringExtra(EXTRA_DEST_PASS);
+        pendingCopyDestTitle = data.getStringExtra(EXTRA_DEST_TITLE);
+        if (pendingCopyDestUser == null) pendingCopyDestUser = "";
+        if (pendingCopyDestPass == null) pendingCopyDestPass = "";
+        if (pendingCopyDestTitle == null || pendingCopyDestTitle.isEmpty()) {
+            pendingCopyDestTitle = pendingCopyDestUri;
+        }
+        if (pendingCopyDestUri == null || pendingCopyDestUri.isEmpty()) {
+            pendingCopyItems = null;
+            pendingCopyItem = null;
+            return;
+        }
+        if (pendingCopyItems.size() == 1 && !pendingCopyItems.get(0).isDirectory) {
+            pendingCopyItem = pendingCopyItems.get(0);
+            copyFileNow(pendingCopyItem, true);
+        } else {
+            pendingCopyItem = null;
+            copyItemsNow(true);
+        }
     }
 
     @Override protected void onResume() {
@@ -336,7 +596,17 @@ public class BrowserActivity extends AppCompatActivity {
         star.setContentDescription(pinned ? "Remove from favorites" : "Pin to home");
     }
 
-    private void onItemLongClick(MediaItem item) {
+    /** v2.5-phone: long-press NEVER favourites anything any more —
+     *  it enters multi-select mode (or toggles, when already in
+     *  it). The star (btnPin) is the ONLY way to favourite a
+     *  folder, exactly as before. Server rows keep the saved-login
+     *  menu below; share roots and the scan row are never selectable
+     *  or deletable, so long-press does nothing on them. Inside the
+     *  destination picker a long-press still does nothing. */
+    private void onItemLongClick(final MediaItem item) {
+        // v2.4-phone: inside the destination picker a long-press
+        // does nothing — the picker only picks folders.
+        if (pickMode) return;
         // v12: long-press a server row in Local Network to forget its
         // saved login (or sign in as a different user).
         if (mode == MODE_LOCAL && !showingShares && item.uri != null
@@ -362,27 +632,867 @@ public class BrowserActivity extends AppCompatActivity {
                     .show();
             return;
         }
-        if (!item.isDirectory) return;
-        Prefs prefs = new Prefs(this);
-        Set<String> favs = prefs.favorites();
-        String entry = item.name + "|" + item.uri;
-        boolean added;
-        if (favs.contains(entry)) {
-            favs.remove(entry);
-            added = false;
-        } else {
-            favs.add(entry);
-            added = true;
+        // v2.5-phone: the server list, the shares list (share roots)
+        // and the scan row are not selectable — long-press does
+        // nothing on them. Only real folder contents can be selected.
+        if (!isSelectable(item)) return;
+        // v2.3-tv: on TV a long OK press opens an options menu
+        // (Select / Delete / Copy / Cancel) — a D-pad-first way to
+        // reach Delete and Copy that can never fire by accident on a
+        // normal OK press (OK still opens/plays). The phone flavour
+        // keeps entering selection mode directly.
+        if (TvUtil.isTelevision(this)) {
+            showItemOptionsDialog(item);
+            return;
         }
-        prefs.setFavorites(favs);
-        // v15: same feedback as the star button — a toast, ONLY for
-        // favourite add/remove.
-        Toast.makeText(this,
-                added ? "Added to favorites" : "Removed from favorites",
+        enterSelectionMode();
+        toggleSelection(item);
+    }
+
+    /** v2.3-tv: the long-press options menu (TV only). Built
+     *  programmatically, like showUpNextDialog — no layout file is
+     *  needed in both flavour source sets. Rows are real focusable
+     *  views with the tv_card_bg blue ring (the v1.9 favourites
+     *  lesson: a ListView's rows never show focus on TV), an
+     *  explicit focus chain, and the first row focused on open.
+     *  "Select" enters multi-select with this item checked and
+     *  lands focus back on its row; "Delete" runs the single-item
+     *  delete (confirm first, folders counted first); "Copy"
+     *  opens the destination picker for this one item; "Cancel"
+     *  (or Back) just closes the menu. */
+    /** v2.4-tv: the long-press options menu, rebuilt as a proper
+     *  layout (dialog_options.xml + dialog_option_row.xml). v2.3
+     *  built the rows as programmatic TextViews with tv_card_bg as
+     *  their background — but the tv_card nine-patch's native size
+     *  is 392x252px (196x126dp), so its intrinsic minimum height
+     *  forced every row to ~126dp tall with the text at the top and
+     *  a huge empty blue rectangle on the focused row: the "totally
+     *  awkward" panel in Neel's photo. The layout rows are a FIXED
+     *  56dp with the text vertically centred (same as the v1.9
+     *  Favorites rows Neel liked), so the nine-patch stretches to
+     *  the row instead of the row stretching to the nine-patch.
+     *  Same four actions in the same order, same focus chain
+     *  (first row focused on open), same long-press trigger —
+     *  only the look changed. */
+    private void showItemOptionsDialog(final MediaItem item) {
+        android.view.LayoutInflater inflater = android.view.LayoutInflater.from(this);
+        android.view.View root = inflater.inflate(R.layout.dialog_options, null);
+        ((TextView) root.findViewById(R.id.optTitle)).setText(item.displayName());
+        LinearLayout list = root.findViewById(R.id.optList);
+        final android.app.Dialog dialog = new android.app.Dialog(this);
+        dialog.requestWindowFeature(android.view.Window.FEATURE_NO_TITLE);
+        dialog.setContentView(root);
+        dialog.setCancelable(true);
+        if (dialog.getWindow() != null) {
+            dialog.getWindow().setBackgroundDrawable(
+                    new android.graphics.drawable.ColorDrawable(
+                            android.graphics.Color.TRANSPARENT));
+            dialog.getWindow().setLayout(
+                    android.view.ViewGroup.LayoutParams.WRAP_CONTENT,
+                    android.view.ViewGroup.LayoutParams.WRAP_CONTENT);
+        }
+        final int red = getResources().getColor(R.color.nex_red);
+        String[] labels = {"Select", "Delete", "Copy", "Cancel"};
+        View firstRow = null;
+        View prevRow = null;
+        for (int i = 0; i < labels.length; i++) {
+            final int action = i;
+            TextView row = (TextView) inflater.inflate(R.layout.dialog_option_row, list, false);
+            row.setText(labels[i]);
+            // Inflated rows have no id — the explicit focus chain
+            // (row -> row) needs one per row, as before.
+            row.setId(View.generateViewId());
+            if (action == 1) row.setTextColor(red);
+            row.setOnClickListener(new View.OnClickListener() {
+                @Override public void onClick(View v) {
+                    dialog.dismiss();
+                    if (action == 0) {
+                        enterSelectionMode();
+                        toggleSelection(item);
+                        // Land focus back on the row just selected,
+                        // so D-pad Up/Down keeps toggling from there.
+                        focusRowFor(item);
+                    } else if (action == 1) {
+                        deleteFileNow(item, true);
+                    } else if (action == 2) {
+                        java.util.List<MediaItem> one =
+                                new java.util.ArrayList<>();
+                        one.add(item);
+                        startCopyFlow(one);
+                    }
+                }
+            });
+            list.addView(row);
+            if (prevRow != null) {
+                prevRow.setNextFocusDownId(row.getId());
+                row.setNextFocusUpId(prevRow.getId());
+            } else {
+                firstRow = row;
+            }
+            prevRow = row;
+        }
+        dialog.show();
+        if (firstRow != null) {
+            final View row0 = firstRow;
+            row0.post(new Runnable() {
+                @Override public void run() { row0.requestFocus(); }
+            });
+        }
+    }
+
+    /** v2.3-tv: resolve a TV-only drawable by name, falling back to
+     *  the shared drawable when the flavour does not have it (same
+     *  trick as wireUpNextButton — the TV assets do not exist in the
+     *  phone flavour, so a direct R.drawable reference would not
+     *  compile there). */
+    private int resolveTvDrawable(String name, int fallbackRes) {
+        // v2.4-tv: in Dimm, the _dimm variant wins (tv_card ->
+        // tv_card_dimm, btn_tv_primary_focused ->
+        // btn_tv_primary_focused_dimm, field_bg -> field_bg_dimm).
+        // Falls back to the plain name when no variant exists.
+        if (ThemeHelper.isDimm(this)) {
+            int dimm = getResources().getIdentifier(
+                    name + "_dimm", "drawable", getPackageName());
+            if (dimm != 0) return dimm;
+        }
+        int id = getResources().getIdentifier(name, "drawable", getPackageName());
+        return id != 0 ? id : fallbackRes;
+    }
+
+    /** v2.3-tv: put D-pad focus on the list row for an item (after
+     *  entering selection mode from the options menu). No-op when
+     *  the row is not on screen. */
+    private void focusRowFor(MediaItem item) {
+        if (listView == null || adapter == null) return;
+        int pos = -1;
+        List<MediaItem> items = adapter.getItems();
+        for (int i = 0; i < items.size(); i++) {
+            if (item.uri != null && item.uri.equals(items.get(i).uri)) { pos = i; break; }
+        }
+        if (pos < 0) return;
+        final int target = pos;
+        listView.post(new Runnable() {
+            @Override public void run() {
+                androidx.recyclerview.widget.RecyclerView.LayoutManager lm =
+                        listView.getLayoutManager();
+                View row = lm == null ? null : lm.findViewByPosition(target);
+                if (row != null) row.requestFocus();
+            }
+        });
+    }
+
+    /** v2.2-phone: run the delete itself (after confirm + permission +
+     *  sign-in), with the shared listener below. */
+    private void deleteFileNow(final MediaItem item, boolean allowSignInAsk) {
+        FileDeleter.deleteNow(this, item, currentUri, smb, smbUser, smbPass,
+                allowSignInAsk, deleteListener());
+    }
+
+    /** v2.2-phone: the delete callbacks. Success: the row is gone —
+     *  re-list the folder so badges/chip/Up-next re-sync, and clear
+     *  the Up-next return flag if the deleted file was the one just
+     *  played. Failure: the REAL reason, in a dialog, never a toast
+     *  the user might miss. Sign-in needed: ask once (pendingDelete
+     *  flow — openAfterSignIn retries with the login just typed). */
+    private FileDeleter.Listener deleteListener() {
+        return new FileDeleter.Listener() {
+            @Override public void onDeleted(MediaItem item) {
+                pendingDeleteItem = null;
+                pendingDeleteNeedsSignIn = false;
+                if (item.uri != null && item.uri.equals(returningFromPlayerUri)) {
+                    returningFromPlayerUri = null;
+                }
+                Toast.makeText(BrowserActivity.this,
+                        "Deleted " + item.name, Toast.LENGTH_SHORT).show();
+                load();
+            }
+            @Override public void onFailed(MediaItem item, String reason) {
+                pendingDeleteItem = null;
+                pendingDeleteNeedsSignIn = false;
+                // v2.5-phone: a partial folder delete leaves some
+                // entries behind — reload so the list shows what is
+                // actually still there (harmless for a failed file
+                // delete too).
+                load();
+                new AlertDialog.Builder(BrowserActivity.this)
+                        .setTitle(R.string.delete_failed_title)
+                        .setMessage(reason)
+                        .setPositiveButton(android.R.string.ok, null)
+                        .show();
+            }
+            @Override public void onNeedsSignIn(MediaItem item) {
+                pendingDeleteItem = item;
+                pendingDeleteNeedsSignIn = true;
+                askCredentialsForServer(SmbClient.hostOf(item.uri));
+            }
+        };
+    }
+
+    /** v2.4-phone: start a COPY — snapshot the SOURCE login (the
+     *  destination picker will overwrite the activity's smbUser /
+     *  smbPass fields with the DESTINATION login while navigating,
+     *  and the copy must not lose the source one), then open the
+     *  destination picker. The copy itself runs in onActivityResult
+     *  once a folder is picked. v2.5-phone: the copy is a LIST now
+     *  (the whole selection) — one file still takes the v2.4
+     *  single-file path there, anything else takes the batch path. */
+    private void startCopyFlow(java.util.List<MediaItem> items) {
+        pendingCopyItems = new java.util.ArrayList<>(items);
+        pendingCopyItem = null;
+        pendingCopySrcUser = smbUser;
+        pendingCopySrcPass = smbPass;
+        pendingCopyDestUri = null;
+        pendingCopyDestIsSmb = false;
+        pendingCopyDestUser = "";
+        pendingCopyDestPass = "";
+        pendingCopyDestTitle = "";
+        pendingCopyNeedsSignIn = false;
+        pendingCopyBatchNeedsSignIn = false;
+        pendingCopySide = "";
+        Intent i = new Intent(this, BrowserActivity.class);
+        i.putExtra(EXTRA_PICK_MODE, true);
+        i.putExtra(EXTRA_URI, PICK_ROOT_URI);
+        i.putExtra(EXTRA_TITLE, getString(R.string.copy_pick_title));
+        startActivityForResult(i, REQ_PICK_DEST);
+    }
+
+    /** v2.5-phone: run the batch copy itself (after the destination
+     *  was picked, the permission was granted, or a sign-in supplied
+     *  the missing login), with the shared listener below. */
+    private void copyItemsNow(boolean allowSignInAsk) {
+        if (pendingCopyItems == null || pendingCopyItems.isEmpty()) return;
+        FileCopier.startCopyItems(this, pendingCopyItems, currentUri,
+                pendingCopySrcUser, pendingCopySrcPass,
+                pendingCopyDestUri, pendingCopyDestIsSmb,
+                pendingCopyDestUser, pendingCopyDestPass,
+                pendingCopyDestTitle, smb, allowSignInAsk, batchCopyListener());
+    }
+
+    /** v2.5-phone: the batch copy callbacks. Success: toast naming
+     *  the folder the items landed in, selection cleared. Failure
+     *  (or a skip): an honest summary — how many went, what failed
+     *  and why, what was skipped — never a plain toast the user
+     *  might miss. Sign-in needed: ask once for the side that needs
+     *  it (openAfterSignIn retries with the login just typed).
+     *  Cancelled: a plain toast, nothing copied. */
+    private FileCopier.BatchListener batchCopyListener() {
+        return new FileCopier.BatchListener() {
+            @Override public void onFinished(int copied, java.util.List<String> failures,
+                                             java.util.List<String> skipped) {
+                restoreSourceCreds();
+                final int total = pendingCopyItems == null ? copied : pendingCopyItems.size();
+                final String destTitle = pendingCopyDestTitle;
+                pendingCopyItems = null;
+                pendingCopyBatchNeedsSignIn = false;
+                exitSelectionMode();
+                if (failures.isEmpty() && skipped.isEmpty()) {
+                    Toast.makeText(BrowserActivity.this,
+                            getString(R.string.sel_copied, copied, destTitle),
+                            Toast.LENGTH_SHORT).show();
+                    return;
+                }
+                StringBuilder msg = new StringBuilder();
+                msg.append(getString(R.string.sel_copy_partial_title, copied, total));
+                if (!skipped.isEmpty()) {
+                    msg.append("\n\nSkipped: ");
+                    for (int i = 0; i < skipped.size(); i++) {
+                        if (i > 0) msg.append(", ");
+                        msg.append(skipped.get(i));
+                    }
+                }
+                if (!failures.isEmpty()) {
+                    msg.append("\n\n");
+                    for (int i = 0; i < failures.size(); i++) {
+                        if (i > 0) msg.append("\n");
+                        msg.append("• ").append(failures.get(i));
+                    }
+                }
+                new AlertDialog.Builder(BrowserActivity.this)
+                        .setTitle(R.string.copy_failed_title)
+                        .setMessage(msg.toString())
+                        .setPositiveButton(android.R.string.ok, null)
+                        .show();
+            }
+            @Override public void onNeedsSignIn(String side) {
+                pendingCopySide = side;
+                pendingCopyBatchNeedsSignIn = true;
+                String host;
+                if (FileCopier.SIDE_SOURCE.equals(side)) {
+                    host = SmbClient.hostOf(pendingCopyItems.get(0).uri);
+                } else {
+                    host = SmbClient.hostOf(pendingCopyDestUri);
+                }
+                askCredentialsForServer(host);
+            }
+            @Override public void onCancelled() {
+                restoreSourceCreds();
+                pendingCopyItems = null;
+                pendingCopyBatchNeedsSignIn = false;
+                Toast.makeText(BrowserActivity.this,
+                        R.string.copy_cancelled, Toast.LENGTH_SHORT).show();
+            }
+        };
+    }
+
+    /** v2.5-phone: run a batch DELETE (the whole selection) with
+     *  the shared listener below. The indeterminate "Deleting…"
+     *  dialog shows while the batch runs — FileDeleter.deleteItems
+     *  returns false when the batch did NOT start (it bounced to a
+     *  permission or sign-in ask instead), and then no dialog shows.
+     *  If the current folder itself was deleted... it cannot be —
+     *  items are always children of this folder — but if the video
+     *  just played was inside a deleted folder, its Up-next return
+     *  flag is cleared so no offer points at a gone file. */
+    private void deleteItemsNow(final java.util.List<MediaItem> items, boolean allowSignInAsk) {
+        pendingDeleteItems = new java.util.ArrayList<>(items);
+        pendingDeleteBatchNeedsSignIn = false;
+        if (returningFromPlayerUri != null) {
+            for (MediaItem it : items) {
+                if (returningFromPlayerUri.startsWith(
+                        it.isSmb ? SmbClient.stripCredentials(it.uri) : it.uri)) {
+                    returningFromPlayerUri = null;
+                    break;
+                }
+            }
+        }
+        boolean started = FileDeleter.deleteItems(this, items, currentUri, smb,
+                smbUser, smbPass, allowSignInAsk, batchDeleteListener());
+        if (started) showBatchDeleteProgress();
+    }
+
+    /** v2.5-phone: the batch delete callbacks. Success: the rows
+     *  are gone — reload so badges/chip/Up-next re-sync. Partial:
+     *  an honest summary dialog ("Deleted X of N items" + the real
+     *  reasons). Sign-in needed: ask once (openAfterSignIn retries
+     *  with the login just typed). */
+    private FileDeleter.BatchListener batchDeleteListener() {
+        return new FileDeleter.BatchListener() {
+            @Override public void onFinished(int deleted, java.util.List<String> failures) {
+                dismissBatchDeleteProgress();
+                final int total = pendingDeleteItems == null ? deleted : pendingDeleteItems.size();
+                pendingDeleteItems = null;
+                pendingDeleteBatchNeedsSignIn = false;
+                exitSelectionMode();
+                load();
+                if (failures.isEmpty()) {
+                    Toast.makeText(BrowserActivity.this,
+                            getString(R.string.sel_deleted, deleted),
+                            Toast.LENGTH_SHORT).show();
+                    return;
+                }
+                StringBuilder msg = new StringBuilder();
+                msg.append(getString(R.string.sel_delete_partial_title, deleted, total));
+                msg.append("\n\n");
+                for (int i = 0; i < failures.size(); i++) {
+                    if (i > 0) msg.append("\n");
+                    msg.append("• ").append(failures.get(i));
+                }
+                new AlertDialog.Builder(BrowserActivity.this)
+                        .setTitle(R.string.delete_failed_title)
+                        .setMessage(msg.toString())
+                        .setPositiveButton(android.R.string.ok, null)
+                        .show();
+            }
+            @Override public void onNeedsSignIn() {
+                dismissBatchDeleteProgress();
+                pendingDeleteBatchNeedsSignIn = true;
+                String host = "";
+                if (pendingDeleteItems != null && !pendingDeleteItems.isEmpty()) {
+                    host = SmbClient.hostOf(pendingDeleteItems.get(0).uri);
+                }
+                askCredentialsForServer(host);
+            }
+        };
+    }
+
+    private void showBatchDeleteProgress() {
+        dismissBatchDeleteProgress();
+        batchDeleteProgress = new android.app.ProgressDialog(this);
+        batchDeleteProgress.setMessage(getString(R.string.delete_progress));
+        batchDeleteProgress.setIndeterminate(true);
+        batchDeleteProgress.setCancelable(false);
+        batchDeleteProgress.show();
+        // v2.5-tv: framework ProgressDialogs stay white in Dimm —
+        // tint the window with the theme card (see ThemeHelper).
+        ThemeHelper.themeProgressDialog(this, batchDeleteProgress);
+    }
+
+    private void dismissBatchDeleteProgress() {
+        if (batchDeleteProgress != null) {
+            try { batchDeleteProgress.dismiss(); } catch (Exception ignored) {}
+            batchDeleteProgress = null;
+        }
+    }
+
+    // ---------------------------------------------------------------
+    // v2.5-phone: MULTI-SELECT. Long-press enters selection mode
+    // (files AND folders, mixed); taps toggle; the bar shows the
+    // count + Select all / Deselect all + Delete + Copy. Back (or
+    // the X) leaves selection mode. Selecting is not playing, not
+    // favouriting, not resuming — it only marks items for Delete
+    // or Copy. Selection lives in ONE folder's activity: opening a
+    // subfolder is a new activity with no selection, and a reload
+    // prunes it to the items still present (see load()).
+    // ---------------------------------------------------------------
+
+    /** v2.5-phone: can this row be selected at all? Server rows,
+     *  share roots, the scan row and storage roots are never
+     *  selectable (they are not deletable either). Everything else
+     *  in a real folder — files and folders — can. */
+    private boolean isSelectable(MediaItem item) {
+        if (item == null || item.uri == null) return false;
+        if (item.uri.startsWith("nexplayer://")) return false;
+        if (mode == MODE_LOCAL) return false; // server list + shares list
+        if (mode == MODE_SMB && SmbClient.isServerRoot(currentUri)) return false; // shares list
+        return !FileDeleter.isStorageRoot(this, item);
+    }
+
+    private void enterSelectionMode() {
+        if (selectionMode) return;
+        selectionMode = true;
+        updateSelectionBar();
+    }
+
+    /** v2.5-phone: leave selection mode — nothing stays selected.
+     *  Safe to call when not selecting (a no-op then, except the
+     *  adapter clear, which is also harmless). */
+    private void exitSelectionMode() {
+        selectionMode = false;
+        selectedUris.clear();
+        if (adapter != null) adapter.clearSelection();
+        updateSelectionBar();
+    }
+
+    private void toggleSelection(MediaItem item) {
+        if (item == null || item.uri == null) return;
+        if (selectedUris.contains(item.uri)) {
+            selectedUris.remove(item.uri);
+            adapter.setItemSelected(item.uri, false);
+        } else {
+            selectedUris.add(item.uri);
+            adapter.setItemSelected(item.uri, true);
+        }
+        if (selectedUris.isEmpty()) exitSelectionMode();
+        else updateSelectionBar();
+    }
+
+    /** v2.5-phone: Select all / Deselect all — every selectable
+     *  item in THIS folder (files + folders mixed). When everything
+     *  selectable is already selected, it deselects all instead. */
+    private void toggleSelectAll() {
+        if (allEligibleSelected()) {
+            selectedUris.clear();
+        } else {
+            for (MediaItem it : adapter.getItems()) {
+                if (isSelectable(it)) selectedUris.add(it.uri);
+            }
+        }
+        adapter.setSelectedUris(selectedUris);
+        if (selectedUris.isEmpty()) exitSelectionMode();
+        else updateSelectionBar();
+    }
+
+    private boolean allEligibleSelected() {
+        boolean any = false;
+        for (MediaItem it : adapter.getItems()) {
+            if (!isSelectable(it)) continue;
+            any = true;
+            if (!selectedUris.contains(it.uri)) return false;
+        }
+        return any;
+    }
+
+    /** v2.5-phone: refresh the bar (count + Select-all label) for
+     *  the current selection. */
+    private void updateSelectionBar() {
+        android.view.View bar = findViewById(R.id.selectionBar);
+        if (bar == null) return;
+        bar.setVisibility(selectionMode ? View.VISIBLE : View.GONE);
+        if (!selectionMode) return;
+        TextView count = findViewById(R.id.tvSelCount);
+        if (count != null) count.setText(getString(R.string.sel_count, selectedUris.size()));
+        android.widget.Button all = findViewById(R.id.btnSelAll);
+        if (all != null) {
+            all.setText(allEligibleSelected()
+                    ? R.string.sel_deselect_all : R.string.sel_select_all);
+        }
+    }
+
+    /** v2.5-phone: after a reload, drop selected URIs that are no
+     *  longer in this folder (deleted elsewhere, or a filter
+     *  change) and leave selection mode if nothing is left. */
+    private void pruneSelection() {
+        if (!selectionMode) return;
+        java.util.Set<String> present = new java.util.HashSet<>();
+        for (MediaItem it : adapter.getItems()) present.add(it.uri);
+        selectedUris.retainAll(present);
+        adapter.setSelectedUris(selectedUris);
+        if (selectedUris.isEmpty()) exitSelectionMode();
+        else updateSelectionBar();
+    }
+
+    /** v2.5-phone: the selected items, in folder order. */
+    private java.util.List<MediaItem> selectedItems() {
+        java.util.List<MediaItem> out = new java.util.ArrayList<>();
+        for (MediaItem it : adapter.getItems()) {
+            if (selectedUris.contains(it.uri)) out.add(it);
+        }
+        return out;
+    }
+
+    /** v2.5-phone: Delete the whole selection — one confirm naming
+     *  the count (and, for folders, that their contents go too),
+     *  then the batch delete. */
+    private void deleteSelection() {
+        java.util.List<MediaItem> items = selectedItems();
+        if (items.isEmpty()) return;
+        int files = 0, folders = 0;
+        for (MediaItem it : items) {
+            if (it.isDirectory) folders++; else files++;
+        }
+        String msg = getString(R.string.sel_delete_confirm_msg,
+                items.size(), files, folders);
+        if (folders > 0) msg += "\n" + getString(R.string.sel_delete_confirm_folders);
+        final java.util.List<MediaItem> batch = items;
+        new AlertDialog.Builder(this)
+                .setTitle(getString(R.string.sel_delete_confirm_title, items.size()))
+                .setMessage(msg)
+                .setPositiveButton(R.string.delete_button,
+                        new DialogInterface.OnClickListener() {
+                    @Override public void onClick(DialogInterface d, int which) {
+                        deleteItemsNow(batch, true);
+                    }
+                })
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
+    }
+
+    /** v2.5-phone: Copy the whole selection — the destination
+     *  picker once, then the batch copy into it. */
+    private void copySelection() {
+        java.util.List<MediaItem> items = selectedItems();
+        if (items.isEmpty()) return;
+        startCopyFlow(items);
+    }
+
+    /** v2.4-phone: run the copy itself (after the destination was
+     *  picked, the permission was granted, or a sign-in supplied
+     *  the missing login), with the shared listener below. */
+    private void copyFileNow(final MediaItem item, boolean allowSignInAsk) {
+        FileCopier.startCopy(this, item, currentUri,
+                pendingCopySrcUser, pendingCopySrcPass,
+                pendingCopyDestUri, pendingCopyDestIsSmb,
+                pendingCopyDestUser, pendingCopyDestPass,
+                pendingCopyDestTitle, smb, allowSignInAsk, copyListener());
+    }
+
+    /** v2.4-phone: the copy callbacks. Success: toast naming the
+     *  folder it landed in — the file appears there when the user
+     *  browses it. Failure: the REAL reason, in a dialog, never a
+     *  toast the user might miss. Sign-in needed: ask once for the
+     *  side that needs it (openAfterSignIn retries with the login
+     *  just typed). Cancelled: a plain toast, nothing copied. */
+    private FileCopier.Listener copyListener() {
+        return new FileCopier.Listener() {
+            @Override public void onCopied(String destUri, String destTitle) {
+                restoreSourceCreds();
+                pendingCopyItem = null;
+                pendingCopyNeedsSignIn = false;
+                Toast.makeText(BrowserActivity.this,
+                        getString(R.string.copy_done, destTitle),
+                        Toast.LENGTH_SHORT).show();
+            }
+            @Override public void onFailed(String reason) {
+                restoreSourceCreds();
+                pendingCopyItem = null;
+                pendingCopyNeedsSignIn = false;
+                new AlertDialog.Builder(BrowserActivity.this)
+                        .setTitle(R.string.copy_failed_title)
+                        .setMessage(reason)
+                        .setPositiveButton(android.R.string.ok, null)
+                        .show();
+            }
+            @Override public void onNeedsSignIn(String side) {
+                pendingCopySide = side;
+                pendingCopyNeedsSignIn = true;
+                String host;
+                if (FileCopier.SIDE_SOURCE.equals(side)) {
+                    host = SmbClient.hostOf(pendingCopyItem.uri);
+                } else {
+                    host = SmbClient.hostOf(pendingCopyDestUri);
+                }
+                askCredentialsForServer(host);
+            }
+            @Override public void onCancelled() {
+                restoreSourceCreds();
+                pendingCopyItem = null;
+                pendingCopyNeedsSignIn = false;
+                Toast.makeText(BrowserActivity.this,
+                        R.string.copy_cancelled, Toast.LENGTH_SHORT).show();
+            }
+        };
+    }
+
+    /** v2.4-phone: a copy that signed in for the DESTINATION host
+     *  leaves this activity's smbUser/smbPass holding the
+     *  destination login — but this activity browses the SOURCE
+     *  folder. Put the source login back when the copy ends, so
+     *  thumbnails and the next browse here keep working. */
+    private void restoreSourceCreds() {
+        smbUser = pendingCopySrcUser;
+        smbPass = pendingCopySrcPass;
+        syncAdapterCreds();
+    }
+
+    // ---------------------------------------------------------------
+    // v2.4-phone: DESTINATION PICKER (pick mode). One activity,
+    // in-place navigation — every folder level pushes a PickNav and
+    // reloads the same list, so Back walks up instead of leaving.
+    // The picker reaches all three storages: Internal folders,
+    // SMB servers/shares/folders (sign-in works here, same as the
+    // normal browser), and attached OTG volumes. The "Copy here"
+    // button returns the current folder as the destination.
+    // ---------------------------------------------------------------
+
+    /** v2.4-phone: tap in pick mode. Root markers navigate to a
+     *  storage; a server shows its shares; a share opens as an SMB
+     *  folder; a folder is entered; a file only gets a hint (pick
+     *  a folder, not a file). */
+    private void onPickItemClick(MediaItem item) {
+        if (item == null || item.uri == null) return;
+        if ("nexplayer://root-internal".equals(item.uri)) {
+            pushPickNav();
+            pickRoot = false;
+            pickUsbList = false;
+            mode = MODE_INTERNAL;
+            currentUri = Environment.getExternalStorageDirectory().getAbsolutePath();
+            showingShares = false;
+            sharesHost = "";
+            load();
+            return;
+        }
+        if ("nexplayer://root-local".equals(item.uri)) {
+            pushPickNav();
+            pickRoot = false;
+            pickUsbList = false;
+            mode = MODE_LOCAL;
+            showingShares = false;
+            sharesHost = "";
+            load();
+            return;
+        }
+        if ("nexplayer://root-usb".equals(item.uri)) {
+            pushPickNav();
+            pickRoot = false;
+            pickUsbList = true;
+            load();
+            return;
+        }
+        if ("nexplayer://scan".equals(item.uri)) {
+            // Servers are set up from Home, not from the picker.
+            Toast.makeText(this, R.string.copy_pick_scan_hint,
+                    Toast.LENGTH_SHORT).show();
+            return;
+        }
+        if (pickUsbList && !item.isSmb) {
+            // A USB volume from the volume list — enter it as a
+            // local folder rooted at the mount path.
+            pushPickNav();
+            pickUsbList = false;
+            mode = MODE_INTERNAL;
+            currentUri = item.uri;
+            showingShares = false;
+            load();
+            return;
+        }
+        if (mode == MODE_LOCAL && !showingShares) {
+            // A server row — show its shares in place (same
+            // guest-first flow as the normal browser).
+            sharesHost = SmbClient.hostOf(item.uri);
+            String[] saved = new Prefs(this).credsFor(sharesHost);
+            boolean haveSaved = saved != null;
+            if (haveSaved) { smbUser = saved[0]; smbPass = saved[1]; }
+            if (!haveSaved) {
+                credPromptShown = false;
+                guestFirstAttempt = true;
+                smbUser = "";
+                smbPass = "";
+            }
+            pushPickNav();
+            showingShares = true;
+            ((TextView) findViewById(R.id.tvTitle)).setText("Shares on " + sharesHost);
+            loadShares(sharesHost);
+            return;
+        }
+        if (mode == MODE_LOCAL && showingShares) {
+            // A share — open it as an SMB folder, in place.
+            pushPickNav();
+            mode = MODE_SMB;
+            currentUri = item.uri;
+            showingShares = false;
+            load();
+            return;
+        }
+        if (item.isDirectory) {
+            pushPickNav();
+            currentUri = item.uri;
+            load();
+            return;
+        }
+        Toast.makeText(this, R.string.copy_choose_folder,
                 Toast.LENGTH_SHORT).show();
     }
 
+    /** v2.4-phone: remember the current pick level before moving
+     *  deeper, so Back can restore it exactly. */
+    private void pushPickNav() {
+        String title = "";
+        try {
+            title = ((TextView) findViewById(R.id.tvTitle)).getText().toString();
+        } catch (Exception ignored) {}
+        pickStack.add(new PickNav(mode, currentUri, showingShares,
+                sharesHost, pickRoot, pickUsbList, title));
+    }
+
+    /** v2.4-phone: Back (header button or system Back) in pick
+     *  mode — restore the previous level, or cancel the picker at
+     *  the root. */
+    private void onPickBack() {
+        if (pickStack.isEmpty()) {
+            setResult(Activity.RESULT_CANCELED);
+            finish();
+            return;
+        }
+        PickNav prev = pickStack.remove(pickStack.size() - 1);
+        mode = prev.mode;
+        currentUri = prev.uri;
+        showingShares = prev.showingShares;
+        sharesHost = prev.sharesHost;
+        pickRoot = prev.pickRoot;
+        pickUsbList = prev.pickUsbList;
+        if (prev.pickRoot) {
+            ((TextView) findViewById(R.id.tvTitle))
+                    .setText(R.string.copy_pick_title);
+            load();
+            return;
+        }
+        if (prev.showingShares) {
+            ((TextView) findViewById(R.id.tvTitle))
+                    .setText("Shares on " + prev.sharesHost);
+            loadShares(prev.sharesHost);
+            return;
+        }
+        updatePickTitle();
+        load();
+    }
+
+    /** v2.4-phone: "Copy here" — return the current folder as the
+     *  destination. Only a real folder counts: not the three-way
+     *  root, not the USB volume list, not the server list, not
+     *  the shares list. The login used to browse the destination
+     *  goes back with it (the copy needs it for an SMB side). */
+    private void onPickConfirm() {
+        if (!isPickFolder()) return;
+        Intent data = new Intent();
+        data.putExtra(EXTRA_DEST_URI, ensureTrailingSlash(currentUri));
+        data.putExtra(EXTRA_DEST_IS_SMB, mode == MODE_SMB);
+        data.putExtra(EXTRA_DEST_USER, smbUser);
+        data.putExtra(EXTRA_DEST_PASS, smbPass);
+        data.putExtra(EXTRA_DEST_TITLE, pickFolderTitle());
+        setResult(Activity.RESULT_OK, data);
+        finish();
+    }
+
+    /** v2.4-phone: is the current pick level a real folder that a
+     *  file can be copied into? */
+    private boolean isPickFolder() {
+        if (pickRoot || pickUsbList) return false;
+        if (mode == MODE_LOCAL) return false; // server / shares list
+        return currentUri != null && !currentUri.isEmpty();
+    }
+
+    /** v2.4-phone: enable the "Copy here" button only on a real
+     *  folder, and show the destination path plainly in the
+     *  title so there is no doubt where the file is going. */
+    private void updateCopyHereButton() {
+        android.widget.Button btn = findViewById(R.id.btnCopyHere);
+        if (btn == null) return;
+        boolean ok = isPickFolder();
+        btn.setEnabled(ok);
+        btn.setAlpha(ok ? 1f : 0.4f);
+        updatePickTitle();
+    }
+
+    /** v2.4-phone: the picker title IS the destination path
+     *  ("Copy to: /Movies", "Copy to: smb://host/sda1/Movies") —
+     *  shown plainly before the user confirms. */
+    private void updatePickTitle() {
+        if (!pickMode) return;
+        TextView tv = findViewById(R.id.tvTitle);
+        if (tv == null) return;
+        if (pickRoot) {
+            tv.setText(R.string.copy_pick_title);
+            return;
+        }
+        if (pickUsbList) {
+            tv.setText(R.string.browse_usb);
+            return;
+        }
+        if (mode == MODE_LOCAL) {
+            if (showingShares) {
+                tv.setText("Shares on " + sharesHost);
+            } else {
+                tv.setText(R.string.copy_pick_title);
+            }
+            return;
+        }
+        String path = currentUri == null ? "" : currentUri;
+        if (mode == MODE_SMB) path = SmbClient.stripCredentials(path);
+        tv.setText(getString(R.string.copy_to_prefix, path));
+    }
+
+    /** v2.4-phone: friendly name of the folder being picked
+     *  ("Movies", "sda1", "Internal memory") — for the success
+     *  toast ("Copied to Movies"). */
+    private String pickFolderTitle() {
+        if (mode == MODE_SMB) {
+            String u = SmbClient.stripCredentials(currentUri);
+            if (u.endsWith("/")) u = u.substring(0, u.length() - 1);
+            int slash = u.lastIndexOf('/');
+            return slash >= 0 ? u.substring(slash + 1) : u;
+        }
+        try {
+            File f = new File(currentUri);
+            String name = f.getName();
+            if (name == null || name.isEmpty()) {
+                File primary = Environment.getExternalStorageDirectory();
+                if (f.getCanonicalPath().equals(primary.getCanonicalPath())) {
+                    return getString(R.string.home_internal);
+                }
+                return getString(R.string.browse_usb);
+            }
+            return name;
+        } catch (Exception e) {
+            return currentUri;
+        }
+    }
+
+    private static String ensureTrailingSlash(String u) {
+        return u.endsWith("/") ? u : u + "/";
+    }
+
     private void onItemClick(MediaItem item) {
+        // v2.4-phone: inside the destination picker a tap navigates
+        // in-place (no new activities) — files are not openable
+        // here, only folders can be entered or picked.
+        if (pickMode) { onPickItemClick(item); return; }
+        // v2.5-phone: in selection mode a tap TOGGLES the row — it
+        // never opens, plays, installs or navigates. Rows that
+        // cannot be selected ignore the tap.
+        if (selectionMode) {
+            if (isSelectable(item)) toggleSelection(item);
+            return;
+        }
         if ("nexplayer://scan".equals(item.uri)) {
             startActivity(new Intent(this, SmbSetupActivity.class));
             return;
@@ -476,12 +1586,33 @@ public class BrowserActivity extends AppCompatActivity {
             ApkInstaller.promptInstall(this, item, smbUser, smbPass, smb);
             return;
         }
-        if (item.isMedia()) {
-            // v1.3 (TV only): remember which video was opened, so the
-            // folder can offer the NEXT episode when the player closes
-            // and the user comes back here. Videos only — an APK never
+        if (item.isAudio()) {
+            // v2.2-phone: audio opens the DEDICATED audio player, never
+            // the video player (black screen + landscape shift). The
+            // queue is this folder's audio files in folder order.
+            // Audio never sets returningFromPlayerUri — it never gets
+            // the Up-next offer (that is video-only, as before).
+            // v2.3-tv: the audio screen is flavour-routed through
+            // AudioRouter (one class per flavour source set, like
+            // HomeRouter). TV opens TvAudioPlayerActivity, which owns
+            // the libVLC engine itself — NO foreground service, NO
+            // notification, NO MediaSession: a TV is not a portable
+            // phone, background play is out. The audio page keeps the
+            // screen on while open and stops on Back. The phone
+            // flavour keeps the old behaviour (audio in the video
+            // player) — this tree's phone flavour is not shipped.
+            AudioRouter.openAudio(this, item,
+                    collectAudioUris(), collectAudioTitles(), currentUri,
+                    smbUser, smbPass, "smb1".equals(smb.lastEngine()),
+                    smb.lastDomain());
+            return;
+        }
+        if (item.isVideo()) {
+            // v1.3: remember which video was opened, so the folder
+            // can offer the NEXT episode when the player closes and
+            // the user comes back here. Videos only — an APK never
             // reaches the player, and audio never gets the offer.
-            if (item.isVideo()) returningFromPlayerUri = item.uri;
+            returningFromPlayerUri = item.uri;
             String playUri = item.isSmb ? SmbClient.playUri(item.uri, smbUser, smbPass) : item.uri;
             Intent i = new Intent(this, PlayerActivity.class);
             i.putExtra(PlayerActivity.EXTRA_URI, playUri);
@@ -503,11 +1634,37 @@ public class BrowserActivity extends AppCompatActivity {
             // v9: playback must use the SMB domain that browsed
             // successfully (WORKGROUP / server hostname), if any.
             i.putExtra(PlayerActivity.EXTRA_SMB_DOMAIN, smb.lastDomain());
-            // v1.3 (TV only): the folder this video was opened from —
+            // v1.3: the folder this video was opened from —
             // the player keys its per-folder subtitle memory by it.
             i.putExtra(PlayerActivity.EXTRA_FOLDER_URI, currentUri);
             startActivity(i);
         }
+    }
+
+    /** v2.2-phone: this folder's AUDIO files, in folder order — the
+     *  audio player's queue. Same shape as collectSubtitles: the list
+     *  this activity already has, no network call. URIs are play URIs
+     *  (credentials in for SMB), titles are the raw filenames. */
+    private ArrayList<String> collectAudioUris() {
+        ArrayList<String> out = new ArrayList<>();
+        try {
+            for (MediaItem it : adapter.getItems()) {
+                if (it.isDirectory || !it.isAudio()) continue;
+                out.add(it.isSmb ? SmbClient.playUri(it.uri, smbUser, smbPass) : it.uri);
+            }
+        } catch (Exception ignored) {}
+        return out;
+    }
+
+    private ArrayList<String> collectAudioTitles() {
+        ArrayList<String> out = new ArrayList<>();
+        try {
+            for (MediaItem it : adapter.getItems()) {
+                if (it.isDirectory || !it.isAudio()) continue;
+                out.add(it.name);
+            }
+        } catch (Exception ignored) {}
+        return out;
     }
 
     /** External subtitle files in the current folder whose name starts
@@ -564,6 +1721,10 @@ public class BrowserActivity extends AppCompatActivity {
                     @Override public void run() {
                         loading = false;
                         adapter.setItems(fItems);
+                        // v2.5-phone: a reload drops selected URIs
+                        // that are no longer in this folder, and
+                        // leaves selection mode if nothing is left.
+                        pruneSelection();
                         emptyView.setVisibility(fItems.isEmpty() ? View.VISIBLE : View.GONE);
                         if (fItems.isEmpty()) {
                             // v15 fix 4: a guest folder browse that
@@ -622,7 +1783,11 @@ public class BrowserActivity extends AppCompatActivity {
                             listView.scrollToPosition(next);
                         }
                         updateLastPlayedChip();
-                        // v1.3 (TV only): offer the next episode after
+                        // v2.4-phone: in pick mode the list change
+                        // is also a folder change — refresh the
+                        // "Copy here" button + destination title.
+                        if (pickMode) updateCopyHereButton();
+                        // v1.3: offer the next episode after
                         // coming back from the player — once per return.
                         maybeShowUpNext();
                         // v1-tv3 (TV): after a (re)load the RecyclerView
@@ -655,7 +1820,7 @@ public class BrowserActivity extends AppCompatActivity {
         }).start();
     }
 
-    /** v1.3 (TV only): the next VIDEO in this folder's existing order
+    /** v1.3: the next VIDEO in this folder's existing order
      *  after the given item — same folder only, never another folder.
      *  Used by the Up-next prompt and the Up-next chip. Returns null
      *  when there is no next video (last episode, or one-video folder).
@@ -679,17 +1844,23 @@ public class BrowserActivity extends AppCompatActivity {
         return null;
     }
 
-    /** v1-tv3 (TV only): show the "Last played" chip when this folder
-     *  has a last-played episode, hide it otherwise. The chip view
-     *  exists only in the TV layout — on the phone this is a no-op.
-     *  v1.3: when the last-played episode is WATCHED, the chip points
-     *  at the NEXT episode instead and says "Up next" — tapping it
-     *  plays that next episode. When the last episode was only
-     *  stopped part-way (not watched), the chip keeps saying
-     *  "Last played" and resumes it. When the watched episode is
-     *  the last one in the folder there is no next episode, so the
-     *  chip stays "Last played" on it. */
+    /** v1-tv3: show the "Last played" chip when this folder
+     *  has a last-played episode, hide it otherwise. v1.3: when the
+     *  last-played episode is WATCHED, the chip points at the NEXT
+     *  episode instead and says "Up next" — tapping it plays that
+     *  next episode. When the last episode was only stopped part-way
+     *  (not watched), the chip keeps saying "Last played" and resumes
+     *  it. When the watched episode is the last one in the folder
+     *  there is no next episode, so the chip stays "Last played" on
+     *  it. v2.1-phone: the chip view now exists in the phone layout
+     *  too (44dp, 14sp), so this works on phone as well as TV. */
     private void updateLastPlayedChip() {
+        // v2.4-phone: the picker is not a media folder — never
+        // show the Last-played chip there.
+        if (pickMode) {
+            if (lastPlayedChip != null) lastPlayedChip.setVisibility(View.GONE);
+            return;
+        }
         if (lastPlayedChip == null) return;
         MediaItem last = history.lastPlayed(adapter.getItems());
         if (last == null) {
@@ -738,7 +1909,7 @@ public class BrowserActivity extends AppCompatActivity {
         return shortName;
     }
 
-    /** v1.3 (TV only): "Up next" offer after the player closes.
+    /** v1.3: "Up next" offer after the player closes.
      *  Runs on the UI thread, once per return, after the folder list
      *  has reloaded (so the order is the folder's real order). The
      *  next episode is the next VIDEO in this folder's existing order
@@ -747,12 +1918,12 @@ public class BrowserActivity extends AppCompatActivity {
      *  (last episode, or a one-video folder) -> no offer at all.
      *  The flag is cleared here whatever happens, so a second load
      *  (rotation, coming back from a subfolder) never re-shows it.
-     *  Phone: the flag is cleared and nothing is shown — the offer
-     *  is TV-only, and the phone flow is untouched. */
+     *  v2.1-phone: the TV-only gate is gone — the phone shows the
+     *  same offer (touch-friendly AlertDialog); the dialog's sizes
+     *  are scaled down on phone in showUpNextDialog(). */
     private void maybeShowUpNext() {
         String playedUri = returningFromPlayerUri;
         returningFromPlayerUri = null;
-        if (!TvUtil.isTelevision(this)) return;
         if (playedUri == null) return;
         List<MediaItem> items = adapter.getItems();
         MediaItem played = null;
@@ -768,7 +1939,7 @@ public class BrowserActivity extends AppCompatActivity {
         showUpNextDialog(next);
     }
 
-    /** v1.3 (TV only): the "Up next" prompt itself. An offer, never
+    /** v1.3: the "Up next" prompt itself. An offer, never
      *  auto-play: "Play next" opens the next episode in the player,
      *  "Stay here" (or Back) dismisses and leaves the user in the
      *  folder — never kicks them out to Home. Default focus is on
@@ -780,23 +1951,27 @@ public class BrowserActivity extends AppCompatActivity {
      *  on focus change (tv6 lesson: the selector alone is not
      *  trusted to switch visibly at runtime), resolved by name so
      *  the phone flavor — where these TV-only drawables do not
-     *  exist — still compiles (falls back to the shared assets). */
+     *  exist — still compiles (falls back to the shared assets).
+     *  v2.1-phone: on the phone the same dialog is shown, with the
+     *  sizes scaled down (title 18sp, buttons 16sp, 48dp tall) so
+     *  it feels like a phone dialog, not a TV one. */
     private void showUpNextDialog(final MediaItem next) {
+        final boolean tv = TvUtil.isTelevision(this);
         final float d = getResources().getDisplayMetrics().density;
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
-        int pad = (int) (28 * d);
-        root.setPadding(pad, (int) (24 * d), pad, (int) (20 * d));
+        int pad = (int) ((tv ? 28 : 20) * d);
+        root.setPadding(pad, (int) ((tv ? 24 : 16) * d), pad, (int) ((tv ? 20 : 16) * d));
         TextView title = new TextView(this);
         title.setText(R.string.up_next_title);
-        title.setTextSize(22);
+        title.setTextSize(tv ? 22 : 18);
         title.setTypeface(null, android.graphics.Typeface.BOLD);
-        title.setTextColor(getResources().getColor(R.color.nex_text));
+        title.setTextColor(ThemeHelper.resolveColor(this, R.attr.nexText));
         root.addView(title);
         TextView ep = new TextView(this);
         ep.setText(lastPlayedLabel(next));
-        ep.setTextSize(18);
-        ep.setTextColor(getResources().getColor(R.color.nex_text));
+        ep.setTextSize(tv ? 18 : 15);
+        ep.setTextColor(ThemeHelper.resolveColor(this, R.attr.nexText));
         LinearLayout.LayoutParams epLp = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.WRAP_CONTENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT);
@@ -807,21 +1982,21 @@ public class BrowserActivity extends AppCompatActivity {
         LinearLayout.LayoutParams rowLp = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT);
-        rowLp.topMargin = (int) (24 * d);
+        rowLp.topMargin = (int) ((tv ? 24 : 16) * d);
         root.addView(row, rowLp);
         final Button btnPlay = new Button(this);
         btnPlay.setText(R.string.up_next_play);
-        btnPlay.setTextSize(18);
-        btnPlay.setTextColor(android.graphics.Color.WHITE);
-        btnPlay.setMinHeight((int) (56 * d));
+        btnPlay.setTextSize(tv ? 18 : 16);
+        btnPlay.setTextColor(ThemeHelper.resolveColor(this, R.attr.nexBtnPrimaryText));
+        btnPlay.setMinHeight((int) ((tv ? 56 : 48) * d));
         btnPlay.setPadding((int) (28 * d), 0, (int) (28 * d), 0);
         wireUpNextButton(btnPlay, "btn_tv_primary_focused", "btn_tv_primary",
                 R.drawable.btn_primary);
         final Button btnStay = new Button(this);
         btnStay.setText(R.string.up_next_stay);
-        btnStay.setTextSize(18);
-        btnStay.setTextColor(getResources().getColor(R.color.nex_text));
-        btnStay.setMinHeight((int) (56 * d));
+        btnStay.setTextSize(tv ? 18 : 16);
+        btnStay.setTextColor(ThemeHelper.resolveColor(this, R.attr.nexText));
+        btnStay.setMinHeight((int) ((tv ? 56 : 48) * d));
         btnStay.setPadding((int) (28 * d), 0, (int) (28 * d), 0);
         wireUpNextButton(btnStay, "tv_card_focused", "tv_card",
                 R.drawable.card_bg);
@@ -871,10 +2046,8 @@ public class BrowserActivity extends AppCompatActivity {
      *  drawable, which is a selector and handles focus itself. */
     private void wireUpNextButton(final Button b, String focusedName,
                                   String unfocusedName, int fallbackRes) {
-        final int focusedId = getResources().getIdentifier(
-                focusedName, "drawable", getPackageName());
-        final int unfocusedId = getResources().getIdentifier(
-                unfocusedName, "drawable", getPackageName());
+        final int focusedId = resolveTvDrawable(focusedName, 0);
+        final int unfocusedId = resolveTvDrawable(unfocusedName, 0);
         if (focusedId == 0 || unfocusedId == 0) {
             b.setBackgroundResource(fallbackRes);
             return;
@@ -908,6 +2081,19 @@ public class BrowserActivity extends AppCompatActivity {
         // below, which clicks the dialog's positive button).
         etPass.setSingleLine(true);
         etPass.setImeOptions(EditorInfo.IME_ACTION_DONE);
+        // v2.3-tv focus audit: on TV the fields get the same rounded
+        // field_bg (18dp box + 3dp blue ring on focus) as the SMB
+        // setup form — the default underline was invisible from the
+        // couch. The phone flavour keeps the default (field_bg does
+        // not exist there, so the resolve falls back to 0 = unchanged).
+        int fieldBg = resolveTvDrawable("field_bg", 0);
+        if (fieldBg != 0) {
+            etUser.setBackgroundResource(fieldBg);
+            etPass.setBackgroundResource(fieldBg);
+            int fp = (int) (16 * getResources().getDisplayMetrics().density);
+            etUser.setPadding(fp, 0, fp, 0);
+            etPass.setPadding(fp, 0, fp, 0);
+        }
         // v9: "Show password" toggle + hint — the router password
         // contains : % ) characters that are easy to mistype blind, and
         // a single wrong character is an "Access denied" with no other
@@ -999,6 +2185,65 @@ public class BrowserActivity extends AppCompatActivity {
         // re-sync now, or thumbnails in the reloaded folder load as
         // guest and fail even though the user just signed in.
         syncAdapterCreds();
+        // v2.5-phone: a batch COPY that waited on sign-in — retry
+        // it now with the login just typed, on the side that needed
+        // it (source or destination); a second failure reports
+        // instead of asking again (allowSignInAsk=false). Only when
+        // the flag says the pending items really came from the batch
+        // copy flow.
+        if (pendingCopyItems != null && pendingCopyBatchNeedsSignIn) {
+            pendingCopyBatchNeedsSignIn = false;
+            if (FileCopier.SIDE_SOURCE.equals(pendingCopySide)) {
+                pendingCopySrcUser = smbUser;
+                pendingCopySrcPass = smbPass;
+            } else {
+                pendingCopyDestUser = smbUser;
+                pendingCopyDestPass = smbPass;
+            }
+            copyItemsNow(false);
+            return;
+        }
+        // v2.5-phone: a batch DELETE that waited on sign-in — retry
+        // it now with the login just typed; a second failure reports
+        // instead of asking again (allowSignInAsk=false). Only when
+        // the flag says the pending items really came from the batch
+        // delete flow.
+        if (pendingDeleteItems != null && pendingDeleteBatchNeedsSignIn) {
+            java.util.List<MediaItem> batch = pendingDeleteItems;
+            pendingDeleteItems = null;
+            pendingDeleteBatchNeedsSignIn = false;
+            deleteItemsNow(batch, false);
+            return;
+        }
+        // v2.4-phone: a copy that waited on sign-in — retry it now
+        // with the login just typed, on the side that needed it
+        // (source or destination); a second failure reports instead
+        // of asking again (allowSignInAsk=false). Only when the
+        // flag says the pending item really came from the copy flow.
+        if (pendingCopyItem != null && pendingCopyNeedsSignIn) {
+            MediaItem cp = pendingCopyItem;
+            pendingCopyNeedsSignIn = false;
+            if (FileCopier.SIDE_SOURCE.equals(pendingCopySide)) {
+                pendingCopySrcUser = smbUser;
+                pendingCopySrcPass = smbPass;
+            } else {
+                pendingCopyDestUser = smbUser;
+                pendingCopyDestPass = smbPass;
+            }
+            copyFileNow(cp, false);
+            return;
+        }
+        // v2.2-phone: a delete that waited on sign-in — retry it now
+        // with the login just typed; a second failure reports instead
+        // of asking again (allowSignInAsk=false). Only when the flag
+        // says the pending item really came from the delete flow.
+        if (pendingDeleteItem != null && pendingDeleteNeedsSignIn) {
+            MediaItem del = pendingDeleteItem;
+            pendingDeleteItem = null;
+            pendingDeleteNeedsSignIn = false;
+            deleteFileNow(del, false);
+            return;
+        }
         // v1.4: an APK was tapped with no login on file — the dialog
         // above just supplied one (or Guest). Carry on with the
         // install now, with the login just typed; the folder is
@@ -1049,6 +2294,9 @@ public class BrowserActivity extends AppCompatActivity {
                         loading = false;
                         adapter.setItems(items);
                         updateLastPlayedChip(); // shares are folders — hides the chip
+                        // v2.4-phone: in pick mode the shares list is
+                        // not a folder — "Copy here" stays disabled.
+                        if (pickMode) updateCopyHereButton();
                         emptyView.setVisibility(items.isEmpty() ? View.VISIBLE : View.GONE);
                         if (!items.isEmpty()) {
                             // v5: credentials proved good — save them now.
@@ -1117,6 +2365,29 @@ public class BrowserActivity extends AppCompatActivity {
 
     private List<MediaItem> loadItems() {
         List<MediaItem> out = new ArrayList<>();
+        // v2.4-phone: pick-mode root — the three storages a copy
+        // can go to (Internal / Local Network / USB, only when a
+        // drive is attached). Shown instead of a real listing.
+        if (pickMode && pickRoot) {
+            out.add(new MediaItem("Internal storage", "nexplayer://root-internal", true, false, 0));
+            out.add(new MediaItem("Local Network", "nexplayer://root-local", true, true, 0));
+            List<UsbStorageMonitor.UsbVolume> vols = UsbStorageMonitor.listVolumes(this);
+            if (vols != null && !vols.isEmpty()) {
+                out.add(new MediaItem("USB storage", "nexplayer://root-usb", true, false, 0));
+            }
+            return out;
+        }
+        // v2.4-phone: pick-mode USB volume list — one row per
+        // attached drive (tap one to enter it as a local folder).
+        if (pickMode && pickUsbList) {
+            List<UsbStorageMonitor.UsbVolume> vols = UsbStorageMonitor.listVolumes(this);
+            if (vols != null) {
+                for (UsbStorageMonitor.UsbVolume v : vols) {
+                    out.add(new MediaItem(v.label, v.path, true, false, 0));
+                }
+            }
+            return out;
+        }
         if (mode == MODE_LOCAL && !showingShares) {
             out.add(new MediaItem("Scan network for servers", "nexplayer://scan", true, true, 0));
             Set<String> servers = new Prefs(this).servers();

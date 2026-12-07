@@ -8,7 +8,7 @@
      v16 SEAMLESS + SYMMETRY pass (the author's marked screenshot + the VLC
      About screen as reference): the whole screen is ONE continuous
      merged surface — the page background IS the card surface
-     (@color/nex_card), so nothing floats as a separate island on a
+     (?attr/nexCard), so nothing floats as a separate island on a
      different grey; the old frosted-gradient header card is gone
      (the header now sits directly on the surface, like VLC's cone +
      title on plain white — and it no longer shows a bright light
@@ -29,7 +29,7 @@
      Other (Settings / About). -->
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent" android:layout_height="match_parent"
-    android:background="@color/nex_card">
+    android:background="?attr/nexCard">
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
         android:orientation="vertical" android:padding="16dp">
 
@@ -42,7 +42,7 @@
              layout uses this. -->
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
             android:orientation="horizontal" android:gravity="center_vertical"
-            android:background="@color/nex_card"
+            android:background="?attr/nexCard"
             android:padding="12dp">
             <ImageView android:layout_width="44dp" android:layout_height="44dp"
                 android:src="@mipmap/ic_launcher" android:contentDescription="NexPlayer"/>
@@ -51,10 +51,10 @@
                 android:orientation="vertical">
                 <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
                     android:text="@string/home_title" android:textSize="24sp" android:textStyle="bold"
-                    android:textColor="@color/nex_text"/>
+                    android:textColor="?attr/nexText"/>
                 <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
                     android:text="@string/home_subtitle" android:textSize="13sp"
-                    android:textColor="@color/nex_text_secondary"/>
+                    android:textColor="?attr/nexTextSecondary"/>
             </LinearLayout>
             <ImageButton android:id="@+id/btnRefresh"
                 android:layout_width="40dp" android:layout_height="40dp"
@@ -66,7 +66,7 @@
         <TextView android:id="@+id/tvRefreshStatus"
             android:layout_width="wrap_content" android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
-            android:textSize="12sp" android:textColor="@color/nex_text_secondary"
+            android:textSize="12sp" android:textColor="?attr/nexTextSecondary"
             android:visibility="gone"/>
 
         <!-- Video: TWO cards side by side — Favorite first, All Videos
@@ -75,7 +75,7 @@
         <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
             android:text="@string/section_video" android:textSize="17sp" android:textStyle="bold"
-            android:textColor="@color/nex_text"/>
+            android:textColor="?attr/nexText"/>
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
             android:layout_marginTop="8dp" android:orientation="horizontal">
 
@@ -91,12 +91,12 @@
                     android:layout_marginTop="8dp"
                     android:text="Favorite" android:textSize="15sp" android:textStyle="bold"
                     android:maxLines="1" android:ellipsize="end"
-                    android:textColor="@color/nex_text" android:gravity="center"/>
+                    android:textColor="?attr/nexText" android:gravity="center"/>
                 <TextView android:id="@+id/favCardSub"
                     android:layout_width="match_parent" android:layout_height="wrap_content"
                     android:text="No favourites yet" android:textSize="12sp"
                     android:maxLines="1" android:ellipsize="end"
-                    android:textColor="@color/nex_text_secondary" android:gravity="center"/>
+                    android:textColor="?attr/nexTextSecondary" android:gravity="center"/>
             </LinearLayout>
 
             <LinearLayout android:id="@+id/cardAllVideos"
@@ -111,12 +111,12 @@
                     android:layout_marginTop="8dp"
                     android:text="All videos" android:textSize="15sp" android:textStyle="bold"
                     android:maxLines="1" android:ellipsize="end"
-                    android:textColor="@color/nex_text" android:gravity="center"/>
+                    android:textColor="?attr/nexText" android:gravity="center"/>
                 <TextView android:id="@+id/allVideosCount"
                     android:layout_width="match_parent" android:layout_height="wrap_content"
                     android:text="0 videos" android:textSize="12sp"
                     android:maxLines="1" android:ellipsize="end"
-                    android:textColor="@color/nex_text_secondary" android:gravity="center"/>
+                    android:textColor="?attr/nexTextSecondary" android:gravity="center"/>
             </LinearLayout>
         </LinearLayout>
 
@@ -124,7 +124,7 @@
         <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
             android:text="@string/section_browsing" android:textSize="17sp" android:textStyle="bold"
-            android:textColor="@color/nex_text"/>
+            android:textColor="?attr/nexText"/>
         <GridLayout android:layout_width="match_parent" android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
             android:columnCount="2" android:rowCount="2"
@@ -143,11 +143,11 @@
                     android:layout_marginTop="8dp"
                     android:text="@string/browse_internal" android:textSize="15sp" android:textStyle="bold"
                     android:maxLines="1" android:ellipsize="end"
-                    android:textColor="@color/nex_text" android:gravity="center"/>
+                    android:textColor="?attr/nexText" android:gravity="center"/>
                 <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
                     android:text="@string/browse_internal_sub" android:textSize="12sp"
                     android:maxLines="1" android:ellipsize="end"
-                    android:textColor="@color/nex_text_secondary" android:gravity="center"/>
+                    android:textColor="?attr/nexTextSecondary" android:gravity="center"/>
             </LinearLayout>
 
             <LinearLayout android:id="@+id/btnLocal"
@@ -163,11 +163,11 @@
                     android:layout_marginTop="8dp"
                     android:text="@string/browse_local" android:textSize="15sp" android:textStyle="bold"
                     android:maxLines="1" android:ellipsize="end"
-                    android:textColor="@color/nex_text" android:gravity="center"/>
+                    android:textColor="?attr/nexText" android:gravity="center"/>
                 <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
                     android:text="@string/browse_local_sub" android:textSize="12sp"
                     android:maxLines="1" android:ellipsize="end"
-                    android:textColor="@color/nex_text_secondary" android:gravity="center"/>
+                    android:textColor="?attr/nexTextSecondary" android:gravity="center"/>
             </LinearLayout>
 
             <!-- v1.0-tv5: Streams card DELETED (the author, 7 Dec 2026).
@@ -186,11 +186,41 @@
                     android:layout_marginTop="8dp"
                     android:text="@string/browse_add_server" android:textSize="15sp" android:textStyle="bold"
                     android:maxLines="1" android:ellipsize="end"
-                    android:textColor="@color/nex_blue" android:gravity="center"/>
+                    android:textColor="?attr/nexBlueDark" android:gravity="center"/>
                 <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
                     android:text="@string/browse_add_server_sub" android:textSize="12sp"
                     android:maxLines="1" android:ellipsize="end"
-                    android:textColor="@color/nex_text_secondary" android:gravity="center"/>
+                    android:textColor="?attr/nexTextSecondary" android:gravity="center"/>
+            </LinearLayout>
+            <!-- v2.3-tv: USB storage card (OTG drive via adapter) —
+                 the TV override was missing it, so the TV flavour
+                 could not compile HomeActivity's USB wiring (added
+                 to the shared HomeActivity by the phone 2.1 port;
+                 the TV flavour had not been built since). Same slot
+                 as the phone layout (row 2, column 1), GONE unless
+                 a USB volume is mounted. HomeActivity is not the TV
+                 launcher (TvHomeActivity is), but the shared code
+                 must still compile for the TV flavour. -->
+            <LinearLayout android:id="@+id/btnUsb"
+                android:layout_width="0dp" android:layout_height="118dp"
+                android:layout_columnWeight="1" android:layout_rowWeight="1"
+                android:layout_marginStart="6dp"
+                android:background="@drawable/card_bg"
+                android:orientation="vertical" android:gravity="center" android:padding="12dp"
+                android:visibility="gone">
+                <ImageView android:layout_width="40dp" android:layout_height="40dp"
+                    android:background="@drawable/icon_bg" android:padding="8dp"
+                    android:src="@drawable/ic_usb" android:contentDescription="USB storage"/>
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:text="@string/browse_usb" android:textSize="15sp" android:textStyle="bold"
+                    android:maxLines="1" android:ellipsize="end"
+                    android:textColor="?attr/nexText" android:gravity="center"/>
+                <TextView android:id="@+id/usbCardSub"
+                    android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:text="@string/browse_usb_sub" android:textSize="12sp"
+                    android:maxLines="1" android:ellipsize="end"
+                    android:textColor="?attr/nexTextSecondary" android:gravity="center"/>
             </LinearLayout>
         </GridLayout>
 
@@ -198,7 +228,7 @@
         <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
             android:text="@string/section_other" android:textSize="17sp" android:textStyle="bold"
-            android:textColor="@color/nex_text"/>
+            android:textColor="?attr/nexText"/>
         <GridLayout android:layout_width="match_parent" android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
             android:columnCount="2" android:rowCount="1"
@@ -217,11 +247,11 @@
                     android:layout_marginTop="8dp"
                     android:text="@string/other_settings" android:textSize="15sp" android:textStyle="bold"
                     android:maxLines="1" android:ellipsize="end"
-                    android:textColor="@color/nex_text" android:gravity="center"/>
+                    android:textColor="?attr/nexText" android:gravity="center"/>
                 <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
                     android:text="@string/settings_sub" android:textSize="12sp"
                     android:maxLines="1" android:ellipsize="end"
-                    android:textColor="@color/nex_text_secondary" android:gravity="center"/>
+                    android:textColor="?attr/nexTextSecondary" android:gravity="center"/>
             </LinearLayout>
 
             <LinearLayout android:id="@+id/btnAbout"
@@ -237,12 +267,12 @@
                     android:layout_marginTop="8dp"
                     android:text="@string/other_about" android:textSize="15sp" android:textStyle="bold"
                     android:maxLines="1" android:ellipsize="end"
-                    android:textColor="@color/nex_text" android:gravity="center"/>
+                    android:textColor="?attr/nexText" android:gravity="center"/>
                 <TextView android:id="@+id/tvAboutSub"
                     android:layout_width="wrap_content" android:layout_height="wrap_content"
                     android:text="@string/about_sub" android:textSize="12sp"
                     android:maxLines="1" android:ellipsize="end"
-                    android:textColor="@color/nex_text_secondary" android:gravity="center"/>
+                    android:textColor="?attr/nexTextSecondary" android:gravity="center"/>
             </LinearLayout>
         </GridLayout>
         <View android:layout_width="match_parent" android:layout_height="16dp"/>

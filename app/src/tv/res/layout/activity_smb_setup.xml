@@ -13,12 +13,12 @@
      the buttons is cut by ~170dp and the buttons are one row, not two. -->
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent" android:layout_height="match_parent"
-    android:background="@color/nex_bg">
+    android:background="?attr/nexBg">
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
         android:orientation="vertical" android:padding="32dp">
         <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
             android:text="@string/smb_title" android:textSize="28sp" android:textStyle="bold"
-            android:textColor="@color/nex_text"/>
+            android:textColor="?attr/nexText"/>
         <!-- Scan button + spinner (v7): the ~12 s scan used to give no
              feedback at all. The spinner spins while scanning and the
              button is disabled, so it is obvious the scan is running. -->
@@ -32,9 +32,9 @@
             android:orientation="horizontal" android:gravity="center_vertical|center_horizontal">
             <Button android:id="@+id/btnScan"
                 android:layout_width="280dp" android:layout_height="56dp"
-                android:background="@drawable/btn_primary"
+                android:background="?attr/btnPrimary"
                 android:text="@string/smb_scan"
-                android:textColor="#FFFFFF" android:textSize="19sp" android:textStyle="bold"/>
+                android:textColor="?attr/nexBtnPrimaryText" android:textSize="19sp" android:textStyle="bold"/>
             <ImageView android:id="@+id/scanSpinner"
                 android:layout_width="32dp" android:layout_height="32dp"
                 android:layout_marginStart="12dp"
@@ -45,7 +45,7 @@
         <TextView android:id="@+id/scanStatus"
             android:layout_width="wrap_content" android:layout_height="wrap_content"
             android:layout_marginTop="10dp"
-            android:textSize="16sp" android:textColor="@color/nex_text_secondary"/>
+            android:textSize="16sp" android:textColor="?attr/nexTextSecondary"/>
         <androidx.recyclerview.widget.RecyclerView
             android:id="@+id/serverList"
             android:layout_width="match_parent" android:layout_height="wrap_content"
@@ -67,12 +67,12 @@
             android:layout_width="280dp" android:layout_height="56dp"
             android:layout_marginTop="12dp"
             android:layout_gravity="center_horizontal"
-            android:background="@drawable/btn_primary"
+            android:background="?attr/btnPrimary"
             android:text="Sign in"
             android:stateListAnimator="@null"
             android:elevation="0dp"
             android:outlineProvider="none"
-            android:textColor="#FFFFFF"
+            android:textColor="?attr/nexBtnPrimaryText"
             android:textSize="16sp" android:textStyle="bold"
             android:visibility="gone"/>
         <!-- v13: "Details" — full diagnostics in a dialog (with Copy)
@@ -85,15 +85,15 @@
             android:layout_width="280dp" android:layout_height="56dp"
             android:layout_marginTop="12dp"
             android:layout_gravity="center_horizontal"
-            android:background="@drawable/btn_white"
+            android:background="?attr/btnWhite"
             android:text="Details"
-            android:textColor="@color/nex_blue"
+            android:textColor="?attr/nexBlueDark"
             android:textSize="19sp" android:textStyle="bold"
             android:visibility="gone"/>
         <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
             android:text="@string/smb_manual" android:textSize="19sp" android:textStyle="bold"
-            android:textColor="@color/nex_text"/>
+            android:textColor="?attr/nexText"/>
         <!-- v1-tv5 (Follow-up 7): every field now has a VISIBLE focus
              indicator — a rounded box (18dp radius, same as cards and
              buttons) with a 1dp hairline, and a 3dp BLUE ring when
@@ -117,7 +117,7 @@
         <EditText android:id="@+id/etHost"
             android:layout_width="match_parent" android:layout_height="56dp"
             android:layout_marginTop="6dp" android:hint="@string/smb_host_hint"
-            android:background="@drawable/field_bg"
+            android:background="?attr/fieldBg"
             android:paddingStart="16dp" android:paddingEnd="16dp"
             android:gravity="center_vertical"
             android:singleLine="true" android:maxLines="1"
@@ -127,7 +127,7 @@
         <EditText android:id="@+id/etShare"
             android:layout_width="match_parent" android:layout_height="56dp"
             android:layout_marginTop="6dp" android:hint="@string/smb_share_hint"
-            android:background="@drawable/field_bg"
+            android:background="?attr/fieldBg"
             android:paddingStart="16dp" android:paddingEnd="16dp"
             android:gravity="center_vertical"
             android:singleLine="true" android:maxLines="1"
@@ -138,7 +138,7 @@
         <EditText android:id="@+id/etUser"
             android:layout_width="match_parent" android:layout_height="56dp"
             android:layout_marginTop="6dp" android:hint="@string/smb_user_hint"
-            android:background="@drawable/field_bg"
+            android:background="?attr/fieldBg"
             android:paddingStart="16dp" android:paddingEnd="16dp"
             android:gravity="center_vertical"
             android:singleLine="true" android:maxLines="1"
@@ -149,7 +149,7 @@
         <EditText android:id="@+id/etPass"
             android:layout_width="match_parent" android:layout_height="56dp"
             android:layout_marginTop="6dp" android:hint="@string/smb_pass_hint"
-            android:background="@drawable/field_bg"
+            android:background="?attr/fieldBg"
             android:paddingStart="16dp" android:paddingEnd="16dp"
             android:gravity="center_vertical"
             android:singleLine="true" android:maxLines="1"
@@ -189,24 +189,24 @@
             android:orientation="horizontal">
             <Button android:id="@+id/btnConnect"
                 android:layout_width="280dp" android:layout_height="56dp"
-                android:background="@drawable/btn_pair_left"
+                android:background="?attr/pairLeft"
                 android:stateListAnimator="@null"
                 android:elevation="0dp"
                 android:outlineProvider="none"
                 android:nextFocusRight="@+id/btnSkip"
                 android:nextFocusUp="@+id/etPass"
                 android:text="@string/smb_connect"
-                android:textColor="#FFFFFF" android:textSize="19sp" android:textStyle="bold"/>
+                android:textColor="?attr/nexBtnPrimaryText" android:textSize="19sp" android:textStyle="bold"/>
             <Button android:id="@+id/btnSkip"
                 android:layout_width="280dp" android:layout_height="56dp"
-                android:background="@drawable/btn_pair_right"
+                android:background="?attr/pairRight"
                 android:stateListAnimator="@null"
                 android:elevation="0dp"
                 android:outlineProvider="none"
                 android:nextFocusLeft="@+id/btnConnect"
                 android:nextFocusUp="@+id/etPass"
                 android:text="@string/continue_btn"
-                android:textColor="@color/nex_blue" android:textSize="19sp" android:textStyle="bold"/>
+                android:textColor="?attr/nexText" android:textSize="19sp" android:textStyle="bold"/>
         </LinearLayout>
     </LinearLayout>
 </ScrollView>

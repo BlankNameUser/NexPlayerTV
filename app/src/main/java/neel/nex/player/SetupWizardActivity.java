@@ -60,6 +60,7 @@ public class SetupWizardActivity extends AppCompatActivity {
 
     @Override protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        ThemeHelper.apply(this);
         setContentView(R.layout.activity_setup_wizard);
 
         stepStorage = findViewById(R.id.wizardStepStorage);

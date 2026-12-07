@@ -5,7 +5,6 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.TextView;
 
-import androidx.core.content.ContextCompat;
 import androidx.leanback.widget.Presenter;
 import androidx.leanback.widget.RowHeaderPresenter;
 
@@ -27,8 +26,8 @@ public class TvRowHeaderPresenter extends RowHeaderPresenter {
         super.onBindViewHolder(viewHolder, item);
         TextView title = findTitle(viewHolder.view);
         if (title != null) {
-            title.setTextColor(ContextCompat.getColor(
-                    viewHolder.view.getContext(), R.color.nex_text));
+            title.setTextColor(ThemeHelper.resolveColor(
+                    viewHolder.view.getContext(), R.attr.nexText));
             title.setTextSize(18);
             title.setTypeface(null, Typeface.BOLD);
         }

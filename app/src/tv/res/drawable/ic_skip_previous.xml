@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- v2.4-tv: TV override — same as ic_play: the phone's white
+     skip-previous is invisible on the TV's white transport cards.
+     Blue (?attr/nexBlueDark) on white in the White theme, mauve on
+     pink in Dimm. Same path as the phone icon. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp"
+    android:viewportWidth="24" android:viewportHeight="24">
+    <path android:fillColor="?attr/nexBlueDark"
+        android:pathData="M6,6h2v12H6zm3.5,6l8.5,6V6z"/>
+</vector>

@@ -46,13 +46,47 @@ public class MediaAdapter extends RecyclerView.Adapter<MediaAdapter.VH> {
     private final Listener listener;
     private String smbUser, smbPass;
 
+    /** v2.5-phone: multi-select — the URIs currently selected in
+     *  this folder. The browser owns the set; the adapter only
+     *  renders it (a blue check on selected rows). setItems() never
+     *  clears it — the browser prunes it when the list reloads.
+     *  v2.3-tv: same on TV — D-pad selection mode shows the check. */
+    private final java.util.Set<String> selected = new java.util.HashSet<>();
+
+    /** v2.5-phone: replace the selection (after a reload/prune). */
+    public void setSelectedUris(java.util.Set<String> uris) {
+        selected.clear();
+        if (uris != null) selected.addAll(uris);
+        notifyDataSetChanged();
+    }
+
+    /** v2.5-phone: toggle one row's selection, repainting only it. */
+    public void setItemSelected(String uri, boolean sel) {
+        if (sel) selected.add(uri); else selected.remove(uri);
+        for (int i = 0; i < items.size(); i++) {
+            if (items.get(i).uri.equals(uri)) { notifyItemChanged(i); return; }
+        }
+    }
+
+    /** v2.5-phone: clear the selection (exiting selection mode). */
+    public void clearSelection() {
+        if (!selected.isEmpty()) {
+            selected.clear();
+            notifyDataSetChanged();
+        }
+    }
+
     /** v1.0 FINAL — badge colours as constants. Before this,
      *  onBindViewHolder called Color.parseColor("#...") for EVERY
      *  badged row on EVERY bind (string parse + allocation per row,
-     *  per scroll). Same colours, zero per-bind work. */
-    private static final int COLOR_UP_NEXT = 0xFF0084FF;
+     *  per scroll). Same colours, zero per-bind work.
+     *  v2.4-tv: Up-next (blue) and Watched (grey) are theme colours
+     *  now — resolved ONCE in onCreateViewHolder, still zero per-bind
+     *  work. Blue becomes mauve in Dimm; White values are identical
+     *  to the old constants. Resume green is semantic, unchanged. */
     private static final int COLOR_RESUME = 0xFF1E8E3E;
-    private static final int COLOR_WATCHED = 0xFF65676B;
+    private int colorUpNext = 0xFF0084FF;
+    private int colorWatched = 0xFF65676B;
 
     public MediaAdapter(HistoryStore history, ThumbnailLoader thumbs, Listener listener) {
         this.history = history;
@@ -78,6 +112,11 @@ public class MediaAdapter extends RecyclerView.Adapter<MediaAdapter.VH> {
 
     @NonNull
     @Override public VH onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
+        // v2.4-tv: resolve the theme badge colours once per holder
+        // (cheap, and the theme cannot change without recreating the
+        // activity, so caching them is safe).
+        colorUpNext = ThemeHelper.resolveColor(parent.getContext(), R.attr.nexBlueDark);
+        colorWatched = ThemeHelper.resolveColor(parent.getContext(), R.attr.nexTextSecondary);
         int layout = viewType == MODE_GRID ? R.layout.item_media_grid : R.layout.item_media_list;
         View v = LayoutInflater.from(parent.getContext()).inflate(layout, parent, false);
         return new VH(v, listener);
@@ -150,6 +189,10 @@ public class MediaAdapter extends RecyclerView.Adapter<MediaAdapter.VH> {
             setIcon(h, R.drawable.ic_video);
         }
         h.sub.setText(sub);
+        // v2.5-phone: multi-select — a blue check on selected rows.
+        if (h.check != null) {
+            h.check.setVisibility(selected.contains(item.uri) ? View.VISIBLE : View.GONE);
+        }
         // Badge: a proper small pill, coloured by meaning.
         h.badge.setVisibility(View.GONE);
         if (!item.isDirectory && item.isVideo()) {
@@ -157,7 +200,7 @@ public class MediaAdapter extends RecyclerView.Adapter<MediaAdapter.VH> {
                 h.badge.setVisibility(View.VISIBLE);
                 h.badge.setText("Up next");
                 h.badge.setBackgroundResource(R.drawable.badge_bg);
-                h.badge.setTextColor(COLOR_UP_NEXT);
+                h.badge.setTextColor(colorUpNext);
             } else if (history.resumePosition(item.uri) > 0) {
                 h.badge.setVisibility(View.VISIBLE);
                 h.badge.setText("Resume");
@@ -167,7 +210,7 @@ public class MediaAdapter extends RecyclerView.Adapter<MediaAdapter.VH> {
                 h.badge.setVisibility(View.VISIBLE);
                 h.badge.setText("Watched");
                 h.badge.setBackgroundResource(R.drawable.badge_bg_grey);
-                h.badge.setTextColor(COLOR_WATCHED);
+                h.badge.setTextColor(colorWatched);
             }
         }
         // v1.0 FINAL: the click listeners live on the ViewHolder
@@ -181,13 +224,14 @@ public class MediaAdapter extends RecyclerView.Adapter<MediaAdapter.VH> {
     @Override public int getItemCount() { return items.size(); }
 
     static class VH extends RecyclerView.ViewHolder {
-        ImageView thumb;
+        ImageView thumb, check;
         TextView name, sub, badge, resBadge;
         /** Item this holder is currently bound to (set in onBind). */
         MediaItem current;
         VH(View v, final Listener listener) {
             super(v);
             thumb = v.findViewById(R.id.itemThumb);
+            check = v.findViewById(R.id.itemCheck);
             name = v.findViewById(R.id.itemName);
             sub = v.findViewById(R.id.itemSub);
             badge = v.findViewById(R.id.itemBadge);

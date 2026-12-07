@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- v2.3-tv: one row of the TV audio player's queue: track number +
+     title. Focusable with the blue focus ring (tv_card_bg); the
+     playing row is tinted NexPlayer blue by the adapter. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="64dp"
+    android:orientation="horizontal" android:gravity="center_vertical"
+    android:background="?attr/cardBg"
+    android:paddingStart="16dp" android:paddingEnd="16dp"
+    android:layout_marginBottom="8dp"
+    android:focusable="true">
+    <TextView android:id="@+id/queueRowIndex"
+        android:layout_width="40dp" android:layout_height="wrap_content"
+        android:gravity="center"
+        android:textSize="18sp" android:textColor="?attr/nexTextSecondary"/>
+    <TextView android:id="@+id/queueRowTitle"
+        android:layout_width="0dp" android:layout_height="wrap_content"
+        android:layout_weight="1" android:layout_marginStart="12dp"
+        android:textSize="18sp" android:textColor="?attr/nexText"
+        android:maxLines="1" android:ellipsize="end"/>
+</LinearLayout>

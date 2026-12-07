@@ -13,6 +13,33 @@
         <item name="android:textColorSecondary">@color/nex_text_secondary</item>
         <item name="android:statusBarColor">@color/nex_bg</item>
         <item name="android:navigationBarColor">@color/nex_bg</item>
+        <item name="colorBackgroundFloating">@color/nex_card</item>
+        <!-- v2.4-tv: theme attributes — the White values (same as
+             Theme.NexPlayer, so the Leanback home resolves the same
+             ?attr/ references as every other TV screen). -->
+        <item name="nexBg">@color/nex_bg</item>
+        <item name="nexCard">@color/nex_card</item>
+        <item name="nexBlue">@color/nex_blue</item>
+        <item name="nexBlueLight">@color/nex_blue_light</item>
+        <item name="nexText">@color/nex_text</item>
+        <item name="nexTextSecondary">@color/nex_text_secondary</item>
+        <item name="nexDivider">@color/nex_divider</item>
+        <item name="nexTitleBrand">@color/nex_title_brand</item>
+        <item name="nexBtnPrimaryText">#FFFFFF</item>
+        <!-- v2.5.1-tv: nexBlueDark is #0084FF here (same as nexBlue),
+             not @color/nex_blue_dark (#006DD6) — the TV icon vectors
+             use ?attr/nexBlueDark, so White TV icons stay exactly
+             #0084FF. Unused anywhere else, so nothing else changes. -->
+        <item name="nexBlueDark">#0084FF</item>
+        <item name="cardBg">@drawable/tv_card_bg</item>
+        <item name="card">@drawable/tv_card</item>
+        <item name="btnPrimary">@drawable/btn_primary</item>
+        <item name="btnWhite">@drawable/btn_white</item>
+        <item name="btnDanger">@drawable/btn_danger</item>
+        <item name="fieldBg">@drawable/field_bg</item>
+        <item name="pairLeft">@drawable/btn_pair_left</item>
+        <item name="pairRight">@drawable/btn_pair_right</item>
+        <item name="albumPlaceholder">@drawable/ic_album_placeholder</item>
         <!-- v1-tv4 (photo 8335): Leanback's title colour is #EEEEEE
              (made for a dark background) — on our light page the
              "NexPlayer" wordmark was a ghost. This override keeps
@@ -22,11 +49,57 @@
         <item name="browseTitleTextStyle">@style/NexTvTitleText</item>
     </style>
 
+    <!-- v2.4-tv: Dimm theme for the Leanback home — the same rose
+         palette as Theme.NexPlayer.Dimm, on the Leanback parent
+         (TvHomeActivity is a plain FragmentActivity; an AppCompat
+         theme here would crash it, the v1-tv1 bug). Applied by
+         ThemeHelper for the home activity only.
+         v2.5.1-tv: same palette rework as Theme.NexPlayer.Dimm —
+         warm ivory background #F4EFE8, cream surfaces #E5D9CC,
+         coral primary #EA9897, sage secondary #A3A88B, charcoal
+         text #403A35, deep coral focus #BD6868 (see that theme's
+         comment for the contrast numbers). -->
+    <style name="Theme.NexPlayer.Tv.Dimm" parent="Theme.NexPlayer.Tv">
+        <item name="colorPrimary">#EA9897</item>
+        <item name="colorPrimaryDark">#BD6868</item>
+        <item name="colorAccent">#EA9897</item>
+        <item name="android:windowBackground">#F4EFE8</item>
+        <item name="android:textColorPrimary">#403A35</item>
+        <item name="android:textColorSecondary">#6E6258</item>
+        <item name="android:statusBarColor">#F4EFE8</item>
+        <item name="android:navigationBarColor">#F4EFE8</item>
+        <item name="colorBackgroundFloating">#E5D9CC</item>
+        <item name="nexBg">#F4EFE8</item>
+        <item name="nexCard">#E5D9CC</item>
+        <item name="nexBlue">#EA9897</item>
+        <item name="nexBlueDark">#BD6868</item>
+        <item name="nexBlueLight">#F5DDD8</item>
+        <item name="nexText">#403A35</item>
+        <item name="nexTextSecondary">#6E6258</item>
+        <item name="nexDivider">#C9BBA6</item>
+        <item name="nexTitleBrand">#BD6868</item>
+        <item name="nexBtnPrimaryText">#403A35</item>
+        <item name="cardBg">@drawable/tv_card_bg_dimm</item>
+        <item name="card">@drawable/tv_card_dimm</item>
+        <item name="btnPrimary">@drawable/btn_primary_dimm</item>
+        <item name="btnWhite">@drawable/btn_white_dimm</item>
+        <item name="btnDanger">@drawable/btn_danger</item>
+        <item name="fieldBg">@drawable/field_bg_dimm</item>
+        <item name="pairLeft">@drawable/btn_pair_left_dimm</item>
+        <item name="pairRight">@drawable/btn_pair_right_dimm</item>
+        <item name="albumPlaceholder">@drawable/ic_album_placeholder_dimm</item>
+        <item name="browseTitleTextStyle">@style/NexTvTitleText.Dimm</item>
+    </style>
+
     <style name="NexTvTitleText" parent="Widget.Leanback.Title.Text">
         <item name="android:textAppearance">@style/NexTvTitleTextAppearance</item>
     </style>
 
     <style name="NexTvTitleTextAppearance" parent="TextAppearance.Leanback.Title">
-        <item name="android:textColor">@color/nex_title_brand</item>
+        <item name="android:textColor">?attr/nexTitleBrand</item>
+    </style>
+
+    <style name="NexTvTitleText.Dimm" parent="Widget.Leanback.Title.Text">
+        <item name="android:textAppearance">@style/NexTvTitleTextAppearance</item>
     </style>
 </resources>

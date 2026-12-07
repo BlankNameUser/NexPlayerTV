@@ -85,6 +85,7 @@ public class SmbSetupActivity extends AppCompatActivity {
 
     @Override protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        ThemeHelper.apply(this);
         setContentView(R.layout.activity_smb_setup);
         status = findViewById(R.id.scanStatus);
         list = findViewById(R.id.serverList);
@@ -293,9 +294,9 @@ public class SmbSetupActivity extends AppCompatActivity {
                                  final String unfocusedName, final String label) {
         if (v == null) return;
         final int focusedId = getResources().getIdentifier(
-                focusedName, "drawable", getPackageName());
+                ThemeHelper.drawableName(this, focusedName), "drawable", getPackageName());
         final int unfocusedId = getResources().getIdentifier(
-                unfocusedName, "drawable", getPackageName());
+                ThemeHelper.drawableName(this, unfocusedName), "drawable", getPackageName());
         v.setOnFocusChangeListener(new View.OnFocusChangeListener() {
             @Override public void onFocusChange(View view, boolean hasFocus) {
                 android.util.Log.d("NexTv6Focus", label + " focus=" + hasFocus);

@@ -44,6 +44,7 @@ public class SettingsActivity extends AppCompatActivity {
 
     @Override protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        ThemeHelper.apply(this);
         setContentView(R.layout.activity_settings);
         prefs = new Prefs(this);
 
@@ -54,14 +55,40 @@ public class SettingsActivity extends AppCompatActivity {
             }
         });
 
+        // v2.4-tv: Dimm replaces Dark on TV — the TV layout has a
+        // themeDimm radio instead of themeDark. The phone layout
+        // keeps Dark; themeDimm is simply absent (null) there.
+        // The two ids are flavour-specific, so they are resolved by
+        // NAME at runtime — a direct R.id reference to either would
+        // not compile in the flavour that lacks it (the TV build
+        // has no themeDark, the phone build has no themeDimm).
+        // A theme change that does not flip night mode (white<->dimm)
+        // needs an explicit recreate() — setDefaultNightMode only
+        // recreates when the night mode itself changes.
+        final int themeDarkId = getResources().getIdentifier(
+                "themeDark", "id", getPackageName());
+        final int themeDimmId = getResources().getIdentifier(
+                "themeDimm", "id", getPackageName());
         RadioGroup theme = findViewById(R.id.themeGroup);
-        if (prefs.isDark()) theme.check(R.id.themeDark); else theme.check(R.id.themeWhite);
+        if (prefs.isDimm() && themeDimmId != 0) {
+            theme.check(themeDimmId);
+        } else if (prefs.isDark() && themeDarkId != 0) {
+            theme.check(themeDarkId);
+        } else {
+            theme.check(R.id.themeWhite);
+        }
         theme.setOnCheckedChangeListener(new RadioGroup.OnCheckedChangeListener() {
             @Override public void onCheckedChanged(RadioGroup g, int checkedId) {
-                boolean dark = checkedId == R.id.themeDark;
-                prefs.setTheme(dark ? "dark" : "white");
+                String prev = prefs.theme();
+                boolean dark = themeDarkId != 0 && checkedId == themeDarkId;
+                boolean dimm = themeDimmId != 0 && checkedId == themeDimmId;
+                String next = dimm ? "dimm" : dark ? "dark" : "white";
+                prefs.setTheme(next);
+                boolean wasNight = "dark".equals(prev);
+                boolean nowNight = "dark".equals(next);
                 AppCompatDelegate.setDefaultNightMode(
-                        dark ? AppCompatDelegate.MODE_NIGHT_YES : AppCompatDelegate.MODE_NIGHT_NO);
+                        nowNight ? AppCompatDelegate.MODE_NIGHT_YES : AppCompatDelegate.MODE_NIGHT_NO);
+                if (wasNight == nowNight) recreate();
             }
         });
 

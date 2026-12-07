@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- v2.4-tv: TV override of the phone icon — the phone's is WHITE
+     (#FFFFFF) for its dark/blue buttons. On TV the transport
+     buttons are WHITE cards (tv_card_bg), so a white icon on them
+     is invisible (Neel's v2.3 video: buttons work, no visible icons).
+     This TV version uses ?attr/nexBlueDark — blue on white in the White
+     theme, deep coral on cream in Dimm. Same path as the phone icon. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp"
+    android:viewportWidth="24" android:viewportHeight="24">
+    <path android:fillColor="?attr/nexBlueDark" android:pathData="M8,5v14l11,-7z"/>
+</vector>

@@ -1,5 +1,6 @@
 package neel.nex.player;
 
+import android.content.BroadcastReceiver;
 import android.content.Intent;
 import android.os.Bundle;
 import android.os.Environment;
@@ -29,15 +30,19 @@ public class HomeActivity extends AppCompatActivity {
     private TextView allVideosCount;
     private TextView tvRefreshStatus;
     private ImageButton btnRefresh;
+    // v2.1-phone: live USB volumes for the USB storage card.
+    private BroadcastReceiver usbReceiver;
+    private List<UsbStorageMonitor.UsbVolume> usbVolumes = new ArrayList<>();
 
     @Override protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        ThemeHelper.apply(this);
         // v17: Home's surface is nex_card, not the theme default nex_bg —
         // match the system bars to THIS screen's surface exactly, in
         // both themes (ContextCompat resolves the night variant), so no
         // strip shows at the top or bottom. Light/dark bar icons still
         // come from the theme (@bool/light_system_bars).
-        int card = ContextCompat.getColor(this, R.color.nex_card);
+        int card = ThemeHelper.resolveColor(this, R.attr.nexCard);
         getWindow().setStatusBarColor(card);
         getWindow().setNavigationBarColor(card);
         setContentView(R.layout.activity_home);
@@ -67,6 +72,11 @@ public class HomeActivity extends AppCompatActivity {
         });
         findViewById(R.id.btnLocal).setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) { openLocal(); }
+        });
+        // v2.1-phone: USB storage card (OTG drive via adapter) — only
+        // visible while a USB volume is mounted; see refreshUsbCard().
+        findViewById(R.id.btnUsb).setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) { openUsb(); }
         });
         // v1.0-tv5: Streams is DELETED (the author, 7 Dec 2026 — "delete that
         // totally, it doesn't work, nor i need either"). The Streams
@@ -133,6 +143,72 @@ public class HomeActivity extends AppCompatActivity {
     @Override protected void onResume() {
         super.onResume();
         loadFavorites();
+        // v2.1-phone: watch for USB drives being plugged in / unplugged
+        // while Home is open (VLC ExternalMonitor pattern, same as
+        // BrowserActivity) and refresh the card from the live state.
+        refreshUsbCard(UsbStorageMonitor.listVolumes(this));
+        usbReceiver = UsbStorageMonitor.register(this, new UsbStorageMonitor.Listener() {
+            @Override public void onVolumesChanged(List<UsbStorageMonitor.UsbVolume> volumes) {
+                refreshUsbCard(volumes);
+            }
+        });
+    }
+
+    @Override protected void onPause() {
+        super.onPause();
+        UsbStorageMonitor.unregister(this, usbReceiver);
+        usbReceiver = null;
+    }
+
+    /** v2.1-phone: show the USB storage card only while at least one
+     *  USB volume is mounted; hide it otherwise, so Home looks exactly
+     *  as before with no drive attached. One drive: the subtitle is
+     *  its label. Several: "N drives connected", tap picks one. */
+    private void refreshUsbCard(List<UsbStorageMonitor.UsbVolume> volumes) {
+        usbVolumes = volumes == null ? new ArrayList<UsbStorageMonitor.UsbVolume>() : volumes;
+        View card = findViewById(R.id.btnUsb);
+        if (card == null) return;
+        if (usbVolumes.isEmpty()) {
+            card.setVisibility(View.GONE);
+            return;
+        }
+        card.setVisibility(View.VISIBLE);
+        TextView sub = findViewById(R.id.usbCardSub);
+        if (sub != null) {
+            if (usbVolumes.size() == 1) sub.setText(usbVolumes.get(0).label);
+            else sub.setText(usbVolumes.size() + " drives connected");
+        }
+    }
+
+    /** v2.1-phone: open the USB volume — one drive opens straight
+     *  away, several offer a picker. Opens the same folder browser
+     *  as Internal memory, rooted at the mount path. */
+    private void openUsb() {
+        if (usbVolumes.isEmpty()) return;
+        if (usbVolumes.size() == 1) {
+            openUsbVolume(usbVolumes.get(0));
+            return;
+        }
+        final List<UsbStorageMonitor.UsbVolume> vols = new ArrayList<>(usbVolumes);
+        String[] labels = new String[vols.size()];
+        for (int i = 0; i < vols.size(); i++) labels[i] = vols.get(i).label;
+        new android.app.AlertDialog.Builder(this)
+                .setTitle("USB storage")
+                .setItems(labels, new android.content.DialogInterface.OnClickListener() {
+                    @Override public void onClick(android.content.DialogInterface d, int which) {
+                        openUsbVolume(vols.get(which));
+                    }
+                })
+                .setNegativeButton("Cancel", null)
+                .show();
+    }
+
+    private void openUsbVolume(UsbStorageMonitor.UsbVolume vol) {
+        Intent i = new Intent(this, BrowserActivity.class);
+        i.putExtra(BrowserActivity.EXTRA_MODE, BrowserActivity.MODE_INTERNAL);
+        i.putExtra(BrowserActivity.EXTRA_URI, vol.path);
+        i.putExtra(BrowserActivity.EXTRA_TITLE, vol.label);
+        startActivity(i);
     }
 
     private void openInternal() {
