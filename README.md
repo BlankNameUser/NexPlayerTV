@@ -93,6 +93,7 @@ Requirements: JDK 17, Android SDK with platform 34 + build-tools 34.0.0,
 Gradle 8.14.1.
 
 ```bash
+chmod +x gradlew restore-assets.sh   # fresh clones: GitHub stores these without the executable bit
 ./restore-assets.sh   # decodes the binary assets (icons, TV banner, nine-patches, Gradle wrapper)
 ./gradlew assembleTvRelease
 # APK: app/build/outputs/apk/tv/release/app-tv-release.apk
@@ -101,8 +102,11 @@ Gradle 8.14.1.
 
 `local.properties` (with `sdk.dir`) is intentionally not in the repo — create it
 or set `ANDROID_HOME`. The release keystore is not in the repo either; without
-it the release build stays unsigned. The Gradle wrapper jar is restored by
-the script above.
+it the release build stays unsigned. So a build from this repo is functionally
+identical to the released APK but unsigned — it cannot install over the
+released APK without uninstalling first (different signature), and it reports
+the version on `main` (currently 2.2), not the version of the attached
+release APK. The Gradle wrapper jar is restored by the script above.
 
 ## Layout
 
