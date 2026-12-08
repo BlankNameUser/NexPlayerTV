@@ -1,21 +1,21 @@
 # NexPlayerTV Changelog
 
-TV changes from v1.7 to v2.5.3. TV only — the phone flavor stays at 2.1
+TV changes from v1.7 to v2.5.4. TV only — the phone flavor stays at 2.1
 (versionCode 10) throughout; the real phone line lives in phone-final/
 and is untouched by TV work. The v1.0 release has its own changelog,
 and the v1.1–v1.6 builds (the APK-install diagnosis journey) are left
 out here.
 
-**Latest build — v2.5.3** (versionCode 26): the v2.5.3 TV build,
+**Latest build — v2.5.4** (versionCode 27): the v2.5.4 TV build,
 release-signed with the same key as v1.0, so it installs over v1.0 as
 an update.
 
-- File: `nexplayer-2.5.3-tv-release.apk` — 50,469,913 bytes (48.1 MB)
-- SHA-256: `494bbe43e161b3014f811f592ca93b6c8751b7bf9f5fe73a823b95aaf486fa7b`
+- File: `nexplayer-2.5.4-tv-release.apk` — 50,472,634 bytes (48.1 MB)
+- SHA-256: `4f1b0aecc2f66c368862eb524d45bd6dbc2ae9dc51ea247b780f41c7105a601e`
 - Package: `neel.nex.player` · minSdk 21 · targetSdk 34
-- Source on `main` is now v2.5.3 (versionCode 26).
+- Source on `main` is now v2.5.4 (versionCode 27).
 
-Install note: installs over v1.0–v2.5.1 (same key, higher versionCode).
+Install note: installs over v1.0–v2.5.3 (same key, higher versionCode).
 If a debug build is installed, uninstall it first (signature change —
 saved SMB login, favorites and history are lost on uninstall; sign in
 again once). Play Protect may show "App scan recommended" once for the
@@ -23,6 +23,30 @@ signing key — tap "Scan app", or install via ADB. Restart the TV once
 if the old banner still shows.
 
 ---
+
+## v2.5.4 — ALL hardcoded author values removed (same as phone 2.5.6)
+
+APK: `nexplayer-2.5.4-tv-release.apk` — 50,472,634 bytes (48.1 MB),
+versionCode **27**,
+SHA-256 `4f1b0aecc2f66c368862eb524d45bd6dbc2ae9dc51ea247b780f41c7105a601e`.
+
+- **No more forced router.** Scans start from the real Wi-Fi gateway
+  plus the subnet. No `192.168.10.1` anywhere in the scan, sort or
+  quick scan.
+- **One shared sort.** Last-used server first, then alphabetical. The
+  three copied checks that pinned one address to the top are gone.
+- **No more `TR3000`.** The name shown is only ever discovered (NBNS,
+  then reverse DNS); if there is none, the IP is shown.
+- **Blank setup form.** No prefilled login, no default host in code
+  — the form prefills only from the host the user actually typed or
+  selected. Known leftover: the TV setup layout
+  (`app/src/tv/res/layout/activity_smb_setup.xml`, host field) still
+  has the old `android:text` prefill, so on TV the host still shows
+  it on first open. One-line removal, planned next.
+- **No more share guesses.** No `sda1` / `sda` / `USB` fallback. If a
+  server does not list its shares, the user types the share name once
+  and it is remembered for that server.
+- Phone flavor untouched; everything that worked stays working.
 
 ## v2.5.3 — 30 s history auto-save (TV only) + Up-next only when the episode genuinely ended
 

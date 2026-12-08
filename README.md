@@ -12,10 +12,10 @@ the login, and plays everything with real VLC codecs — 1080p series, 4K HDR
 movies — through a clean Leanback home screen made for the TV. Plug in a USB
 drive and a USB storage card appears too — unplug it and it's gone.
 
-Package: `neel.nex.player` · Current version: **2.5.2** (Dec 2026,
-versionCode 25) · Latest published release is still v1.0 (47.9 MB, SHA-256
-`8e381c558647b8ae79cab9ebbfdade03cf0c80f473fcc9ef7880951daddcd671`) —
-the 2.x source is on `main`, a 2.x release is not published yet.
+Package: `neel.nex.player` · Current version: **2.5.4** (Dec 2026,
+versionCode 27) · Latest published release is v2.5.3 (48.1 MB, SHA-256
+`494bbe43e161b3014f811f592ca93b6c8751b7bf9f5fe73a823b95aaf486fa7b`) —
+the 2.5.4 source is on `main`, a 2.5.4 release is not published yet.
 
 This is the TV variant. The same project also has a phone flavor, but this
 repo is the TV source — the phone source lives in the separate NexPlayer repo.
@@ -49,6 +49,14 @@ repo is the TV source — the phone source lives in the separate NexPlayer repo.
   mode: coral pink, warm ivory, cream, muted sage, warm charcoal text,
   deep-coral focus rings. v2.5 fixed it reaching Home and the copy dialog.
 - **v2.5.2** — version-only bump, no other changes.
+- **v2.5.3** — 30-second history auto-save (TV only) + Up-next only
+  when the episode genuinely ended.
+- **v2.5.4** — the hardcoded author values are gone from the scan,
+  sort, naming and setup code: scans start from the real Wi-Fi
+  gateway, one shared server sort, discovered names only, no more
+  `TR3000` / `sda1` guesses, share name typed once and remembered.
+  (One leftover: the TV setup layout still prefills the old host —
+  see CHANGELOG.)
 
 ## Features
 
@@ -120,7 +128,7 @@ or set `ANDROID_HOME`. The release keystore is not in the repo either; without
 it the release build stays unsigned. So a build from this repo is functionally
 identical to the released APK but unsigned — it cannot install over the
 released APK without uninstalling first (different signature), and it reports
-the version on `main` (currently 2.5.2), not the version of the attached
+the version on `main` (currently 2.5.4), not the version of the attached
 release APK. The Gradle wrapper jar is restored by the script above.
 
 ## Layout
