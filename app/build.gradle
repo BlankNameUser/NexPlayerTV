@@ -78,17 +78,16 @@ android {
         targetCompatibility JavaVersion.VERSION_17
     }
 
-    // One module, two devices. The tv flavor is version 2.5.3,
-    // versionCode 26 — 30 s history auto-save (TV only) + Up-next
-    // prompt only when the episode genuinely ended (8 Dec 2026).
-    // (2.5.2, code 25, was a version-only bump for the v2.5.1
-    // release; 2.5.1, code 24, was the Dimm palette rework — warm
-    // ivory background, cream surfaces, coral primary, sage
-    // secondary, charcoal text, deep-coral focus.) The phone flavor
-    // is version 2.1, versionCode 10 (main-tree value; the real
-    // phone line lives in phone-final/ and is untouched by TV
-    // work). TV code lives only in src/tv/; the phone flavor
-    // never sees it.
+    // One module, two devices. The tv flavor is version 2.5.4,
+    // versionCode 27 — ALL hardcoded author values removed (no
+    // 192.168.10.1, no TR3000, no sda1/sda/USB guesses; gateway
+    // discovery + typed-and-saved share names instead). (2.5.3,
+    // code 26, was the 30 s history auto-save (TV only) + Up-next
+    // prompt only when the episode genuinely ended (8 Dec 2026).)
+    // The phone flavor is version 2.1, versionCode 10 (main-tree
+    // value; the real phone line lives in phone-final/ and is
+    // untouched by TV work). TV code lives only in src/tv/; the
+    // phone flavor never sees it.
     flavorDimensions "device"
     productFlavors {
         phone {
@@ -98,8 +97,8 @@ android {
         }
         tv {
             dimension "device"
-            versionCode 26
-            versionName '2.5.3'
+            versionCode 27
+            versionName '2.5.4'
         }
     }
 }
