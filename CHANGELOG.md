@@ -1,22 +1,21 @@
 # NexPlayerTV Changelog
 
-TV changes from v1.7 to v2.5.2. TV only — the phone flavor stays at 2.1
+TV changes from v1.7 to v2.5.3. TV only — the phone flavor stays at 2.1
 (versionCode 10) throughout; the real phone line lives in phone-final/
 and is untouched by TV work. The v1.0 release has its own changelog,
 and the v1.1–v1.6 builds (the APK-install diagnosis journey) are left
 out here.
 
-**Latest build — v2.5.1** (versionCode 24): the attached APK is the
-v2.5.1 TV build, release-signed with the same key as v1.0, so it
-installs over v1.0 as an update.
+**Latest build — v2.5.3** (versionCode 26): the v2.5.3 TV build,
+release-signed with the same key as v1.0, so it installs over v1.0 as
+an update.
 
-- File: `nexplayer-2.5.1-tv-release.apk` — 50,469,601 bytes (48.1 MB)
-- SHA-256: `ace2a5e81369c9f3dccae8d6e3edd6dfdb6df17bb9883cd2c777d71175837130`
+- File: `nexplayer-2.5.3-tv-release.apk` — 50,469,913 bytes (48.1 MB)
+- SHA-256: `494bbe43e161b3014f811f592ca93b6c8751b7bf9f5fe73a823b95aaf486fa7b`
 - Package: `neel.nex.player` · minSdk 21 · targetSdk 34
-- Source on `main` is now v2.5.2 (versionCode 25) — a version-only
-  bump with no code changes, so this v2.5.1 APK is the latest build.
+- Source on `main` is now v2.5.3 (versionCode 26).
 
-Install note: installs over v1.0–v2.5 (same key, higher versionCode).
+Install note: installs over v1.0–v2.5.1 (same key, higher versionCode).
 If a debug build is installed, uninstall it first (signature change —
 saved SMB login, favorites and history are lost on uninstall; sign in
 again once). Play Protect may show "App scan recommended" once for the
@@ -24,6 +23,28 @@ signing key — tap "Scan app", or install via ADB. Restart the TV once
 if the old banner still shows.
 
 ---
+
+## v2.5.3 — 30 s history auto-save (TV only) + Up-next only when the episode genuinely ended
+
+APK: `nexplayer-2.5.3-tv-release.apk` — 50,469,913 bytes (48.1 MB),
+versionCode **26**,
+SHA-256 `494bbe43e161b3014f811f592ca93b6c8751b7bf9f5fe73a823b95aaf486fa7b`.
+
+- **30-second auto-save of watch history, TV only.** The position used
+  to be saved only on events (pause, leave, finish, sleep timer,
+  close), so a crash or TV power cut mid-play lost everything since
+  the last event. Now, while an episode plays, the position is saved
+  every 30 seconds — a crash or power cut loses at most 30 seconds.
+  Only while playing, never while paused. Same save as before, so the
+  history setting and the watched rule are unchanged. Also in the TV
+  audio player.
+- **Up-next prompt only when the episode genuinely ended.** The
+  "Play next / Stay here" prompt used to appear on any return to the
+  folder, including an intentional Back press mid-episode. Now it
+  only appears when the episode counts as watched (position inside
+  the last 3 minutes). An intentional Back just returns to the folder
+  quietly, with the resume position still saved.
+- Phone flavor untouched.
 
 ## v2.5.2 — version-only bump (source, no build)
 
