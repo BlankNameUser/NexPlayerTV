@@ -155,6 +155,19 @@ public class TvAudioPlayerActivity extends AppCompatActivity {
         }
     };
 
+    /** v2.5.3-tv: 30 s auto-save of the audio position — same
+     *  reason as the video player (a crash/power cut mid-play
+     *  used to lose everything since the last event save).
+     *  Saves only while actually playing; removed in onDestroy.
+     *  This activity is TV-only (src/tv), so no flavour gate. */
+    private static final long AUTO_SAVE_INTERVAL_MS = 30_000L;
+    private final Runnable autoSaveRunnable = new Runnable() {
+        @Override public void run() {
+            if (isPlaying()) savePosition();
+            handler.postDelayed(this, AUTO_SAVE_INTERVAL_MS);
+        }
+    };
+
     @Override protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         ThemeHelper.apply(this);
@@ -241,6 +254,8 @@ public class TvAudioPlayerActivity extends AppCompatActivity {
 
         applyQueueIntent(getIntent());
         handler.post(updater);
+        // v2.5.3-tv: 30 s history auto-save — see autoSaveRunnable.
+        handler.postDelayed(autoSaveRunnable, AUTO_SAVE_INTERVAL_MS);
         // Default D-pad focus: Play/Pause — the control the user
         // most often wants first.
         btnPlayPause.post(new Runnable() {
@@ -273,6 +288,7 @@ public class TvAudioPlayerActivity extends AppCompatActivity {
     @Override protected void onDestroy() {
         super.onDestroy();
         handler.removeCallbacks(updater);
+        handler.removeCallbacks(autoSaveRunnable);
         savePosition();
         releasePlayer();
     }
