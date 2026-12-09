@@ -8,6 +8,7 @@ import android.content.Intent;
 import android.net.Uri;
 import android.os.Build;
 import android.provider.Settings;
+import android.util.Log;
 
 import androidx.core.app.ActivityCompat;
 
@@ -446,7 +447,7 @@ public class FileCopier {
     // yet and the caller falls back to the sequential copy, which
     // fails honestly if the problem is real.
     //
-    // Bounds: 8 workers x 512 KB chunk buffers = 4 MB peak, plus
+    // Bounds: 16 workers x 512 KB chunk buffers = 8 MB peak, plus
     // the ~64 KB per-request JCIFS buffers. A whole file is never
     // loaded into RAM. Progress is one shared AtomicLong (bytes
     // actually written); cancel stops every worker and the caller
@@ -463,10 +464,41 @@ public class FileCopier {
     private static final long PARALLEL_MIN_SIZE = 2L * 1024 * 1024;
     /** One chunk = 8 SMB requests of ~64 KB each. */
     private static final int PARALLEL_CHUNK_SIZE = 512 * 1024;
-    /** Concurrent in-flight chunks. 8 x 64 KB per ~13 ms round-trip
-     *  is ~40 MB/s on the home router; more threads would only add
-     *  contention on the phone and the router. */
-    private static final int PARALLEL_WORKERS = 8;
+    /** Concurrent in-flight chunks. v3.4: 16 (was 8). Speed =
+     *  request size x requests in flight: 8 x 64 KB per ~19 ms
+     *  write round-trip is ~28 MB/s on the home router — exactly
+     *  what Neel measured against CX File Explorer's 39 MB/s on
+     *  the same file, same router, same Wi-Fi (videos, 10 Dec
+     *  2026). The router + Wi-Fi demonstrably sustain 44 MB/s,
+     *  so the ceiling was our in-flight count, not the hardware.
+     *  16 x 64 KB per ~19 ms is ~54 MB/s in theory, Wi-Fi-capped
+     *  around 44 in practice. Bounds: 16 workers x 512 KB chunk
+     *  buffers = 8 MB peak — fine on a 2 GB TV and on phones.
+     *  More threads than this would only add contention on the
+     *  phone and the router. */
+    private static final int PARALLEL_WORKERS = 16;
+    /** v3.5.4: uploads (destination is SMB) over SMBJ run
+     *  16 workers x 512 KB — the SAME shape as downloads, i.e.
+     *  no upload special-case at all. Why: 3.5.3 (signing OFF)
+     *  changed everything. Neel's test, 10 Dec 2026: upload 76
+     *  peak / 39-41 stable (was 37 / 33 with signing on), and
+     *  download 69 stable, min 46.7 (was 44). The signing tax
+     *  was the whole story — upload is at CX level now and
+     *  download is far past it. What is left is STABILITY: the
+     *  upload peaks at 76 but settles at 39-41, the download
+     *  dips to 46.7. The old worker-count data (4 vs 16) was
+     *  all measured WITH the signing tax, so it is worthless
+     *  now; with signing off, more, smaller chunks should
+     *  balance better (work-stealing with 512 KB chunks) and
+     *  keep more requests in flight to smooth latency jitter.
+     *  3.5.4 (Neel's test, 10 Dec 2026): stable 63-66 MB/s
+     *  for BOTH directions — ~1.6x CX, near the phone's Wi-Fi
+     *  5 link ceiling. If the stable speed does not rise toward
+     *  the peak, the next step is async pipelined writes on one
+     *  connection. Downloads and the jcifs fallback already use
+     *  16 x 512 KB. */
+    private static final int PARALLEL_UPLOAD_WORKERS_SMBJ = 16;
+    private static final int PARALLEL_UPLOAD_CHUNK_SIZE_SMBJ = 512 * 1024;
     /** tryParallelTransfer returns this when its setup failed
      *  before any byte was written — transferFile must run the
      *  sequential copy instead. Never shown to the user. */
@@ -502,15 +534,72 @@ public class FileCopier {
         public void close() { try { raf.close(); } catch (Exception ignored) {} }
     }
 
+    /** v3.5: the same ChunkIO over an SMBJ handle. The
+     *  position is tracked here (SMBJ takes the offset per call),
+     *  so several handles on one file never share a cursor. */
+    private static final class SmbjChunkIO implements ChunkIO {
+        private final SmbjCopy.SmbjFile f;
+        private long pos;
+        SmbjChunkIO(SmbjCopy.SmbjFile f) { this.f = f; }
+        public void seek(long pos) { this.pos = pos; }
+        public int read(byte[] b, int off, int len) throws Exception {
+            int r = f.read(b, off, len, pos);
+            if (r > 0) pos += r;
+            return r;
+        }
+        public void write(byte[] b, int off, int len) throws Exception {
+            f.write(b, off, len, pos);
+            pos += len;
+        }
+        public void close() { try { f.close(); } catch (Exception ignored) {} }
+    }
+
+    /** Open one SMB side through an already-connected SmbjCopy
+     *  (one per worker). forWrite=false opens for reading;
+     *  forWrite=true opens for writing WITHOUT truncating — the
+     *  parallel engine truncates the destination once up front,
+     *  and a re-truncate here would wipe another worker's chunks
+     *  (see SmbjCopy.openWrite). Throws on any failure. */
+    private static ChunkIO openSmbjChunkIO(String uri, SmbjCopy smbj,
+                                           boolean forWrite) throws Exception {
+        String[] parts = SmbjCopy.split(
+                SmbClient.stripCredentials(SmbClient.decodeSmbPath(uri)));
+        if (forWrite) {
+            return new SmbjChunkIO(smbj.openWrite(parts[2], false));
+        }
+        return new SmbjChunkIO(smbj.openRead(parts[2]));
+    }
+
+    /** Connects one SmbjCopy for a URI's share, using the resolved
+     *  login (never guest). Throws on any failure — the caller
+     *  falls back to the jcifs engine. */
+    private static SmbjCopy connectSmbjFor(String uri, Creds creds) throws Exception {
+        String[] parts = SmbjCopy.split(
+                SmbClient.stripCredentials(SmbClient.decodeSmbPath(uri)));
+        return SmbjCopy.connect(parts[0], parts[1], creds.user, creds.pass);
+    }
+
+    /** Best-effort close of per-worker SMBJ connections. Never
+     *  throws; null entries are skipped. */
+    private static void closeSmbjCopies(SmbjCopy[] copies) {
+        if (copies == null) return;
+        for (int i = 0; i < copies.length; i++) {
+            if (copies[i] != null) {
+                try { copies[i].close(); } catch (Exception ignored) {}
+                copies[i] = null;
+            }
+        }
+    }
+
     /** Open one random-access side. forWrite = destination side.
      *  SMB opens use the resolved login (never guest). Throws on
      *  any failure — the caller falls back to sequential.
      *
      *  v3.0-tv: workerCtx is a per-worker CIFSContext from
-     *  SmbClient.newWorkerContext() (one TCP connection + credit
-     *  pool per worker — the speed fix); null means the shared
-     *  context (the per-worker fallback when a worker context
-     *  could not be built).
+     *  the SmbClient instance's newWorkerContext() (one TCP
+     *  connection + credit pool per worker — the speed fix);
+     *  null means the shared context (the per-worker fallback
+     *  when a worker context could not be built).
      *
      *  Note on SmbRandomAccessFile "rw": its open flags include
      *  O_APPEND, but every read/write it issues carries an EXPLICIT
@@ -586,16 +675,48 @@ public class FileCopier {
             ProgressDialog progress) {
         InputStream in = null;
         OutputStream out = null;
+        // v3.5: SMBJ connections for the sequential path
+        // (closed in the finally below, after the streams).
+        SmbjCopy srcSmbj = null;
+        SmbjCopy dstSmbj = null;
         java.util.concurrent.atomic.AtomicInteger lastPct =
                 new java.util.concurrent.atomic.AtomicInteger(-1);
         try {
+            // v3.5: try the SMBJ engine first — one
+            // connection per SMB side, streams over it. Any
+            // failure falls back to the jcifs streams below
+            // (the copy still goes, only slower).
+            try {
+                if (src.isSmb) srcSmbj = connectSmbjFor(src.uri, srcCreds);
+                if (destIsSmb) dstSmbj = connectSmbjFor(destFileUri, destCreds);
+                if (srcSmbj != null || dstSmbj != null) {
+                    SmbjCopy probe = srcSmbj != null ? srcSmbj : dstSmbj;
+                    Log.i("NexPlayer", "copy engine=smbj (sequential)"
+                            + " dialect=" + probe.dialect()
+                            + " maxWrite=" + probe.maxWriteSize());
+                }
+            } catch (Exception e) {
+                Log.w("NexPlayer", "smbj unavailable, falling back to jcifs: " + e);
+                closeSmbjCopies(new SmbjCopy[]{srcSmbj});
+                closeSmbjCopies(new SmbjCopy[]{dstSmbj});
+                srcSmbj = null;
+                dstSmbj = null;
+            }
             if (src.isSmb) {
-                in = smb.openFile(src.uri, srcCreds.user, srcCreds.pass).getInputStream();
+                in = srcSmbj != null
+                        ? srcSmbj.openInputStream(
+                                SmbjCopy.split(SmbClient.stripCredentials(
+                                        SmbClient.decodeSmbPath(src.uri)))[2])
+                        : smb.openFile(src.uri, srcCreds.user, srcCreds.pass).getInputStream();
             } else {
                 in = new FileInputStream(new File(src.uri));
             }
             if (destIsSmb) {
-                out = smb.openFile(destFileUri, destCreds.user, destCreds.pass).getOutputStream();
+                out = dstSmbj != null
+                        ? dstSmbj.openOutputStream(
+                                SmbjCopy.split(SmbClient.stripCredentials(
+                                        SmbClient.decodeSmbPath(destFileUri)))[2])
+                        : smb.openFile(destFileUri, destCreds.user, destCreds.pass).getOutputStream();
             } else {
                 out = new FileOutputStream(new File(destFileUri));
             }
@@ -614,6 +735,8 @@ public class FileCopier {
         } finally {
             try { if (in != null) in.close(); } catch (Exception ignored) {}
             try { if (out != null) out.close(); } catch (Exception ignored) {}
+            closeSmbjCopies(new SmbjCopy[]{srcSmbj});
+            closeSmbjCopies(new SmbjCopy[]{dstSmbj});
         }
     }
 
@@ -654,10 +777,53 @@ public class FileCopier {
         } catch (Exception e) {
             return PARALLEL_FALLBACK;
         }
-        final int totalChunks = (int) ((size + PARALLEL_CHUNK_SIZE - 1) / PARALLEL_CHUNK_SIZE);
-        final int workers = Math.min(PARALLEL_WORKERS, totalChunks);
+        // v3.5 — probe the SMBJ engine FIRST (one
+        // connection per SMB side), because the worker count and
+        // chunk size now depend on the engine AND the direction.
+        // Since v3.5.4 uploads and downloads both run 16 x
+        // 512 KB (see the PARALLEL_UPLOAD_*_SMBJ constants), the
+        // probe only decides the ENGINE (smbj vs jcifs), not the
+        // shape. The probe connections are closed again — the
+        // per-worker ones are built below once workers is known.
+        // If ANY probe fails, the whole transfer runs on the
+        // jcifs engine exactly as before.
+        boolean useSmbj = src.isSmb || destIsSmb;
+        if (useSmbj) {
+            SmbjCopy srcProbe = null;
+            SmbjCopy dstProbe = null;
+            try {
+                if (src.isSmb) srcProbe = connectSmbjFor(src.uri, srcCreds);
+                if (destIsSmb) dstProbe = connectSmbjFor(destFileUri, destCreds);
+                SmbjCopy probe = srcProbe != null ? srcProbe : dstProbe;
+                Log.i("NexPlayer", "copy engine=smbj"
+                        + " dialect=" + probe.dialect()
+                        + " maxWrite=" + probe.maxWriteSize());
+            } catch (Exception e) {
+                Log.w("NexPlayer", "smbj unavailable, falling back to jcifs: " + e);
+                useSmbj = false;
+            } finally {
+                closeSmbjCopies(new SmbjCopy[]{srcProbe});
+                closeSmbjCopies(new SmbjCopy[]{dstProbe});
+            }
+        }
+        final boolean uploadSmbj = useSmbj && destIsSmb;
+        final int chunkSize = uploadSmbj
+                ? PARALLEL_UPLOAD_CHUNK_SIZE_SMBJ : PARALLEL_CHUNK_SIZE;
+        final int totalChunks = (int) ((size + chunkSize - 1) / chunkSize);
+        final int workers = Math.min(uploadSmbj
+                ? PARALLEL_UPLOAD_WORKERS_SMBJ : PARALLEL_WORKERS, totalChunks);
         final ChunkIO[] srcIOs = new ChunkIO[workers];
         final ChunkIO[] dstIOs = new ChunkIO[workers];
+        // v3.5 — SMBJ connections, one per worker per SMB
+        // side (the same per-worker model as the JCIFS contexts
+        // below). A per-worker connect failure after the probe
+        // passed falls the whole transfer back to sequential
+        // (the existing catch below) rather than mixing engines
+        // mid-copy. All SMBJ connections are closed in the
+        // finally below — they hold open TCP connections and
+        // sessions, and must never leak one per large file.
+        final SmbjCopy[] srcSmbj = new SmbjCopy[workers];
+        final SmbjCopy[] dstSmbj = new SmbjCopy[workers];
         // v3.0-tv — one JCIFS context per worker (the speed fix):
         // every worker on the shared context funnels through ONE
         // TCP connection and ONE SMB2 credit pool (the pool hands
@@ -673,19 +839,33 @@ public class FileCopier {
         // exactly as before. All worker contexts are closed in the
         // finally below — they hold open TCP connections and
         // sessions, and must never leak one per large file.
+        // v3.5: skipped entirely when SMBJ is in use — the SMBJ
+        // connections above are the per-worker connections then.
         final jcifs.CIFSContext[] workerCtxs = new jcifs.CIFSContext[workers];
         try {
-            for (int i = 0; i < workers; i++) {
-                if (src.isSmb || destIsSmb) {
-                    try { workerCtxs[i] = SmbClient.newWorkerContext(); } catch (Exception ignored) {}
+            if (useSmbj) {
+                for (int i = 0; i < workers; i++) {
+                    if (src.isSmb) srcSmbj[i] = connectSmbjFor(src.uri, srcCreds);
+                    if (destIsSmb) dstSmbj[i] = connectSmbjFor(destFileUri, destCreds);
                 }
-                srcIOs[i] = openChunkIO(src.uri, src.isSmb, srcCreds, smb, false, workerCtxs[i]);
-                dstIOs[i] = openChunkIO(destFileUri, destIsSmb, destCreds, smb, true, workerCtxs[i]);
+            }
+            for (int i = 0; i < workers; i++) {
+                if ((src.isSmb || destIsSmb) && !useSmbj) {
+                    try { workerCtxs[i] = smb.newWorkerContext(); } catch (Exception ignored) {}
+                }
+                srcIOs[i] = (useSmbj && src.isSmb)
+                        ? openSmbjChunkIO(src.uri, srcSmbj[i], false)
+                        : openChunkIO(src.uri, src.isSmb, srcCreds, smb, false, workerCtxs[i]);
+                dstIOs[i] = (useSmbj && destIsSmb)
+                        ? openSmbjChunkIO(destFileUri, dstSmbj[i], true)
+                        : openChunkIO(destFileUri, destIsSmb, destCreds, smb, true, workerCtxs[i]);
             }
         } catch (Exception e) {
             closeChunkIOs(srcIOs);
             closeChunkIOs(dstIOs);
             closeWorkerContexts(workerCtxs);
+            closeSmbjCopies(srcSmbj);
+            closeSmbjCopies(dstSmbj);
             return PARALLEL_FALLBACK;
         }
         final java.util.concurrent.atomic.AtomicInteger nextChunk =
@@ -710,13 +890,13 @@ public class FileCopier {
             final ChunkIO dstIO = dstIOs[i];
             pool.execute(new Runnable() {
                 @Override public void run() {
-                    byte[] buf = new byte[PARALLEL_CHUNK_SIZE];
+                    byte[] buf = new byte[chunkSize];
                     while (true) {
                         if (cancelled.get() || failure.get() != null) return;
                         int c = nextChunk.getAndIncrement();
                         if (c >= totalChunks) return;
-                        long start = (long) c * PARALLEL_CHUNK_SIZE;
-                        long len = Math.min(PARALLEL_CHUNK_SIZE, size - start);
+                        long start = (long) c * chunkSize;
+                        long len = Math.min(chunkSize, size - start);
                         try {
                             srcIO.seek(start);
                             long got = 0;
@@ -756,6 +936,8 @@ public class FileCopier {
             closeChunkIOs(srcIOs);
             closeChunkIOs(dstIOs);
             closeWorkerContexts(workerCtxs);
+            closeSmbjCopies(srcSmbj);
+            closeSmbjCopies(dstSmbj);
         }
         if (cancelled.get()) return null;
         return failure.get();

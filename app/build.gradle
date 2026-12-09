@@ -14,7 +14,11 @@ android {
 
     defaultConfig {
         applicationId 'neel.nex.player'
-        minSdk 21
+        // v3.5.4 (10 Dec 2026): minSdk 21 -> 23. Android 5 (API 21/22)
+        // is gone for practical purposes, and EncryptedSharedPreferences
+        // (password encryption, this version) needs API 23+ for the
+        // Keystore AES256_GCM master key. No device Neel uses is below 23.
+        minSdk 23
         targetSdk 34
         // v1.1: default (phone) flavor ships as version 1.1,
         // versionCode 9. (v1.0 was 7; the phone-final 1.0 was 8.)
@@ -78,8 +82,20 @@ android {
         targetCompatibility JavaVersion.VERSION_17
     }
 
-    // One module, two devices. The tv flavor is version 3.3.3,
-    // versionCode 33 — v3.3.3-tv: the selection-panel buttons'
+    // One module, two devices. The tv flavor is version 3.5.4,
+    // versionCode 36 — hotfix over the 3.5.4/code 35 release
+    // (same version NAME 3.5.4, code bumped so the TV accepts
+    // it as an update; fixes the delete bug: SmbjCopy share
+    // mode now includes FILE_SHARE_DELETE, and the
+    // ThumbnailLoader head-chunk stream closes in a finally).
+    // The phone 3.4–3.5.4 port: password
+    // encryption, SMB1 OFF by default (SMB2/3 default), 16
+    // parallel copy workers, SMB signing off, and the SMBJ copy
+    // engine (signing off, SMB 2.1, 16 x 512 KB both ways).
+    // Phone-only on purpose, NOT ported: the TransferService
+    // foreground service (background copies), its notification
+    // and the dead-activity guards. (see V354_TV_BUILD.md).
+    // v3.3.3, code 33, was the selection-panel buttons' focus
     // focus rings are redrawn around the fill (the old ring-inside
     // design shrank the fill and tightened its corners, so pills
     // looked cut down / distorted), all three rings are the
@@ -116,8 +132,8 @@ android {
         }
         tv {
             dimension "device"
-            versionCode 33
-            versionName '3.3.3'
+            versionCode 36
+            versionName '3.5.4'
         }
     }
 }
@@ -132,6 +148,24 @@ dependencies {
     implementation 'org.videolan.android:libvlc-all:3.6.5'
     // SMB2/3 client for browsing the router share (JCIFS-ng).
     implementation 'eu.agno3.jcifs:jcifs-ng:2.1.10'
+    // v3.5: SMBJ copy engine — multi-credit large SMB2/3 reads
+    // and writes for FileCopier only (jcifs caps at 64 KB per
+    // request, which caps the upload at the router's ~460
+    // requests/sec = 29 MB/s; SMBJ negotiates up to 8 MB per
+    // request). Discovery, delete, APK install and playback
+    // stay on jcifs / libVLC. Any SMBJ failure falls back to
+    // the jcifs copy engine, so this can only cost speed.
+    // v3.5.3: signing OFF (dialects pinned to SMB 2.1) — SMBJ
+    // signed every packet by default, an HMAC tax on the
+    // router's weak CPU; turning it off took the phone upload
+    // from 33 to 39-41 stable and the download to 69.
+    // v3.5.4: uploads uniform 16 workers x 512 KB, same as
+    // downloads (phone test: stable 63-66 MB/s both ways).
+    implementation 'com.hierynomus:smbj:0.14.0'
+    // v3.4: password encryption — EncryptedSharedPreferences
+    // (AndroidX Security, Tink-backed, Keystore AES256_GCM master
+    // key) for the saved SMB server logins. Needs minSdk 23.
+    implementation 'androidx.security:security-crypto:1.1.0-alpha06'
     // TV only: Leanback for the 10-foot home screen. The phone APK stays lean.
     // v1-tv1: 1.0.0, NOT 1.2.0 (needs compileSdk 35 + AGP 8.6.0 — this
     // project is AGP 8.5.2 / compileSdk 34, and upgrading those would

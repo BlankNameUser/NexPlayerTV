@@ -21,9 +21,17 @@
          access is never requested for the APK download. -->
     <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="28" />
 
+    <!-- v3.5.4: extractNativeLibs=true keeps the APK small (~48 MB).
+         minSdk 23 flipped the default to false, which stores the
+         .so files uncompressed in the APK (~99 MB). True compresses
+         them again like 3.3.3; the TV extracts them at install
+         (more total device space, same runtime behaviour). No code
+         change — packaging only. (A comment must sit OUTSIDE the
+         tag — inside it breaks manifest parsing.) -->
     <application
         android:name=".NexPlayerApp"
         android:allowBackup="true"
+        android:extractNativeLibs="true"
         android:icon="@mipmap/ic_launcher"
         android:roundIcon="@mipmap/ic_launcher"
         android:label="@string/app_name"
