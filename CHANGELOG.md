@@ -1,26 +1,128 @@
 # NexPlayerTV Changelog
 
-TV changes from v1.7 to v2.5.4. TV only — the phone flavor stays at 2.1
+TV changes from v1.7 to v3.3.3. TV only — the phone flavor stays at 2.1
 (versionCode 10) throughout; the real phone line lives in phone-final/
 and is untouched by TV work. The v1.0 release has its own changelog,
 and the v1.1–v1.6 builds (the APK-install diagnosis journey) are left
 out here.
 
-**Latest build — v2.5.4** (versionCode 27): the v2.5.4 TV build,
+**Latest build — v3.3.3** (versionCode 33): the v3.3.3 TV build,
 release-signed with the same key as v1.0, so it installs over v1.0 as
 an update.
 
-- File: `nexplayer-2.5.4-tv-release.apk` — 50,472,634 bytes (48.1 MB)
-- SHA-256: `4f1b0aecc2f66c368862eb524d45bd6dbc2ae9dc51ea247b780f41c7105a601e`
+- File: `nexplayer-3.3.3-tv-release.apk` — 50,456,935 bytes (48.1 MB)
+- SHA-256: `89cea5d3412b148c215e5b70371603cbb1d5a373c457a477e7910c01528e4b8e`
 - Package: `neel.nex.player` · minSdk 21 · targetSdk 34
-- Source on `main` is now v2.5.4 (versionCode 27).
+- Source on `main` is now v3.3.3 (versionCode 33).
 
-Install note: installs over v1.0–v2.5.3 (same key, higher versionCode).
+Install note: installs over v1.0–v3.3.2 (same key, higher versionCode).
 If a debug build is installed, uninstall it first (signature change —
 saved SMB login, favorites and history are lost on uninstall; sign in
 again once). Play Protect may show "App scan recommended" once for the
 signing key — tap "Scan app", or install via ADB. Restart the TV once
 if the old banner still shows.
+
+---
+
+## v3.3.3 — selection-panel rings fixed for real
+
+APK: `nexplayer-3.3.3-tv-release.apk` — 50,456,935 bytes (48.1 MB),
+versionCode **33**,
+SHA-256 `89cea5d3412b148c215e5b70371603cbb1d5a373c457a477e7910c01528e4b8e`.
+
+- **The blue ring on Delete in Dimm was a 3.3.2 regression** — 3.3.2
+  fixed only the TV theme file, but the panel runs under the main
+  Dimm theme, whose Delete selector still pointed at the blue-ringed
+  asset. The main Dimm theme now maps Delete to the Dimm danger
+  asset.
+- **The ring-inside design was the distortion** — the old focused
+  assets drew the 3dp ring inside the outline, shrinking the fill
+  and tightening its corners, so pills looked cut down next to
+  unfocused neighbours. The fill is now inset 3dp in both states and
+  the ring is drawn in the band around the fill, so the fill is
+  pixel-identical focused and unfocused and only the ring appears.
+- Ring colour is the Select All ring colour: deep coral `#BD6868` in
+  Dimm for all three, blue `#0084FF` in White for Select All/Delete.
+  White COPY keeps its white ring (blue-on-blue would be invisible).
+- 11 nine-patches redrawn. No layout, Java or phone change. Tested
+  on the Haier: confirmed fine.
+
+## v3.3.2 — one focus ring for all three panel buttons
+
+APK: `nexplayer-3.3.2-tv-release.apk` — 50,483,744 bytes (48.1 MB),
+versionCode **32**,
+SHA-256 `70a28fe6b112e5ea3915d7e0d3992d76035e9ca4fc0d2b4cac42ee4ac529880a`.
+
+- The COPY button (focused) wore a white ring around its pink fill
+  while its siblings showed none. Focus-ring colours disagreed per
+  button; recoloured to the theme focus colour (blue in White, deep
+  coral in Dimm, same 3dp geometry), with a new Dimm danger focused
+  asset and selector. No layout, Java or phone change.
+- Note: this fix missed the main Dimm theme, so Delete kept a blue
+  ring in Dimm — fixed in 3.3.3.
+
+## v3.3.1 — selection actions move to a side panel (TV only)
+
+APK: `nexplayer-3.3.1-tv-release.apk` — 50,479,290 bytes (48.1 MB),
+versionCode **31**,
+SHA-256 `7092808b342fbd785993a3a54af18311a8f06a96f80b3735693ed4b111b30d2a`.
+
+- The COPY button in the top selection bar was cut off at the right
+  edge, and the bar sat at the top — reaching it from the 100th file
+  meant scrolling all the way back up. Selection actions now live in
+  a 280dp side panel that appears only while selecting; the list
+  column shrinks beside it so no row is ever overlapped. D-pad Right
+  from a row jumps onto the panel, Left returns to the list. Same
+  card, pills and gaps as the old bar, same delete/copy/select
+  methods; the top bar never shows on TV now. Phone untouched.
+
+## v3.3 — SMB server/share rows get the folder-row gap
+
+APK: `nexplayer-3.3-tv-release.apk` — 50,478,364 bytes (48.1 MB),
+versionCode **30**,
+SHA-256 `679f2045381a23bb225a9f1ea8e8385bce9804c27ef7e65abb95fdfb639207a9`.
+
+- Internal memory folder rows had a clear gap while SMB server rows
+  (TR3000, LAPTOP) were stacked touching — no ItemDecoration
+  anywhere, gaps come only from item margins; folder rows had 8dp
+  bottom margin, server rows had none. Fix: 8dp bottom margin on the
+  TV item_server.xml root; servers and shares both use that layout,
+  so both got the gap. No Java code touched.
+
+## v3.0.1 — All Videos header gap, Local Network scan row removed, About says Dimm
+
+APK: `nexplayer-3.0.1-tv-release.apk` — 50,478,372 bytes (48.1 MB),
+versionCode **29**,
+SHA-256 `838864afd31da80d22f77d8e536b8152a304449055a8548155d4d986b0b2b62c`.
+
+- All Videos header search + grid buttons were touching (0dp gap);
+  the view-mode button now has the same 8dp gap as the star button,
+  matching other folders.
+- "Scan network for servers" row removed from Local Network (Add a
+  new server card already scans via SmbSetupActivity, which is
+  untouched); Local Network now lists saved servers only.
+- About on TV now says "Dimm theme in Settings" via a TV-flavor
+  string overlay; phone About still says dark theme (correct there).
+  SMB core, buffers, badges and favorites untouched.
+
+## v3.0 — port phone 2.5.7–3.2, with the TV cut
+
+APK: `nexplayer-3.0-tv-release.apk` — 50,479,034 bytes (48.1 MB),
+versionCode **28**,
+SHA-256 `cbb5c9683d0a2067e3acd77c5355b1e83346da59e9956c137ca9464e510b82bc`.
+
+- Phone 2.5.7–3.2 changes ported to the TV tree: speed, delete and
+  copy fixes (%20 decoding + per-worker JCIFS contexts), popup
+  scroll fix, pin-order favorites (favorites_json + migration),
+  everything theme-aware for White/Dimm.
+- The TV cut: the Favorite heading on TV is a plain label (clicking
+  it opens NO panel); the horizontal favorites row (D-pad scrolling,
+  sharp solid 18dp ring selectors, cards as-is, no "Folder" subtitle)
+  is now the favorites UI. All Videos card moved to Browsing with a
+  real flat newest-first list + TV-keyboard search.
+- Consequence of the cut: nothing on Home opens the favorites popup
+  anymore (its only opener was the old Favorite card) — popup code
+  kept intact.
 
 ---
 

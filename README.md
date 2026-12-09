@@ -12,10 +12,10 @@ the login, and plays everything with real VLC codecs — 1080p series, 4K HDR
 movies — through a clean Leanback home screen made for the TV. Plug in a USB
 drive and a USB storage card appears too — unplug it and it's gone.
 
-Package: `neel.nex.player` · Current version: **2.5.4** (Dec 2026,
-versionCode 27) · Latest published release is v2.5.3 (48.1 MB, SHA-256
-`494bbe43e161b3014f811f592ca93b6c8751b7bf9f5fe73a823b95aaf486fa7b`) —
-the 2.5.4 source is on `main`, a 2.5.4 release is not published yet.
+Package: `neel.nex.player` · Current version: **3.3.3** (Dec 2026,
+versionCode 33) · Latest published release is v2.5.4 (48.1 MB, SHA-256
+`4f1b0aecc2f66c368862eb524d45bd6dbc2ae9dc51ea247b780f41c7105a601e`) —
+the 3.3.3 source is on `main`, a 3.3.3 release is not published yet.
 
 This is the TV variant. The same project also has a phone flavor, but this
 repo is the TV source — the phone source lives in the separate NexPlayer repo.
@@ -57,6 +57,27 @@ repo is the TV source — the phone source lives in the separate NexPlayer repo.
   `TR3000` / `sda1` guesses, share name typed once and remembered.
   (One leftover: the TV setup layout still prefills the old host —
   see CHANGELOG.)
+- **v3.0** — phone 2.5.7–3.2 ported to TV, with one cut: the Favorite
+  heading is a plain label (no panel opens from it) and the
+  horizontal favorites row is the favorites UI — D-pad scrolling,
+  sharp solid selectors. All Videos moved to Browsing as a real flat
+  newest-first list with TV-keyboard search. Speed, delete and copy
+  fixes ported, plus pin-order favorites.
+- **v3.0.1** — All Videos header search + grid buttons no longer
+  touch (8dp gap); "Scan network for servers" row removed from
+  Local Network; About now says Dimm theme in Settings.
+- **v3.3** — SMB server/share rows get the same 8dp gap as folder
+  rows.
+- **v3.3.1** — selection actions (Select all / Delete / Copy) moved
+  from the top bar to a side panel that appears only while selecting;
+  D-pad Right jumps onto it, Left returns to the list.
+- **v3.3.2** — side-panel focus rings recoloured to the theme focus
+  colour (blue in White, deep coral in Dimm), with a new Dimm danger
+  focused asset.
+- **v3.3.3** — the 3.3.2 ring fix corrected: Delete's ring in Dimm was
+  still blue (main theme, not the TV one), now deep coral like the
+  others; and the ring is drawn around the fill, so the pill is
+  pixel-identical focused and unfocused — only the ring appears.
 
 ## Features
 
@@ -128,7 +149,7 @@ or set `ANDROID_HOME`. The release keystore is not in the repo either; without
 it the release build stays unsigned. So a build from this repo is functionally
 identical to the released APK but unsigned — it cannot install over the
 released APK without uninstalling first (different signature), and it reports
-the version on `main` (currently 2.5.4), not the version of the attached
+the version on `main` (currently 3.3.3), not the version of the attached
 release APK. The Gradle wrapper jar is restored by the script above.
 
 ## Layout
