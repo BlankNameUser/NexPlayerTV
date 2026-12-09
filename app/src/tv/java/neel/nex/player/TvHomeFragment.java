@@ -30,15 +30,21 @@ import androidx.leanback.widget.RowPresenter;
 import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Set;
 
 /**
  * TV home — Leanback BrowseSupportFragment, D-pad only.
  *
- * Rows (same content as the phone Home, v15+):
- *   Video    — Favorite first, All Videos second (same order, same meaning)
- *   Browsing — Internal memory, Local Network, Add a new server
+ * Rows (v3.0-tv: the phone 2.5.8 home rework, TV-adapted):
+ *   Favorite — pinned folders in pin order, a horizontally
+ *     scrolling row (hidden when nothing is pinned — no
+ *     placeholder). The heading is a plain label: Neel cut the
+ *     phone's heading-click-opens-panel on TV, so it opens nothing.
+ *   Browsing — Internal memory, Local Network, Add a new server,
+ *     All Videos (moved here from the old Video row, 2.5.8), USB
+ *   Browsing row's All Videos opens the real flat list, not the
+ *     internal folder.
  *   Other    — Settings, About
+ * The old "Video" row is gone (its two cards moved out).
  * v1.0-tv5: Streams is GONE (the author, 7 Dec 2026 — "delete that totally,
  * it doesn't work, nor i need either"). StreamsActivity is deleted too,
  * so there is no orphaned route to it.
@@ -58,9 +64,15 @@ public class TvHomeFragment extends BrowseSupportFragment {
     // no-arg constructor passes 2 (MEDIUM). TvListRowPresenter passes
     // 0 = NONE (no scaling), which is what the rows use (tv3).
     private Prefs prefs;
-    private ArrayObjectAdapter videoRowAdapter;
+    private ArrayObjectAdapter rowsAdapter;
+    private ArrayObjectAdapter favRowAdapter;
+    private ListRow favRow;
+    /** v3.0-tv: the "label|uri" entries currently shown in the
+     *  Favorite row, in pin order — the row is only rebuilt when
+     *  this list actually changes (same pattern as the USB card),
+     *  so Leanback keeps the D-pad focus where it was. */
+    private List<String> favRowEntries = new ArrayList<>();
     private ArrayObjectAdapter browseAdapter;
-    private TvCard favoriteCard;
     private TvCard allVideosCard;
     /** v2.0: USB volumes currently shown as cards, by mount path —
      *  the Browsing row is only rebuilt when this set actually
@@ -109,18 +121,28 @@ public class TvHomeFragment extends BrowseSupportFragment {
         rowPresenter.enableChildRoundedCorners(true);
         rowPresenter.setHeaderPresenter(new TvRowHeaderPresenter());
 
-        // --- Video row: Favorite first, All Videos second (phone v15) ---
-        videoRowAdapter = new ArrayObjectAdapter(presenter);
-        favoriteCard = new TvCard("Favorite", "No favourites yet", R.drawable.ic_star,
-                new Runnable() {
-                    @Override public void run() { openFavoriteCard(); }
-                });
+        // --- Favorite row (v3.0-tv, phone 2.5.8 home rework): the
+        // pinned folders, in pin order, as a horizontally scrolling
+        // row of the same TvCards. The row is built by
+        // refreshFavoriteRow() (onResume) and hidden entirely when
+        // nothing is pinned — no placeholder, no empty row. The
+        // heading is a plain label (Leanback headers have no click
+        // path here): Neel cut the phone's heading-click-opens-panel
+        // on TV, so nothing is wired to it. Cards keep their current
+        // look; the selector is the same 18dp ring as every other
+        // row (TvListRowPresenter), corners sharp and solid.
+        favRowAdapter = new ArrayObjectAdapter(presenter);
+        favRow = new ListRow(new HeaderItem(0, "Favorite"), favRowAdapter);
+
+        // --- All Videos (v3.0-tv, phone 2.5.8): moved from the old
+        // Video row into the Browsing row's empty slot (index 3),
+        // next to Add server. Same card, same count subtitle.
+        // Opens the REAL flat list (MODE_ALL_VIDEOS), not the
+        // internal folder.
         allVideosCard = new TvCard("All Videos", "…", R.drawable.ic_video,
                 new Runnable() {
-                    @Override public void run() { openInternal(); }
+                    @Override public void run() { openAllVideos(); }
                 });
-        videoRowAdapter.add(favoriteCard);
-        videoRowAdapter.add(allVideosCard);
 
         // --- Browsing row ---
         browseAdapter = new ArrayObjectAdapter(presenter);
@@ -138,6 +160,7 @@ public class TvHomeFragment extends BrowseSupportFragment {
                         startActivity(new Intent(requireContext(), SmbSetupActivity.class));
                     }
                 }));
+        browseAdapter.add(allVideosCard);
         // v2.0: the USB storage card is added by refreshUsbCard()
         // (onResume + on mount/unmount) — only while a USB/OTG
         // volume is connected. No volume, no card.
@@ -157,8 +180,9 @@ public class TvHomeFragment extends BrowseSupportFragment {
                     }
                 }));
 
-        ArrayObjectAdapter rowsAdapter = new ArrayObjectAdapter(rowPresenter);
-        rowsAdapter.add(new ListRow(new HeaderItem(0, "Video"), videoRowAdapter));
+        rowsAdapter = new ArrayObjectAdapter(rowPresenter);
+        // v3.0-tv: the Favorite row is added by refreshFavoriteRow()
+        // (onResume) only when something is pinned — never an empty row.
         rowsAdapter.add(new ListRow(new HeaderItem(1, "Browsing"), browseAdapter));
         rowsAdapter.add(new ListRow(new HeaderItem(2, "Other"), otherAdapter));
         setAdapter(rowsAdapter);
@@ -195,7 +219,7 @@ public class TvHomeFragment extends BrowseSupportFragment {
 
     @Override public void onResume() {
         super.onResume();
-        refreshFavoriteSubtitle();
+        refreshFavoriteRow();
         refreshUsbCard();
         countVideos();
     }
@@ -204,7 +228,10 @@ public class TvHomeFragment extends BrowseSupportFragment {
      *  per mounted removable volume — and NO card at all when no
      *  USB/OTG volume is connected. Only rebuilds when the set of
      *  mount paths actually changed, so the D-pad focus is not
-     *  disturbed by a no-op refresh on every resume. */
+     *  disturbed by a no-op refresh on every resume.
+     *  v3.0-tv: All Videos sits at index 3 in this rebuild too
+     *  (after Add server, before the USB cards) — the rebuild must
+     *  never drop it. */
     private void refreshUsbCard() {
         if (!isAdded() || browseAdapter == null) return;
         List<UsbStorageMonitor.UsbVolume> vols =
@@ -228,6 +255,7 @@ public class TvHomeFragment extends BrowseSupportFragment {
                         startActivity(new Intent(requireContext(), SmbSetupActivity.class));
                     }
                 }));
+        browseAdapter.add(allVideosCard);
         for (final UsbStorageMonitor.UsbVolume v : vols) {
             browseAdapter.add(new TvCard("USB storage", v.label,
                     R.drawable.ic_usb, new Runnable() {
@@ -247,6 +275,19 @@ public class TvHomeFragment extends BrowseSupportFragment {
         startActivity(i);
     }
 
+    /** v3.0-tv: All Videos is a REAL flat list now (phone 2.5.8) —
+     *  every local video, newest first — not the internal folder.
+     *  Same source as the home count (internal storage only, never
+     *  SMB). Search is the magnifier in the browser header. */
+    private void openAllVideos() {
+        Intent i = new Intent(requireContext(), BrowserActivity.class);
+        i.putExtra(BrowserActivity.EXTRA_MODE, BrowserActivity.MODE_ALL_VIDEOS);
+        i.putExtra(BrowserActivity.EXTRA_URI,
+                Environment.getExternalStorageDirectory().getAbsolutePath());
+        i.putExtra(BrowserActivity.EXTRA_TITLE, "All Videos");
+        startActivity(i);
+    }
+
     private void openInternal() {
         Intent i = new Intent(requireContext(), BrowserActivity.class);
         i.putExtra(BrowserActivity.EXTRA_MODE, BrowserActivity.MODE_INTERNAL);
@@ -263,28 +304,51 @@ public class TvHomeFragment extends BrowseSupportFragment {
         startActivity(i);
     }
 
-    /** Same Favorite subtitle as the phone Home (v15/v16): pinned count +
-     *  first pinned item's shortened name, or "No favourites yet". */
-    private void refreshFavoriteSubtitle() {
-        Set<String> favs = prefs.favorites();
-        if (favs.isEmpty()) {
-            favoriteCard.subtitle = "No favourites yet";
-        } else {
-            String first = null;
-            for (String f : favs) {
-                String[] parts = f.split("\\|", 2);
-                first = parts.length > 0 ? parts[0] : f;
-                break;
-            }
-            String shortFirst = MediaItem.shortName(first);
-            favoriteCard.subtitle = favs.size() == 1
-                    ? shortFirst : favs.size() + " favourites • " + shortFirst;
+    /** v3.0-tv: rebuild the Favorite row from the pinned folders,
+     *  in PIN order (phone 3.2: first pinned first, no sorting —
+     *  the list IS the order). Only rebuilds when the list actually
+     *  changed, so the D-pad focus is not disturbed by a no-op
+     *  refresh on every resume (same pattern as refreshUsbCard).
+     *  The row is added to the home only while something is pinned
+     *  — empty means no row at all, no placeholder. Cards are icon
+     *  + name only (phone 2.5.9: no "Folder" subtitle — the
+     *  presenter hides the empty subtitle line, see
+     *  TvCardPresenter). Cards keep their current look; the
+     *  selector is the same 18dp ring as every other row. */
+    private void refreshFavoriteRow() {
+        if (!isAdded() || rowsAdapter == null || favRowAdapter == null) return;
+        List<String> entries = prefs.favorites();
+        if (entries.equals(favRowEntries)) return;
+        favRowEntries = new ArrayList<>(entries);
+        favRowAdapter.clear();
+        for (String e : entries) {
+            final String entry = e;
+            String label = entry.split("\\|", 2)[0];
+            favRowAdapter.add(new TvCard(MediaItem.shortName(label), "",
+                    R.drawable.ic_folder, new Runnable() {
+                        @Override public void run() { openFavorite(entry); }
+                    }));
         }
-        if (videoRowAdapter != null) videoRowAdapter.notifyItemRangeChanged(0, 1);
+        boolean hasRow = false;
+        for (int i = 0; i < rowsAdapter.size(); i++) {
+            if (rowsAdapter.get(i) == favRow) { hasRow = true; break; }
+        }
+        if (!entries.isEmpty() && !hasRow) {
+            rowsAdapter.add(0, favRow);
+        } else if (entries.isEmpty() && hasRow) {
+            rowsAdapter.remove(favRow);
+        }
     }
 
-    /** Tap the Favorite card: no favourites -> hint toast; one -> open it;
-     *  several -> pick from a list. (Same flow as HomeActivity.openFavoriteCard.)
+    /** v3.0-tv: the favourites chooser. No favourites -> hint toast;
+     *  one -> open it; several -> pick from a list. (Same flow as
+     *  HomeActivity.openFavoriteCard.)
+     *  NOTE: after the 3.0 home rework nothing on home opens this
+     *  popup any more — the old Favorite card is gone and the
+     *  Favorite heading is a plain label (Neel's cut: the heading
+     *  click = panel feature is NOT on TV). The popup code stays
+     *  intact and working for any future caller; the horizontal row
+     *  is the favourites UI on TV now (D-pad to a card, OK opens it).
      *  v1.8: the chooser is no longer the grey AlertDialog list — it is a
      *  custom Dialog that looks like the rest of NexPlayer (white tv_card,
      *  blue star title, tv_card_bg rows with the blue focus ring, blue
@@ -294,14 +358,16 @@ public class TvHomeFragment extends BrowseSupportFragment {
      *  D-pad (only CANCEL was selectable) — the rows are now real
      *  focusable views with an explicit focus chain (see below). */
     private void openFavoriteCard() {
-        Set<String> favs = prefs.favorites();
-        if (favs.isEmpty()) {
+        // v3.0-tv: favourites are an ordered list now (phone 3.2) —
+        // pin order, first pinned first. prefs.favorites() returns a
+        // fresh list each call, in that order; no sorting anywhere.
+        final List<String> entries = prefs.favorites();
+        if (entries.isEmpty()) {
             Toast.makeText(requireContext(),
                     "No favourites yet — press the star on a folder to pin it",
                     Toast.LENGTH_SHORT).show();
             return;
         }
-        final List<String> entries = new ArrayList<>(favs);
         if (entries.size() == 1) {
             openFavorite(entries.get(0));
             return;
@@ -363,6 +429,35 @@ public class TvHomeFragment extends BrowseSupportFragment {
             cancel.setNextFocusUpId(prevRow.getId());
         }
         dialog.show();
+        // v3.0-tv (phone 3.1 scroll fix, TV port): the list lives in
+        // a ScrollView now (#favScroll), but the dialog window is
+        // WRAP_CONTENT, so with many favourites it would still grow
+        // past the screen and push CANCEL off the bottom (the phone
+        // 3.0 bug: 12 rows filled the screen, CANCEL vanished, no
+        // scroll). After the first layout, if the dialog is taller
+        // than 80% of the screen, shrink ONLY the ScrollView to what
+        // is left after the fixed header + CANCEL, so the list
+        // scrolls inside it and CANCEL stays pinned at the bottom.
+        // Short lists are untouched — the dialog stays wrap_content,
+        // no empty space.
+        final View scroll = dialog.findViewById(R.id.favScroll);
+        if (scroll != null) {
+            scroll.post(new Runnable() {
+                @Override public void run() {
+                    if (!dialog.isShowing() || dialog.getWindow() == null) return;
+                    android.util.DisplayMetrics dm = new android.util.DisplayMetrics();
+                    requireActivity().getWindowManager().getDefaultDisplay().getMetrics(dm);
+                    int maxH = (int) (dm.heightPixels * 0.8);
+                    int dialogH = dialog.getWindow().getDecorView().getHeight();
+                    if (dialogH > maxH) {
+                        int chrome = dialogH - scroll.getHeight();
+                        ViewGroup.LayoutParams lp = scroll.getLayoutParams();
+                        lp.height = Math.max(0, maxH - chrome);
+                        scroll.setLayoutParams(lp);
+                    }
+                }
+            });
+        }
         // D-pad lands on the first favourite straight away.
         if (firstRow != null) {
             final View row0 = firstRow;
@@ -406,8 +501,10 @@ public class TvHomeFragment extends BrowseSupportFragment {
                 requireActivity().runOnUiThread(new Runnable() {
                     @Override public void run() {
                         allVideosCard.subtitle = count[0] + " videos";
-                        if (videoRowAdapter != null) {
-                            videoRowAdapter.notifyItemRangeChanged(1, 1);
+                        // v3.0-tv: All Videos now lives in the Browsing
+                        // row at index 3 (was the Video row at index 1).
+                        if (browseAdapter != null) {
+                            browseAdapter.notifyItemRangeChanged(3, 1);
                         }
                     }
                 });

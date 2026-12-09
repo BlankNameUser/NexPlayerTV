@@ -14,9 +14,17 @@
        Tapping it resumes that episode. GONE by default; BrowserActivity
        fills and shows it (TV only — the view does not exist in the
        phone layout, so the phone is untouched). -->
+<!-- v3.3.1-tv: the root is now HORIZONTAL — left column (header +
+     list, weight 1) plus the selection side panel on the right.
+     The panel takes its own 280dp, so the list shrinks beside it
+     and no row is ever overlapped by it. TV only; the phone
+     layout is untouched. When the panel is gone (not selecting),
+     the column takes the full width, exactly as before. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent" android:layout_height="match_parent"
-    android:orientation="vertical" android:background="?attr/nexBg">
+    android:orientation="horizontal" android:background="?attr/nexBg">
+    <LinearLayout android:layout_width="0dp" android:layout_height="match_parent"
+        android:layout_weight="1" android:orientation="vertical">
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
         android:orientation="horizontal" android:gravity="center_vertical" android:padding="20dp">
         <ImageButton android:id="@+id/btnBack" android:layout_width="56dp" android:layout_height="56dp"
@@ -26,12 +34,55 @@
             android:layout_weight="1" android:layout_marginStart="12dp"
             android:textSize="24sp" android:textStyle="bold" android:maxLines="1"
             android:ellipsize="end" android:textColor="?attr/nexText"/>
+        <!-- v3.0-tv: search — All Videos mode only (gone in every
+             other mode; BrowserActivity shows it). Same 56dp
+             ?attr/cardBg tile as the other TV header buttons, same
+             blue vector icon style (ic_search, ?attr/nexBlueDark
+             fill so it follows White/Dimm). -->
+        <ImageButton android:id="@+id/btnSearch" android:layout_width="56dp" android:layout_height="56dp"
+            android:background="?attr/cardBg" android:src="@drawable/ic_search"
+            android:contentDescription="Search videos"
+            android:visibility="gone"/>
+        <!-- v3.0.1-tv: 8dp gap before the view-mode button. In 3.0
+             the search button and this button had NO gap at all, so
+             in All Videos (the only mode where search shows) the two
+             56dp tiles touched and their focus rings ran together —
+             Neel's photo 1. Every other folder was fine because the
+             star button already had this same 8dp gap (photo 2:
+             grid + star, spaced). Now search/grid matches grid/star. -->
         <ImageButton android:id="@+id/btnViewMode" android:layout_width="56dp" android:layout_height="56dp"
-            android:background="?attr/cardBg" android:src="@drawable/ic_grid"
+            android:layout_marginStart="8dp" android:background="?attr/cardBg" android:src="@drawable/ic_grid"
             android:contentDescription="Toggle list or grid"/>
         <ImageButton android:id="@+id/btnPin" android:layout_width="56dp" android:layout_height="56dp"
             android:layout_marginStart="8dp" android:background="?attr/cardBg"
             android:src="@drawable/ic_star" android:contentDescription="Pin to home"/>
+    </LinearLayout>
+    <!-- v3.0-tv: the search field — All Videos mode only, shown
+         while the search button is toggled on. Typing filters the
+         flat list by filename live. TV-sized: 56dp field on
+         ?attr/fieldBg (theme-aware — field_bg / field_bg_dimm),
+         18sp text, 56dp clear button on ?attr/cardBg. Focusing the
+         field opens the TV on-screen keyboard (BrowserActivity
+         requests focus + shows the soft input). -->
+    <LinearLayout android:id="@+id/searchRow"
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="horizontal" android:gravity="center_vertical"
+        android:layout_marginStart="20dp" android:layout_marginEnd="20dp" android:layout_marginTop="8dp"
+        android:visibility="gone">
+        <EditText android:id="@+id/etSearch"
+            android:layout_width="0dp" android:layout_height="56dp" android:layout_weight="1"
+            android:background="?attr/fieldBg"
+            android:paddingStart="16dp" android:paddingEnd="16dp"
+            android:hint="@string/all_videos_search_hint"
+            android:textColor="?attr/nexText" android:textColorHint="?attr/nexTextSecondary"
+            android:textSize="18sp" android:singleLine="true"
+            android:imeOptions="actionSearch"
+            android:inputType="text"/>
+        <ImageButton android:id="@+id/btnSearchClear"
+            android:layout_width="56dp" android:layout_height="56dp"
+            android:layout_marginStart="8dp"
+            android:background="?attr/cardBg" android:src="@drawable/ic_close"
+            android:contentDescription="Clear search"/>
     </LinearLayout>
     <!-- v2.4-tv: the destination picker's "Copy here" bar — it used
          to be a button at the BOTTOM of the file list, so in a folder
@@ -175,4 +226,59 @@
         android:textColor="?attr/nexBlueDark"
         android:textSize="19sp" android:textStyle="bold"
         android:visibility="gone"/>
+    </LinearLayout>
+    <!-- v3.3.1-tv: selection side panel — TV ONLY, replaces the top
+         selection bar on TV (see BrowserActivity.updateSelectionBar).
+         Why: the top bar's three pills overflowed the width, so COPY
+         was cut off at the right edge (Neel's sda1 photo) — a
+         horizontal LinearLayout cannot shrink wrap_content children.
+         And reaching the top bar meant scrolling back up from the
+         100th file. The panel sits BESIDE the list (the list column
+         is weight 1, so it shrinks — the panel never overlaps a
+         row), appears only while selecting, and D-pad Right from a
+         row jumps onto it, Left returns to the list. Same card
+         background (?attr/card), same 56dp pills (btnWhite /
+         btnDanger / btnPrimary), same 12dp gaps as the old bar, so
+         the look stays intact. Count on top, actions below, Close
+         (exit selection) last. -->
+    <LinearLayout android:id="@+id/sidePanel"
+        android:layout_width="280dp" android:layout_height="match_parent"
+        android:orientation="vertical" android:gravity="center_vertical"
+        android:background="?attr/card"
+        android:layout_marginTop="20dp" android:layout_marginBottom="20dp"
+        android:layout_marginEnd="20dp"
+        android:padding="16dp"
+        android:visibility="gone">
+        <TextView android:id="@+id/sideSelCount"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:textSize="17sp" android:textStyle="bold" android:maxLines="1"
+            android:ellipsize="end"
+            android:textColor="?attr/nexText"/>
+        <Button android:id="@+id/sideSelAll"
+            android:layout_width="match_parent" android:layout_height="56dp"
+            android:layout_marginTop="12dp"
+            android:minWidth="0dp" android:paddingStart="20dp" android:paddingEnd="20dp"
+            android:background="?attr/btnWhite"
+            android:text="@string/sel_select_all"
+            android:textColor="?attr/nexBlueDark" android:textSize="16sp" android:textStyle="bold"/>
+        <Button android:id="@+id/sideSelDelete"
+            android:layout_width="match_parent" android:layout_height="56dp"
+            android:layout_marginTop="12dp"
+            android:minWidth="0dp" android:paddingStart="20dp" android:paddingEnd="20dp"
+            android:background="?attr/btnDanger"
+            android:text="@string/delete_button"
+            android:textColor="#FFFFFF" android:textSize="16sp" android:textStyle="bold"/>
+        <Button android:id="@+id/sideSelCopy"
+            android:layout_width="match_parent" android:layout_height="56dp"
+            android:layout_marginTop="12dp"
+            android:minWidth="0dp" android:paddingStart="20dp" android:paddingEnd="20dp"
+            android:background="?attr/btnPrimary"
+            android:text="@string/copy_action"
+            android:textColor="?attr/nexBtnPrimaryText" android:textSize="16sp" android:textStyle="bold"/>
+        <ImageButton android:id="@+id/sideSelClose"
+            android:layout_width="48dp" android:layout_height="48dp"
+            android:layout_marginTop="12dp"
+            android:background="?attr/cardBg" android:src="@drawable/ic_close"
+            android:contentDescription="Exit selection"/>
+    </LinearLayout>
 </LinearLayout>

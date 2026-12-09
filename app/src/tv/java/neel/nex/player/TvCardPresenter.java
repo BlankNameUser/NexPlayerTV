@@ -26,7 +26,21 @@ public class TvCardPresenter extends Presenter {
         View v = viewHolder.view;
         ((ImageView) v.findViewById(R.id.tvCardIcon)).setImageResource(card.iconRes);
         ((TextView) v.findViewById(R.id.tvCardTitle)).setText(card.title);
-        ((TextView) v.findViewById(R.id.tvCardSub)).setText(card.subtitle);
+        // v3.0-tv (phone 2.5.9: no "Folder" subtitle on favourite
+        // cards): a favourite card carries an empty subtitle, and
+        // the subtitle line is hidden for it — icon + name only,
+        // vertically centred by the card's centre gravity. Other
+        // cards always have a subtitle, so their look is unchanged.
+        // Visibility is set in BOTH branches: recycled views must
+        // never keep a hidden subtitle (or a shown one) from the
+        // card they rendered before.
+        TextView sub = v.findViewById(R.id.tvCardSub);
+        if (card.subtitle == null || card.subtitle.isEmpty()) {
+            sub.setVisibility(View.GONE);
+        } else {
+            sub.setVisibility(View.VISIBLE);
+            sub.setText(card.subtitle);
+        }
     }
 
     @Override public void onUnbindViewHolder(ViewHolder viewHolder) {

@@ -1,9 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- TV primary button — v1-tv4: designed nine-patch PNG assets, NOT an
      XML shape. The blue pill is 18dp radius (matches the cards — the
-     old XML pill was 24dp); the focused state is the same pill with a
-     white ring drawn INSIDE the same outline, so the button never
-     changes size or shape when focused. -->
+     old XML pill was 24dp). v3.3.3-tv: the fill is inset 3dp from
+     the view edge in BOTH states, and the focused state adds a 3dp
+     ring in the band AROUND the fill — so focusing changes only the
+     ring, never the fill's size or corner radius (the old ring-inside
+     design shrank the fill and tightened its corners). In the White
+     theme the ring is WHITE, not blue: blue-on-blue would be
+     invisible on this button. Dimm uses its own selector
+     (btn_primary_dimm) with a deep-coral ring instead. -->
 <selector xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:state_focused="true" android:drawable="@drawable/btn_tv_primary_focused" />
     <item android:drawable="@drawable/btn_tv_primary" />

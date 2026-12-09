@@ -8,14 +8,17 @@ import android.content.ClipboardManager;
 import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
+import android.text.Editable;
 import android.os.Bundle;
 import android.os.Environment;
 import android.text.InputType;
+import android.text.TextWatcher;
 import android.view.Gravity;
 import android.view.KeyEvent;
 import android.view.View;
 import android.view.WindowManager;
 import android.view.inputmethod.EditorInfo;
+import android.view.inputmethod.InputMethodManager;
 import android.widget.Button;
 import android.widget.CheckBox;
 import android.widget.Toast;
@@ -72,10 +75,23 @@ public class BrowserActivity extends AppCompatActivity {
     public static final int MODE_INTERNAL = 0;
     public static final int MODE_LOCAL = 1;
     public static final int MODE_SMB = 2;
+    /** v3.0-tv: All Videos — ONE flat list of every video
+     *  under internal storage, most recent first, with search.
+     *  currentUri is the storage root (the containment check in
+     *  FileDeleter and the pin button's entry both read it); the
+     *  videos' own folders are used for subtitle memory and
+     *  external subtitles instead (see onItemClick /
+     *  collectSubtitles). */
+    public static final int MODE_ALL_VIDEOS = 3;
 
     private int mode;
     private String currentUri;
     private String smbUser = "", smbPass = "";
+    /** v3.0-tv: All Videos search — the full unfiltered list
+     *  (set on every load) and the live query. Filtering never
+     *  re-scans the disk; it filters this list. */
+    private List<MediaItem> allVideosFull = null;
+    private String searchQuery = "";
     /** v1.4: APK tapped while no login was on file for its server —
      *  the sign-in dialog is showing; when it closes, install this
      *  APK with the login just typed instead of reloading the list. */
@@ -318,6 +334,42 @@ public class BrowserActivity extends AppCompatActivity {
         findViewById(R.id.btnPin).setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) { togglePin(); }
         });
+        // v3.0-tv: All Videos search. The pin button makes no
+        // sense on a flat list (there is no folder to pin), so it
+        // is hidden here and the search button takes its place in
+        // the header. Tapping search reveals the field; typing
+        // filters the list by filename live. TV: the button and
+        // the field are the same 56dp ?attr/cardBg header tiles
+        // as the other TV header buttons (see the tv layout),
+        // and focusing the field opens the TV on-screen keyboard.
+        if (mode == MODE_ALL_VIDEOS) {
+            findViewById(R.id.btnPin).setVisibility(View.GONE);
+            findViewById(R.id.btnSearch).setVisibility(View.VISIBLE);
+            findViewById(R.id.btnSearch).setOnClickListener(new View.OnClickListener() {
+                @Override public void onClick(View v) { toggleSearchRow(); }
+            });
+            final android.widget.EditText etSearch = findViewById(R.id.etSearch);
+            etSearch.addTextChangedListener(new TextWatcher() {
+                @Override public void beforeTextChanged(CharSequence s, int st, int c, int a) {}
+                @Override public void onTextChanged(CharSequence s, int st, int b, int c) {}
+                @Override public void afterTextChanged(Editable s) {
+                    searchQuery = s == null ? "" : s.toString();
+                    applySearchFilter();
+                }
+            });
+            etSearch.setOnEditorActionListener(new TextView.OnEditorActionListener() {
+                @Override public boolean onEditorAction(TextView v, int actionId, KeyEvent e) {
+                    if (actionId == EditorInfo.IME_ACTION_SEARCH) {
+                        hideKeyboard();
+                        return true;
+                    }
+                    return false;
+                }
+            });
+            findViewById(R.id.btnSearchClear).setOnClickListener(new View.OnClickListener() {
+                @Override public void onClick(View v) { etSearch.setText(""); }
+            });
+        }
         // v2.5-phone: the multi-select bar — X leaves selection,
         // Select all toggles the whole folder, Delete / Copy act on
         // the whole selection. Hidden unless selection mode is on.
@@ -333,6 +385,59 @@ public class BrowserActivity extends AppCompatActivity {
         findViewById(R.id.btnSelCopy).setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) { copySelection(); }
         });
+        // v3.3.1-tv: selection side panel — TV ONLY. These views
+        // exist only in the tv browser layout; on the phone layout
+        // findViewById returns null and this whole block is skipped,
+        // so the phone is untouched. Same four actions as the top
+        // bar's buttons (which never show on TV now — see
+        // updateSelectionBar). D-pad Left anywhere on the panel
+        // returns focus to the file list; D-pad Right from a list
+        // row jumps onto the panel (list mode only — in grid mode
+        // Right moves across columns, and the panel is reached from
+        // the rightmost column by the default focus search).
+        // Unhandled row keys bubble up to the RecyclerView, which is
+        // why the Right jump lives on listView's key listener.
+        if (findViewById(R.id.sidePanel) != null) {
+            findViewById(R.id.sideSelClose).setOnClickListener(new View.OnClickListener() {
+                @Override public void onClick(View v) { exitSelectionMode(); }
+            });
+            findViewById(R.id.sideSelAll).setOnClickListener(new View.OnClickListener() {
+                @Override public void onClick(View v) { toggleSelectAll(); }
+            });
+            findViewById(R.id.sideSelDelete).setOnClickListener(new View.OnClickListener() {
+                @Override public void onClick(View v) { deleteSelection(); }
+            });
+            findViewById(R.id.sideSelCopy).setOnClickListener(new View.OnClickListener() {
+                @Override public void onClick(View v) { copySelection(); }
+            });
+            findViewById(R.id.sidePanel).setOnKeyListener(new android.view.View.OnKeyListener() {
+                @Override public boolean onKey(View v, int keyCode, android.view.KeyEvent e) {
+                    if (keyCode == android.view.KeyEvent.KEYCODE_DPAD_LEFT
+                            && e.getAction() == android.view.KeyEvent.ACTION_DOWN
+                            && listView != null) {
+                        listView.requestFocus();
+                        return true;
+                    }
+                    return false;
+                }
+            });
+            listView.setOnKeyListener(new android.view.View.OnKeyListener() {
+                @Override public boolean onKey(View v, int keyCode, android.view.KeyEvent e) {
+                    if (!selectionMode) return false;
+                    if (keyCode == android.view.KeyEvent.KEYCODE_DPAD_RIGHT
+                            && e.getAction() == android.view.KeyEvent.ACTION_DOWN
+                            && adapter != null
+                            && adapter.getMode() == MediaAdapter.MODE_LIST) {
+                        android.view.View all = findViewById(R.id.sideSelAll);
+                        if (all != null && all.getVisibility() == View.VISIBLE) {
+                            all.requestFocus();
+                            return true;
+                        }
+                    }
+                    return false;
+                }
+            });
+        }
         // v2.4-phone: pick mode — the destination picker for a copy.
         // No view-mode / pin / Last-played chip here (this is not a
         // media folder); the "Copy here" button returns the current
@@ -554,18 +659,20 @@ public class BrowserActivity extends AppCompatActivity {
     private void togglePin() {
         if (currentUri == null) return;
         Prefs prefs = new Prefs(this);
-        Set<String> favs = prefs.favorites();
         String title = ((TextView) findViewById(R.id.tvTitle)).getText().toString();
         String entry = title + "|" + currentUri;
         boolean added;
-        if (favs.contains(entry)) {
-            favs.remove(entry);
+        // v3.0-tv: favourites are an ordered list now — pinning
+        // APPENDS at the end (first pinned = first shown),
+        // unpinning removes just that entry and keeps the
+        // rest in place.
+        if (prefs.isFavorite(entry)) {
+            prefs.removeFavorite(entry);
             added = false;
         } else {
-            favs.add(entry);
+            prefs.addFavorite(entry);
             added = true;
         }
-        prefs.setFavorites(favs);
         updatePinButton();
         // v15: the star used to toggle SILENTLY — no animation, no
         // toast, and the icon never changed, so nobody could tell
@@ -594,7 +701,7 @@ public class BrowserActivity extends AppCompatActivity {
         android.widget.ImageButton star = findViewById(R.id.btnPin);
         if (star == null || currentUri == null) return;
         String title = ((TextView) findViewById(R.id.tvTitle)).getText().toString();
-        boolean pinned = new Prefs(this).favorites().contains(title + "|" + currentUri);
+        boolean pinned = new Prefs(this).isFavorite(title + "|" + currentUri);
         star.setImageResource(pinned ? R.drawable.ic_star : R.drawable.ic_star_outline);
         star.setContentDescription(pinned ? "Remove from favorites" : "Pin to home");
     }
@@ -1106,8 +1213,30 @@ public class BrowserActivity extends AppCompatActivity {
     }
 
     /** v2.5-phone: refresh the bar (count + Select-all label) for
-     *  the current selection. */
+     *  the current selection. v3.3.1-tv: on TV the actions live in
+     *  the side panel, not the top bar — the top bar's pills
+     *  overflowed (COPY cut off) and reaching it meant scrolling
+     *  back to the top. This is the ONE choke point for both, so
+     *  panel and bar can never show together or disagree about the
+     *  count/label. Phone path below is unchanged. */
     private void updateSelectionBar() {
+        if (TvUtil.isTelevision(this)) {
+            android.view.View panel = findViewById(R.id.sidePanel);
+            android.view.View bar = findViewById(R.id.selectionBar);
+            if (bar != null) bar.setVisibility(View.GONE);
+            if (panel != null) {
+                panel.setVisibility(selectionMode ? View.VISIBLE : View.GONE);
+            }
+            if (!selectionMode) return;
+            TextView count = findViewById(R.id.sideSelCount);
+            if (count != null) count.setText(getString(R.string.sel_count, selectedUris.size()));
+            android.widget.Button all = findViewById(R.id.sideSelAll);
+            if (all != null) {
+                all.setText(allEligibleSelected()
+                        ? R.string.sel_deselect_all : R.string.sel_select_all);
+            }
+            return;
+        }
         android.view.View bar = findViewById(R.id.selectionBar);
         if (bar == null) return;
         bar.setVisibility(selectionMode ? View.VISIBLE : View.GONE);
@@ -1289,12 +1418,6 @@ public class BrowserActivity extends AppCompatActivity {
             pickRoot = false;
             pickUsbList = true;
             load();
-            return;
-        }
-        if ("nexplayer://scan".equals(item.uri)) {
-            // Servers are set up from Home, not from the picker.
-            Toast.makeText(this, R.string.copy_pick_scan_hint,
-                    Toast.LENGTH_SHORT).show();
             return;
         }
         if (pickUsbList && !item.isSmb) {
@@ -1496,10 +1619,6 @@ public class BrowserActivity extends AppCompatActivity {
             if (isSelectable(item)) toggleSelection(item);
             return;
         }
-        if ("nexplayer://scan".equals(item.uri)) {
-            startActivity(new Intent(this, SmbSetupActivity.class));
-            return;
-        }
         if (mode == MODE_LOCAL && showingShares) {
             // Tapped a share -> open it as an SMB folder.
             Intent i = new Intent(this, BrowserActivity.class);
@@ -1639,7 +1758,16 @@ public class BrowserActivity extends AppCompatActivity {
             i.putExtra(PlayerActivity.EXTRA_SMB_DOMAIN, smb.lastDomain());
             // v1.3: the folder this video was opened from —
             // the player keys its per-folder subtitle memory by it.
-            i.putExtra(PlayerActivity.EXTRA_FOLDER_URI, currentUri);
+            // v3.0-tv: in All Videos mode currentUri is the
+            // storage root, NOT the video's folder — the video's own
+            // parent folder is the key, or every video would share
+            // one folder's subtitle memory.
+            String folderUri = currentUri;
+            if (mode == MODE_ALL_VIDEOS && item.uri != null && !item.isSmb) {
+                File parent = new File(item.uri).getParentFile();
+                if (parent != null) folderUri = parent.getAbsolutePath();
+            }
+            i.putExtra(PlayerActivity.EXTRA_FOLDER_URI, folderUri);
             startActivity(i);
         }
     }
@@ -1687,6 +1815,25 @@ public class BrowserActivity extends AppCompatActivity {
                 if (!it.name.startsWith(base)) continue;
                 out.add(it.isSmb ? SmbClient.playUri(it.uri, smbUser, smbPass) : it.uri);
             }
+            // v3.0-tv: All Videos mode has no folder listing in
+            // the adapter (the list is flat, from many folders), so
+            // the loop above finds nothing and external subtitles
+            // would silently stop attaching. Scan the video's own
+            // folder on disk instead — local videos only.
+            if (mode == MODE_ALL_VIDEOS && !video.isSmb && video.uri != null) {
+                File parent = new File(video.uri).getParentFile();
+                if (parent != null) {
+                    File[] sibs = parent.listFiles();
+                    if (sibs != null) {
+                        for (File s : sibs) {
+                            if (s.isDirectory() || !isSubtitle(s.getName())) continue;
+                            if (!s.getName().startsWith(base)) continue;
+                            String u = s.getAbsolutePath();
+                            if (!out.contains(u)) out.add(u);
+                        }
+                    }
+                }
+            }
         } catch (Exception ignored) {}
         return out;
     }
@@ -1723,13 +1870,25 @@ public class BrowserActivity extends AppCompatActivity {
                 runOnUiThread(new Runnable() {
                     @Override public void run() {
                         loading = false;
-                        adapter.setItems(fItems);
+                        // v3.0-tv: All Videos shows the live
+                        // search filter, not the raw scan — the full
+                        // list is kept for re-filtering on keystroke
+                        // (applySearchFilter), and a reload must not
+                        // wipe an active query.
+                        final List<MediaItem> shownItems;
+                        if (mode == MODE_ALL_VIDEOS) {
+                            allVideosFull = new ArrayList<>(fItems);
+                            shownItems = filterVideos(fItems, searchQuery);
+                        } else {
+                            shownItems = fItems;
+                        }
+                        adapter.setItems(shownItems);
                         // v2.5-phone: a reload drops selected URIs
                         // that are no longer in this folder, and
                         // leaves selection mode if nothing is left.
                         pruneSelection();
-                        emptyView.setVisibility(fItems.isEmpty() ? View.VISIBLE : View.GONE);
-                        if (fItems.isEmpty()) {
+                        emptyView.setVisibility(shownItems.isEmpty() ? View.VISIBLE : View.GONE);
+                        if (shownItems.isEmpty()) {
                             // v15 fix 4: a guest folder browse that
                             // COMPLETES with zero items and NO error is
                             // not "empty" — the server lists its shares
@@ -1776,7 +1935,16 @@ public class BrowserActivity extends AppCompatActivity {
                                     askCredentialsForServer(SmbClient.hostOf(currentUri));
                                 }
                             } else {
-                                emptyView.setText("Nothing here yet");
+                                // v3.0-tv: a search with no
+                                // matches says so, instead of the
+                                // generic "Nothing here yet".
+                                if (mode == MODE_ALL_VIDEOS && searchQuery != null
+                                        && !searchQuery.trim().isEmpty()) {
+                                    emptyView.setText(getString(
+                                            R.string.all_videos_no_match, searchQuery.trim()));
+                                } else {
+                                    emptyView.setText("Nothing here yet");
+                                }
                             }
                         }
                         int next = adapter.getNextIndex();
@@ -2469,7 +2637,13 @@ public class BrowserActivity extends AppCompatActivity {
             return out;
         }
         if (mode == MODE_LOCAL && !showingShares) {
-            out.add(new MediaItem("Scan network for servers", "nexplayer://scan", true, true, 0));
+            // v3.0.1-tv: NO "Scan network for servers" row any more.
+            // Neel: it is not needed here — the "Add a new server"
+            // card on Home already opens SmbSetupActivity, which
+            // scans (quick probe + full sweep) and saves the server.
+            // This list is now just the saved servers, same as the
+            // server rows below. Scan discovery itself is untouched
+            // (SmbClient.scanServers / scanServersQuick + SmbSetup).
             Set<String> servers = new Prefs(this).servers();
             for (String s : servers) {
                 String[] p = s.split("\\|", -1);
@@ -2486,6 +2660,10 @@ public class BrowserActivity extends AppCompatActivity {
             // libVLC first (same engine as stock VLC), JCIFS fallback.
             // A server-root URI (smb://host/) returns its shares here.
             out.addAll(smb.listFiles(BrowserActivity.this, currentUri, smbUser, smbPass));
+        } else if (mode == MODE_ALL_VIDEOS) {
+            // v3.0-tv: the flat All Videos list (see
+            // scanAllVideos) — one list, most recent first.
+            out.addAll(scanAllVideos());
         } else {
             File dir = new File(currentUri == null ? "/" : currentUri);
             File[] files = dir.listFiles();
@@ -2502,8 +2680,119 @@ public class BrowserActivity extends AppCompatActivity {
                 }
             }
         }
-        sortItems(out);
+        // v3.0-tv: All Videos keeps its own order (most
+        // recent first) — the folder sort (folders first, then
+        // natural name order) would destroy it.
+        if (mode != MODE_ALL_VIDEOS) sortItems(out);
         return out;
+    }
+
+    /** v3.0-tv: All Videos — ONE flat list of every video
+     *  under internal storage, most recent first. The walk is the
+     *  SAME as HomeActivity's count (depth ≤ 4, cap 2000, dot-dirs
+     *  skipped, same isVideo() predicate), so the home card's
+     *  "229 videos" count and this list always agree. Scope is
+     *  LOCAL internal storage only — the count never covered SMB,
+     *  and neither does this list. Runs on the load() worker
+     *  thread, never the UI thread. Sorted by last-modified, newest
+     *  first (ties: natural name order). */
+    private List<MediaItem> scanAllVideos() {
+        List<File> found = new ArrayList<>();
+        collectVideosRecursive(Environment.getExternalStorageDirectory(), found, 0);
+        Collections.sort(found, new Comparator<File>() {
+            @Override public int compare(File a, File b) {
+                int c = Long.compare(b.lastModified(), a.lastModified());
+                if (c != 0) return c;
+                return naturalCompare(a.getName(), b.getName());
+            }
+        });
+        List<MediaItem> out = new ArrayList<>();
+        for (File f : found) {
+            out.add(new MediaItem(f.getName(), f.getAbsolutePath(), false, false, f.length()));
+        }
+        return out;
+    }
+
+    private void collectVideosRecursive(File dir, List<File> out, int depth) {
+        if (dir == null || depth > 4 || out.size() > 2000) return;
+        File[] files = dir.listFiles();
+        if (files == null) return;
+        for (File f : files) {
+            if (out.size() > 2000) return;
+            if (f.isDirectory()) {
+                if (!f.getName().startsWith(".")) collectVideosRecursive(f, out, depth + 1);
+            } else {
+                MediaItem m = new MediaItem(f.getName(), f.getAbsolutePath(), false, false, 0);
+                if (m.isVideo()) out.add(f);
+            }
+        }
+    }
+
+    /** v3.0-tv: All Videos search — filter the full list by
+     *  filename, live. Matches the raw name and the humanized
+     *  display name (dots/underscores become spaces there), so
+     *  "bleach s04" finds "Bleach.S04E10.mkv" too. Empty query
+     *  returns the whole list. */
+    private static List<MediaItem> filterVideos(List<MediaItem> src, String query) {
+        if (src == null) return new ArrayList<>();
+        if (query == null || query.trim().isEmpty()) return new ArrayList<>(src);
+        String q = query.trim().toLowerCase(java.util.Locale.US);
+        List<MediaItem> out = new ArrayList<>();
+        for (MediaItem it : src) {
+            String name = it.name == null ? "" : it.name.toLowerCase(java.util.Locale.US);
+            if (name.contains(q) || it.displayName().toLowerCase(java.util.Locale.US).contains(q)) {
+                out.add(it);
+            }
+        }
+        return out;
+    }
+
+    /** v3.0-tv: re-apply the live search query to the full
+     *  All Videos list (called on every keystroke and on every
+     *  reload). Keeps badges/resume working — the adapter just
+     *  gets a shorter list. */
+    private void applySearchFilter() {
+        if (mode != MODE_ALL_VIDEOS || allVideosFull == null || adapter == null) return;
+        List<MediaItem> filtered = filterVideos(allVideosFull, searchQuery);
+        adapter.setItems(filtered);
+        pruneSelection();
+        emptyView.setVisibility(filtered.isEmpty() ? View.VISIBLE : View.GONE);
+        if (filtered.isEmpty()) {
+            emptyView.setText(searchQuery == null || searchQuery.trim().isEmpty()
+                    ? "Nothing here yet"
+                    : getString(R.string.all_videos_no_match, searchQuery.trim()));
+        }
+        updateLastPlayedChip();
+    }
+
+    /** v3.0-tv: show/hide the search field. Hiding clears
+     *  the query (TextWatcher re-shows the full list) and drops
+     *  the keyboard. */
+    private void toggleSearchRow() {
+        View row = findViewById(R.id.searchRow);
+        if (row == null) return;
+        if (row.getVisibility() == View.VISIBLE) {
+            row.setVisibility(View.GONE);
+            android.widget.EditText et = findViewById(R.id.etSearch);
+            if (et != null) et.setText("");
+            hideKeyboard();
+        } else {
+            row.setVisibility(View.VISIBLE);
+            android.widget.EditText et = findViewById(R.id.etSearch);
+            if (et != null) {
+                et.requestFocus();
+                InputMethodManager imm = (InputMethodManager)
+                        getSystemService(Context.INPUT_METHOD_SERVICE);
+                if (imm != null) imm.showSoftInput(et, InputMethodManager.SHOW_IMPLICIT);
+            }
+        }
+    }
+
+    private void hideKeyboard() {
+        InputMethodManager imm = (InputMethodManager)
+                getSystemService(Context.INPUT_METHOD_SERVICE);
+        View v = getCurrentFocus();
+        if (imm != null && v != null) imm.hideSoftInputFromWindow(v.getWindowToken(), 0);
     }
 
     /** Folders first, then files — both in natural (episode-aware) order. */

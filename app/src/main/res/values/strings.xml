@@ -26,6 +26,9 @@
     <string name="browse_local_sub">SMB servers on your Wi-Fi</string>
     <string name="browse_add_server">Add server</string>
     <string name="browse_add_server_sub">Add SMB server</string>
+    <!-- v3.0-tv: All Videos search (ported from phone 2.5.8). -->
+    <string name="all_videos_search_hint">Search videos by name</string>
+    <string name="all_videos_no_match">No videos match “%1$s”</string>
     <!-- v2.1-phone: USB storage card on Home (OTG drive via adapter).
          The card is only shown while a USB volume is mounted. -->
     <string name="browse_usb">USB storage</string>
@@ -162,7 +165,6 @@
     <string name="copy_no_permission_title">Allow NexPlayer to copy files?</string>
     <string name="copy_open_settings">Open Settings</string>
     <string name="copy_overwrite">Overwrite</string>
-    <string name="copy_pick_scan_hint">Set up servers from the Home screen first.</string>
     <string name="copy_pick_title">Choose a destination</string>
     <string name="copy_progress_batch">Copying %1$d items</string>
     <string name="copy_progress_title">Copying %1$s</string>

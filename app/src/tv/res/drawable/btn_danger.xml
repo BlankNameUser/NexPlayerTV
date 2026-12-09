@@ -1,9 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- TV danger button — v2.3: designed nine-patch PNG assets, NOT an
-     XML shape. Solid red pill, 18dp radius (matches the cards); the
-     focused state is the same pill with a white ring drawn INSIDE the
-     same outline, so the button never changes size or shape when
-     focused. Used for Delete in the TV selection bar. -->
+     XML shape. Solid red pill, 18dp radius (matches the cards).
+     v3.3.3-tv: the fill is inset 3dp from the view edge in BOTH
+     states, and the focused state adds a 3dp blue ring #0084FF in
+     the band AROUND the fill — so focusing changes only the ring,
+     never the fill's size or corner radius (the old ring-inside
+     design shrank the fill and tightened its corners, which read
+     as the pill looking cut down / distorted). Dimm uses its own
+     selector (btn_danger_dimm) with a deep-coral ring instead.
+     Used for Delete in the TV selection bar/panel. -->
 <selector xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:state_focused="true" android:drawable="@drawable/btn_tv_danger_focused" />
     <item android:drawable="@drawable/btn_tv_danger" />

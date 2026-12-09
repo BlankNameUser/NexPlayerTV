@@ -15,9 +15,9 @@ import androidx.appcompat.app.AppCompatDelegate;
 
 /**
  * Settings — v8 rebuild as a proper VLC-like Settings screen.
- * Kept (working as before): Theme (White default / Dark), Hardware
- * Acceleration (Full default), Audio Output (AudioTrack default since
- * v7, OpenSL ES still selectable).
+ * Kept (working as before): Theme (White default / Dimm on TV,
+ * Dark on phone), Hardware Acceleration (Full default), Audio
+ * Output (AudioTrack default since v7, OpenSL ES still selectable).
  * Added in v8, each one actually wired to behaviour:
  *  - Preferred audio language (default English) — PlayerActivity
  *    auto-selects the matching audio track on the first Playing event.

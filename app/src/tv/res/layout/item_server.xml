@@ -1,12 +1,22 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- TV override of the phone layout: same IDs and structure,
-     only bigger text/targets for the 10-foot UI. No blur, no frost. -->
+     only bigger text/targets for the 10-foot UI. No blur, no frost.
+     v3.3-tv: 8dp bottom margin on the row — the Internal memory
+     folder rows (TV item_media_list.xml) have had this exact 8dp
+     gap all along, but this row had NO margin, so in SMB User Mode
+     the server cards (TR3000, LAPTOP) and the share rows stacked
+     touching each other. There is no ItemDecoration anywhere in
+     this app — row gaps come only from the item's own margin, so
+     this is the fix, same mechanism as the folder rows. Both
+     ServerListAdapter and ShareListAdapter inflate this one
+     layout, so servers AND shares get the gap. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent" android:layout_height="wrap_content"
     android:orientation="horizontal" android:gravity="center_vertical"
     android:paddingStart="24dp" android:paddingEnd="24dp"
     android:paddingTop="20dp" android:paddingBottom="20dp"
     android:background="?attr/cardBg"
+    android:layout_marginBottom="8dp"
     android:focusable="true">
     <ImageView android:id="@+id/serverIcon"
         android:layout_width="56dp" android:layout_height="56dp"

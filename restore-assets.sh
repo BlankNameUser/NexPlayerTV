@@ -39,6 +39,7 @@ decode "app/src/tv/res/drawable-xhdpi/welcome_glyph.png.b64" "app/src/tv/res/dra
 # v2.3-tv delete-confirm assets
 decode "app/src/tv/res/drawable-xhdpi/btn_tv_danger.9.png.b64" "app/src/tv/res/drawable-xhdpi/btn_tv_danger.9.png"
 decode "app/src/tv/res/drawable-xhdpi/btn_tv_danger_focused.9.png.b64" "app/src/tv/res/drawable-xhdpi/btn_tv_danger_focused.9.png"
+decode "app/src/tv/res/drawable-xhdpi/btn_tv_danger_focused_dimm.9.png.b64" "app/src/tv/res/drawable-xhdpi/btn_tv_danger_focused_dimm.9.png"
 # v2.4-tv Dimm nine-patches
 decode "app/src/tv/res/drawable-xhdpi/btn_pair_left_dimm.9.png.b64" "app/src/tv/res/drawable-xhdpi/btn_pair_left_dimm.9.png"
 decode "app/src/tv/res/drawable-xhdpi/btn_pair_left_focused_dimm.9.png.b64" "app/src/tv/res/drawable-xhdpi/btn_pair_left_focused_dimm.9.png"

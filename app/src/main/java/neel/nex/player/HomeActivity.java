@@ -17,7 +17,6 @@ import androidx.core.content.ContextCompat;
 import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Set;
 
 /**
  * Home — white/blue Messenger-style cards.
@@ -235,7 +234,9 @@ public class HomeActivity extends AppCompatActivity {
      *  taller than its twin (see activity_home.xml — both Video
      *  cards are the same fixed height). */
     private void loadFavorites() {
-        Set<String> favs = prefs.favorites();
+        // v3.0-tv: favourites are an ordered list now (phone 3.2) —
+        // pin order, first pinned first. Same subtitle as before.
+        List<String> favs = prefs.favorites();
         TextView sub = findViewById(R.id.favCardSub);
         if (sub == null) return;
         if (favs.isEmpty()) {
@@ -261,14 +262,15 @@ public class HomeActivity extends AppCompatActivity {
      *  list. (Toast here is the "nothing pinned" hint, not a
      *  favourite add/remove toast — those live on the star button.) */
     private void openFavoriteCard() {
-        Set<String> favs = prefs.favorites();
-        if (favs.isEmpty()) {
+        // v3.0-tv: favourites are an ordered list now (phone 3.2) —
+        // prefs.favorites() already returns a fresh list, in pin order.
+        final List<String> entries = prefs.favorites();
+        if (entries.isEmpty()) {
             android.widget.Toast.makeText(this,
                     "No favourites yet — tap the star on a folder to pin it",
                     android.widget.Toast.LENGTH_SHORT).show();
             return;
         }
-        final List<String> entries = new ArrayList<>(favs);
         if (entries.size() == 1) {
             openFavorite(entries.get(0));
             return;

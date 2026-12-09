@@ -78,12 +78,31 @@ android {
         targetCompatibility JavaVersion.VERSION_17
     }
 
-    // One module, two devices. The tv flavor is version 2.5.4,
-    // versionCode 27 — ALL hardcoded author values removed (no
-    // 192.168.10.1, no TR3000, no sda1/sda/USB guesses; gateway
-    // discovery + typed-and-saved share names instead). (2.5.3,
-    // code 26, was the 30 s history auto-save (TV only) + Up-next
-    // prompt only when the episode genuinely ended (8 Dec 2026).)
+    // One module, two devices. The tv flavor is version 3.3.3,
+    // versionCode 33 — v3.3.3-tv: the selection-panel buttons'
+    // focus rings are redrawn around the fill (the old ring-inside
+    // design shrank the fill and tightened its corners, so pills
+    // looked cut down / distorted), all three rings are the
+    // SELECT ALL ring colour (deep coral in Dimm; blue in White,
+    // except COPY which keeps its white ring because blue-on-blue
+    // is invisible), and the Dimm Delete ring finally reaches the
+    // browser — 3.3.2 only fixed the TV theme, but the browser is
+    // an AppCompatActivity so it uses the main Dimm theme, whose
+    // Delete selector still pointed at the blue-ringed asset.
+    // (see V333_TV_BUILD.md). 3.3.2, code 32, recoloured the
+    // rings to the theme focus colour. 3.3.1, code 31, moved the
+    // selection actions from the overflowing top bar to a TV-only
+    // side panel.
+    // 3.0.1, code 29, was the All Videos header gap (search/grid),
+    // Local Network scan-row removal and About-says-Dimm fix.
+    // 3.0, code 28, was the phone 2.5.7-3.2 port (SMB %XX decode +
+    // per-worker contexts, home rework, real All Videos + search,
+    // pin-order favourites). ALL hardcoded author values removed
+    // (no 192.168.10.1, no TR3000, no sda1/sda/USB guesses; gateway
+    // discovery + typed-and-saved share names instead). (2.5.3, code 26, was the 30 s history
+    // auto-save (TV only) + Up-next prompt only when the episode
+    // genuinely ended (8 Dec 2026). 2.5.4, code 27, removed all
+    // hardcoded author values.)
     // The phone flavor is version 2.1, versionCode 10 (main-tree
     // value; the real phone line lives in phone-final/ and is
     // untouched by TV work). TV code lives only in src/tv/; the
@@ -97,8 +116,8 @@ android {
         }
         tv {
             dimension "device"
-            versionCode 27
-            versionName '2.5.4'
+            versionCode 33
+            versionName '3.3.3'
         }
     }
 }

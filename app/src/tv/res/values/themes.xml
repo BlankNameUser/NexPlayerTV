@@ -83,7 +83,7 @@
         <item name="card">@drawable/tv_card_dimm</item>
         <item name="btnPrimary">@drawable/btn_primary_dimm</item>
         <item name="btnWhite">@drawable/btn_white_dimm</item>
-        <item name="btnDanger">@drawable/btn_danger</item>
+        <item name="btnDanger">@drawable/btn_danger_dimm</item>
         <item name="fieldBg">@drawable/field_bg_dimm</item>
         <item name="pairLeft">@drawable/btn_pair_left_dimm</item>
         <item name="pairRight">@drawable/btn_pair_right_dimm</item>

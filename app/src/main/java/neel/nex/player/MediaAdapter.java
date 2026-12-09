@@ -146,10 +146,11 @@ public class MediaAdapter extends RecyclerView.Adapter<MediaAdapter.VH> {
         // v12: recycled rows must not keep a previous video's badge.
         h.resBadge.setVisibility(View.GONE);
         String sub;
-        if ("nexplayer://scan".equals(item.uri)) {
-            sub = "Find SMB servers on your Wi-Fi";
-            setIcon(h, R.drawable.ic_server);
-        } else if (item.isDirectory) {
+        // v3.0.1-tv: the "nexplayer://scan" row is gone (removed
+        // from BrowserActivity.loadItems — Local Network lists saved
+        // servers only now). No special case here any more; a server
+        // row is a directory and takes the Folder branch below.
+        if (item.isDirectory) {
             sub = "Folder";
             setIcon(h, R.drawable.ic_folder);
         } else if (item.isApk()) {

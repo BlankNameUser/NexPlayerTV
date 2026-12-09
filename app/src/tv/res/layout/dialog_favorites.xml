@@ -45,15 +45,31 @@
             android:textColor="?attr/nexText" />
     </LinearLayout>
 
-    <!-- v1.9: plain container, NOT a ListView — every row added here is
-         a focusable view of its own (see TvHomeFragment.openFavoriteCard),
-         so the D-pad can land on it and the tv_card_bg focus ring shows. -->
-    <LinearLayout
-        android:id="@+id/favList"
+    <!-- v3.0-tv (phone 3.1 scroll fix, TV port): the rows live in a
+         ScrollView now, so a long favourites list scrolls instead
+         of growing the dialog past the screen and pushing CANCEL
+         off the bottom (the phone 3.0 bug). The dialog window is
+         still WRAP_CONTENT; TvHomeFragment caps the ScrollView at
+         80% of the screen height after the first layout when the
+         dialog would be taller, so CANCEL stays pinned. Short
+         lists are untouched — no empty space. The focus chain
+         (row -> row -> CANCEL) is unchanged; ScrollView scrolls a
+         focused row into view on its own. -->
+    <ScrollView
+        android:id="@+id/favScroll"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="12dp"
-        android:orientation="vertical" />
+        android:scrollbars="none">
+        <!-- v1.9: plain container, NOT a ListView — every row added here is
+             a focusable view of its own (see TvHomeFragment.openFavoriteCard),
+             so the D-pad can land on it and the tv_card_bg focus ring shows. -->
+        <LinearLayout
+            android:id="@+id/favList"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical" />
+    </ScrollView>
 
     <Button
         android:id="@+id/favCancel"
