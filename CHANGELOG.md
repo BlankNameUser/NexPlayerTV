@@ -6,21 +6,110 @@ and is untouched by TV work. The v1.0 release has its own changelog,
 and the v1.1–v1.6 builds (the APK-install diagnosis journey) are left
 out here.
 
-**Latest build — v3.3.3** (versionCode 33): the v3.3.3 TV build,
-release-signed with the same key as v1.0, so it installs over v1.0 as
-an update.
+**Latest build — v3.5.4** (versionCode 36): the v3.5.4 TV build with the
+delete hotfix, release-signed with the same key as v1.0, so it installs
+over v1.0 as an update.
 
-- File: `nexplayer-3.3.3-tv-release.apk` — 50,456,935 bytes (48.1 MB)
-- SHA-256: `89cea5d3412b148c215e5b70371603cbb1d5a373c457a477e7910c01528e4b8e`
-- Package: `neel.nex.player` · minSdk 21 · targetSdk 34
-- Source on `main` is now v3.3.3 (versionCode 33).
+- File: `nexplayer-3.5.4-tv-hotfix-release.apk` — 51,468,225 bytes (49.1 MB)
+- SHA-256: `29e094baaa1bc0a1a1cb11fc3751e1cb2fff989ad3cf2cae9a89d199076c4001`
+- Package: `neel.nex.player` · minSdk 23 · targetSdk 34
+- Source on `main` is now v3.5.4 (versionCode 36). A 3.5.4 release is
+  not published yet — latest published release is still v3.3.3.
 
-Install note: installs over v1.0–v3.3.2 (same key, higher versionCode).
+Install note: installs over v1.0–v3.3.3 (same key, higher versionCode).
 If a debug build is installed, uninstall it first (signature change —
 saved SMB login, favorites and history are lost on uninstall; sign in
 again once). Play Protect may show "App scan recommended" once for the
 signing key — tap "Scan app", or install via ADB. Restart the TV once
-if the old banner still shows.
+if the old banner still shows. Android 5 is no longer supported
+(minSdk 23); saved SMB logins migrate automatically to encrypted
+storage on first run — sign in again once only if the Keystore cannot
+be used.
+
+---
+
+## v3.5.4 hotfix — 10 Dec 2026 (versionCode 36, version name still 3.5.4)
+
+APK: `nexplayer-3.5.4-tv-hotfix-release.apk` — 51,468,225 bytes (49.1 MB),
+versionCode **36**,
+SHA-256 `29e094baaa1bc0a1a1cb11fc3751e1cb2fff989ad3cf2cae9a89d199076c4001`.
+
+- Deletes of SMB files could fail with "File is in use" (Samba
+  `NT_STATUS_SHARING_VIOLATION`) long after a copy or a thumbnail load.
+  The file was not open in any other app — our own handles were holding
+  it on the server. (Found the hard way: the TV was the holder, so the
+  delete failed from the phone too until the TV app was force-stopped.)
+- `SmbjCopy`: openRead/openWrite now share READ+WRITE+DELETE (was
+  READ-only / WRITE-only). How: the share mode is what tells Samba
+  what others may do while a handle is open; without DELETE in it,
+  any open copy handle blocked deleting that file. SMBJ's own code,
+  jcifs and Windows Explorer all open with all three.
+- `ThumbnailLoader`: the head-chunk download's stream closes now live
+  in a `finally`. How: before, the closes sat after the read loop —
+  if a read or write threw, the JCIFS stream (and the server-side
+  handle) leaked until the app died. Nothing else changed: same copy
+  engine, same speeds, same delete flow.
+
+## v3.5.4 — 10 Dec 2026 (phone 3.4–3.5.4 ported to TV)
+
+APK: `nexplayer-3.5.4-tv-release.apk` — 51,467,966 bytes (49.1 MB),
+versionCode **35**,
+SHA-256 `0afd2ade265ff3c757f9cd1dbb2444181945e4a88c8c31d6462296502613def8`.
+
+What: the whole phone 3.4–3.5.4 line, ported file by file — password
+encryption, SMB2/3 by default, the SMBJ copy engine with signing off,
+16 parallel copy workers, minSdk 23, `extractNativeLibs=true`.
+
+How:
+- Password encryption (`Prefs`): saved SMB logins now live in
+  `EncryptedSharedPreferences` (AES256_GCM master key in the Android
+  Keystore), never in plain prefs, with lazy one-time migration of
+  pre-3.4 plaintext entries. Why: passwords were stored in plaintext
+  (and rode along in auto-backup), on a player that keeps a saved
+  login to the home server.
+- SMB2/3 by default (`SmbClient`): JCIFS `minVersion` SMB202 when the
+  toggle is off, SMB311 max, signing off. Why: the Cudy router offers
+  every dialect up to SMB 3.1.1 — it is NOT SMB1-only, so the old
+  SMB1 default was an unmeasured inference. The "Prefer SMB 1" toggle
+  stays as an escape hatch for genuine SMB1-only servers.
+- SMBJ copy engine (`SmbjCopy`, new file, `FileCopier`): smbj 0.14.0.
+  `FileCopier` tries SMBJ first for every SMB side and falls back to
+  jcifs on any failure, so a failed SMBJ setup can only cost speed,
+  never the copy. Discovery, share listing, delete, APK install and
+  browse/playback are untouched (jcifs / libVLC). Why: jcifs caps at
+  64 KB per SMB request, so the upload topped out at the router's
+  ~460 small write requests/sec = 29 MB/s on the phone; SMBJ
+  negotiates multi-credit and sends up to the server's max write size
+  per request. The phone measured 63–66 MB/s stable both ways on the
+  same router and file (past CX File Explorer) — the TV has the same
+  engine now, but TV speeds have not been measured yet.
+- SMBJ signing off, dialects pinned to SMB 2.1. Why: SMBJ signed
+  every packet by default and the router's Samba advertises signing,
+  so the phone paid an HMAC over every packet on both the phone and
+  the router's weak CPU — the hidden tax behind the upload stalling
+  at 33. On the phone the fix took the upload 33 → 39–41 stable.
+- 16 parallel copy workers (was 8), 16 x 512 KB chunks both ways, no
+  upload special-case. Why: with signing off, the old worker-count
+  data (measured with the signing tax) is worthless, and more, smaller
+  chunks balance better and keep more requests in flight.
+- minSdk 21 → 23 (Android 5 gone; encryption needs API 23+) and
+  `extractNativeLibs=true` (the minSdk bump flipped it off, which
+  would have made the APK ~99 MB; back to ~49 MB).
+- `ApkInstaller` only: the JCIFS summary line now takes the Prefer
+  SMB 1 flag, so the About/diagnostics text matches the real config.
+
+NOT ported — phone-only, kept out of the TV tree on purpose:
+- `TransferService` (foreground dataSync service, notification,
+  wake + Wi-Fi locks) — the TV is mains-powered and copies run in the
+  foreground; it does not need background transfers.
+- The `isCancelled()` helper and dead-activity guards — those belong
+  to the background-service flow.
+- The audio service. TV keeps its own `TvAudioPlayerActivity` and
+  audio player, `isDimm()`, the ThemeHelper Dimm tint on copy
+  dialogs, and its "v2.5.4" / "v3.0-tv" comments.
+- Verified in the packaged APK: `SmbjCopy` and
+  `EncryptedSharedPreferences` present; `TransferService` and the
+  phone audio service absent.
 
 ---
 

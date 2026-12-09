@@ -8,14 +8,17 @@ instead of the fancy extras other players pile on.
 This is a personal project, so it may not meet everyone's requirements.
 
 NexPlayerTV auto-discovers the server on your Wi-Fi, signs in once, remembers
-the login, and plays everything with real VLC codecs — 1080p series, 4K HDR
-movies — through a clean Leanback home screen made for the TV. Plug in a USB
+the login (encrypted in the Android Keystore), and plays everything with real
+VLC codecs — 1080p series, 4K HDR movies — through a clean Leanback home
+screen made for the TV. It copies fast too: the SMBJ copy engine moves files
+with 16 parallel workers and multi-credit large requests. Plug in a USB
 drive and a USB storage card appears too — unplug it and it's gone.
 
-Package: `neel.nex.player` · Current version: **3.3.3** (Dec 2026,
-versionCode 33) · Latest published release is v2.5.4 (48.1 MB, SHA-256
-`4f1b0aecc2f66c368862eb524d45bd6dbc2ae9dc51ea247b780f41c7105a601e`) —
-the 3.3.3 source is on `main`, a 3.3.3 release is not published yet.
+Package: `neel.nex.player` · Current version: **3.5.4** (Dec 2026,
+versionCode 36 — hotfix over the 3.5.4/code 35 build) · Latest published
+release is v3.3.3 (48.1 MB, SHA-256
+`89cea5d3412b148c215e5b70371603cbb1d5a373c457a477e7910c01528e4b8e`) —
+the 3.5.4 source is on `main`, a 3.5.4 release is not published yet.
 
 This is the TV variant. The same project also has a phone flavor, but this
 repo is the TV source — the phone source lives in the separate NexPlayer repo.
@@ -78,6 +81,16 @@ repo is the TV source — the phone source lives in the separate NexPlayer repo.
   still blue (main theme, not the TV one), now deep coral like the
   others; and the ring is drawn around the fill, so the pill is
   pixel-identical focused and unfocused — only the ring appears.
+- **v3.5.4** — phone 3.4–3.5.4 ported to TV: saved SMB logins encrypted
+  in the Android Keystore, SMB2/3 by default (up to SMB 3.1.1) with
+  Prefer SMB 1 kept as an escape hatch, the SMBJ copy engine
+  (smbj 0.14.0, signing off, SMB 2.1, 16 workers x 512 KB both ways)
+  with jcifs fallback, minSdk 23. Hotfix (code 36): SMBJ copy handles
+  share DELETE and the thumbnail stream always closes, so a copied
+  file can be deleted while a handle is open. Phone-only on purpose:
+  no background TransferService, no audio service — TV copies run in
+  the foreground. TV speeds with the new engine have not been measured
+  yet (the phone hit 63–66 MB/s stable both ways on the same router).
 
 ## Features
 
@@ -87,7 +100,9 @@ repo is the TV source — the phone source lives in the separate NexPlayer repo.
   subtitles/audio/layout panels, focusable seek bar (±3 min with Left/Right).
 - **SMB, the VLC way** — server discovery on the LAN, share/folder browsing
   with libVLC (`ParseNetwork | DoInteract`), the native VLC login dialog,
-  credentials stored in the libVLC keystore. Saved logins are reused silently.
+  credentials stored encrypted (Android Keystore, AES256_GCM), and SMB2/3 by
+  default (up to SMB 3.1.1) with a *Prefer SMB 1* toggle kept as an escape
+  hatch for old SMB1-only servers. Saved logins are reused silently.
 - **USB storage** — plug in a USB/OTG drive and a card appears on Home;
   browse and play from it like any other folder. Unplug it and it's gone.
 - **Install APKs from the share** — tap an APK in an SMB folder to download
@@ -95,7 +110,9 @@ repo is the TV source — the phone source lives in the separate NexPlayer repo.
 - **Audio player** — songs open in a proper player with a queue; no
   background play.
 - **Copy & delete files** — delete files and folders, copy between
-  Internal, SMB and OTG, with multi-select and Select all.
+  Internal, SMB and OTG with the fast SMBJ parallel engine (16 workers,
+  multi-credit large requests, jcifs fallback), with multi-select and
+  Select all.
 - **Dimm theme** — a warm theme (coral, ivory, cream, sage) that replaces
   dark mode on TV.
 - **Setup wizard** — a permissions & setup wizard in Settings (storage, SMB
@@ -118,8 +135,8 @@ repo is the TV source — the phone source lives in the separate NexPlayer repo.
 ## Tech
 
 - Engine: prebuilt libVLC **3.6.5** AAR (`org.videolan.android:libvlc-all:3.6.5`, VLC 3.0.22) — real VLC codecs, all formats kept.
-- SMB discovery: JCIFS-ng 2.1.10 (discovery only); browsing is libVLC.
-- TV: Leanback 1.0.0. Language: Java · AGP 8.5.2 · compileSdk / targetSdk 34 · minSdk 21.
+- SMB discovery: JCIFS-ng 2.1.10 (discovery only); browsing is libVLC; copy engine is SMBJ 0.14.0 with jcifs fallback.
+- TV: Leanback 1.0.0. Language: Java · AGP 8.5.2 · compileSdk / targetSdk 34 · minSdk 23.
 - Tested on a 4K Android TV.
 
 ## Troubleshooting
