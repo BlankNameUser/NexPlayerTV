@@ -82,13 +82,12 @@ android {
         targetCompatibility JavaVersion.VERSION_17
     }
 
-    // One module, two devices. The tv flavor is version 3.5.4,
-    // versionCode 36 — hotfix over the 3.5.4/code 35 release
-    // (same version NAME 3.5.4, code bumped so the TV accepts
-    // it as an update; fixes the delete bug: SmbjCopy share
-    // mode now includes FILE_SHARE_DELETE, and the
-    // ThumbnailLoader head-chunk stream closes in a finally).
-    // The phone 3.4–3.5.4 port: password
+    // One module, two devices. The tv flavor is version 3.5.5,
+    // versionCode 37 — history cap (1,000 entries) + history
+    // backup (history_json_bak), ported from the phone 3.5.5,
+    // on top of the 3.5.4 delete hotfix (SmbjCopy share mode
+    // READ+WRITE+DELETE, ThumbnailLoader stream closes in a
+    // finally). The phone 3.4–3.5.4 port: password
     // encryption, SMB1 OFF by default (SMB2/3 default), 16
     // parallel copy workers, SMB signing off, and the SMBJ copy
     // engine (signing off, SMB 2.1, 16 x 512 KB both ways).
@@ -132,8 +131,8 @@ android {
         }
         tv {
             dimension "device"
-            versionCode 36
-            versionName '3.5.4'
+            versionCode 37
+            versionName '3.5.5'
         }
     }
 }
