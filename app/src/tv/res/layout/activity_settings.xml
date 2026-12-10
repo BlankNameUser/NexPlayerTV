@@ -173,6 +173,15 @@
             android:text="@string/settings_history_note"
             android:textColor="?attr/nexTextSecondary"/>
 
+        <CheckBox android:id="@+id/cbShowNomedia"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:text="@string/settings_show_nomedia" android:textSize="20sp" android:textStyle="bold"/>
+        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_marginTop="4dp" android:textSize="16sp"
+            android:text="@string/settings_show_nomedia_note"
+            android:textColor="?attr/nexTextSecondary"/>
+
         <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
             android:layout_marginTop="24dp"
             android:text="@string/settings_sub_size" android:textSize="20sp" android:textStyle="bold"

@@ -474,13 +474,10 @@ public class TvHomeFragment extends BrowseSupportFragment {
         Intent i = new Intent(requireContext(), BrowserActivity.class);
         if (uri.startsWith("smb://")) {
             i.putExtra(BrowserActivity.EXTRA_MODE, BrowserActivity.MODE_SMB);
-            String host = SmbClient.hostOf(uri);
-            for (String s : prefs.servers()) {
-                String[] p = s.split("\\|", -1);
-                if (p.length >= 4 && p[0].equals(host)) {
-                    i.putExtra(BrowserActivity.EXTRA_SMB_USER, p[2]);
-                    i.putExtra(BrowserActivity.EXTRA_SMB_PASS, p[3]);
-                }
+            String[] creds = prefs.credsFor(SmbClient.hostOf(uri));
+            if (creds != null) {
+                i.putExtra(BrowserActivity.EXTRA_SMB_USER, creds[0]);
+                i.putExtra(BrowserActivity.EXTRA_SMB_PASS, creds[1]);
             }
         } else {
             i.putExtra(BrowserActivity.EXTRA_MODE, BrowserActivity.MODE_INTERNAL);

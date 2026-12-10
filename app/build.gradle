@@ -82,18 +82,22 @@ android {
         targetCompatibility JavaVersion.VERSION_17
     }
 
-    // One module, two devices. The tv flavor is version 3.5.5,
-    // versionCode 37 — history cap (1,000 entries) + history
-    // backup (history_json_bak), ported from the phone 3.5.5,
-    // on top of the 3.5.4 delete hotfix (SmbjCopy share mode
-    // READ+WRITE+DELETE, ThumbnailLoader stream closes in a
-    // finally). The phone 3.4–3.5.4 port: password
-    // encryption, SMB1 OFF by default (SMB2/3 default), 16
-    // parallel copy workers, SMB signing off, and the SMBJ copy
-    // engine (signing off, SMB 2.1, 16 x 512 KB both ways).
-    // Phone-only on purpose, NOT ported: the TransferService
-    // foreground service (background copies), its notification
-    // and the dead-activity guards. (see V354_TV_BUILD.md).
+    // One module, two devices. The tv flavor is version 4.0.0,
+    // versionCode 38 — port of phone 4.0/4.0.1: VideoIndex (local
+    // All Videos via MediaStore), SecretStore (Keystore AES-GCM for
+    // saved logins), Prefs servers-as-JSON + migration fix (read the
+    // released EncryptedSharedPreferences first, never commit an
+    // empty store while the legacy file exists), NexLog, three new
+    // settings (verbose logs, history on/off, show .nomedia), and
+    // the BrowserActivity split adapted for TV (listing / selection
+    // / search / playback in their own classes where they fit).
+    // Keeps the 3.5.5 history cap (1,000 entries) + history backup
+    // (history_json_bak) and the 3.5.4 delete hotfix (SmbjCopy share
+    // mode READ+WRITE+DELETE, ThumbnailLoader stream closes in a
+    // finally). Phone-only on purpose, NOT ported: the
+    // TransferService foreground service (background copies), its
+    // notification and the dead-activity guards, and the audio
+    // background service. (see V40_TV_BUILD.md).
     // v3.3.3, code 33, was the selection-panel buttons' focus
     // focus rings are redrawn around the fill (the old ring-inside
     // design shrank the fill and tightened its corners, so pills
@@ -131,8 +135,8 @@ android {
         }
         tv {
             dimension "device"
-            versionCode 37
-            versionName '3.5.5'
+            versionCode 38
+            versionName '4.0.0'
         }
     }
 }

@@ -352,11 +352,7 @@ public class SmbSetupActivity extends AppCompatActivity {
 
     /** v12: refresh the "Saved login" markers on the server rows. */
     private void refreshSavedHosts() {
-        Set<String> hosts = new java.util.HashSet<>();
-        for (String e : new Prefs(this).servers()) {
-            String[] p = e.split("\\|", -1);
-            if (p.length > 0 && !p[0].isEmpty()) hosts.add(p[0]);
-        }
+        Set<String> hosts = new Prefs(this).savedHosts();
         if (adapter != null) {
             adapter.setSavedHosts(hosts);
             adapter.notifyDataSetChanged();
@@ -429,9 +425,8 @@ public class SmbSetupActivity extends AppCompatActivity {
                     }
                 });
                 final List<SmbClient.SmbServer> found = smb.scanServers(SmbSetupActivity.this);
-                Set<String> saved = new Prefs(SmbSetupActivity.this).servers();
-                for (String s : saved) {
-                    String host = s.split("\\|", -1)[0];
+                Set<String> saved = new Prefs(SmbSetupActivity.this).savedHosts();
+                for (String host : saved) {
                     boolean known = false;
                     for (SmbClient.SmbServer f : found) {
                         if (f.address.equals(host) || f.name.equalsIgnoreCase(host)) { known = true; break; }

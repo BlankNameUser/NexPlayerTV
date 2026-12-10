@@ -179,6 +179,16 @@ public class SettingsActivity extends AppCompatActivity {
             }
         });
 
+        // v3.4: All Videos — also list videos in folders that
+        // contain a .nomedia file (Android leaves those out).
+        CheckBox cbShowNomedia = findViewById(R.id.cbShowNomedia);
+        cbShowNomedia.setChecked(prefs.showNomediaVideos());
+        cbShowNomedia.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
+            @Override public void onCheckedChanged(CompoundButton b, boolean checked) {
+                prefs.setShowNomediaVideos(checked);
+            }
+        });
+
         RadioGroup subSize = findViewById(R.id.subSizeGroup);
         switch (prefs.subSize()) {
             case "small": subSize.check(R.id.subSmall); break;

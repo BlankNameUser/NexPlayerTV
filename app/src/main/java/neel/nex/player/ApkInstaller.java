@@ -183,11 +183,7 @@ public final class ApkInstaller {
      *  never usernames or passwords). */
     private static String savedHosts(Activity activity) {
         try {
-            List<String> hosts = new ArrayList<>();
-            for (String e : new Prefs(activity).servers()) {
-                String[] p = e.split("\\|", -1);
-                if (p.length > 0 && !p[0].isEmpty() && !hosts.contains(p[0])) hosts.add(p[0]);
-            }
+            List<String> hosts = new ArrayList<>(new Prefs(activity).savedHosts());
             if (hosts.isEmpty()) return "(none)";
             StringBuilder b = new StringBuilder();
             for (int i = 0; i < hosts.size(); i++) {
