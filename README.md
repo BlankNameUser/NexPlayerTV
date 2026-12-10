@@ -11,17 +11,17 @@ It finds the server on your Wi-Fi, signs in once, remembers the login
 encrypted, and plays everything with real VLC codecs — 1080p series,
 4K HDR movies — on a clean Leanback home screen made for the TV.
 
-Package: `neel.nex.player` · Current version: **4.0.1** (Dec 2026,
-versionCode 39) · Latest release: [v4.0.0](https://github.com/BlankNameUser/NexPlayerTV/releases/tag/v4.0.0) (49.1 MB) — the 4.0.1 source is on `main`, a 4.0.1 release is not published yet.
+Package: `neel.nex.player` · Current version: **4.0.2** (Dec 2026,
+versionCode 40) · Latest release: [v4.0.1](https://github.com/BlankNameUser/NexPlayerTV/releases/tag/v4.0.1) (49.1 MB) — the 4.0.2 source is on `main`, a 4.0.2 release is not published yet.
 
 The phone version lives in the separate [NexPlayer](https://github.com/BlankNameUser/NexPlayer) repo.
 
-## What's new in 4.0.1
+## What's new in 4.0.2
 
-- Audio + subtitles both remembered, per file, by track name — so a
-  manual audio pick (and "Disable track") survives reopening, just like
-  the subtitle pick already did. Capped at 1,000 entries, backed up
-  like History. (Port of phone 4.0.2.)
+- Audio memory now carries forward across the whole folder, just like
+  subtitles already do — pick an audio track on one episode and the
+  next episodes in the same folder play it without picking again.
+  (Port of phone 4.0.3.)
 
 Full history: [CHANGELOG.md](CHANGELOG.md).
 
@@ -44,7 +44,8 @@ Full history: [CHANGELOG.md](CHANGELOG.md).
 - **Audio & subtitle memory** — your audio and subtitle picks are
   remembered per file, by track name, so a manual pick (or "Disable
   track") survives reopening. Capped at 1,000 entries, backed up like
-  History.
+  History. Audio picks also carry forward across the whole folder, so
+  the next episode plays the same audio without picking again.
 - **Resolution badges** — 4K / 1080p / 720p / SD by the shorter side, from
   parsed video-track metadata.
 - **Copy & delete** — delete files and folders, copy between Internal, SMB

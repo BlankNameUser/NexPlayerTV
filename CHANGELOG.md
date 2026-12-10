@@ -6,15 +6,15 @@ and is untouched by TV work. The v1.0 release has its own changelog,
 and the v1.1–v1.6 builds (the APK-install diagnosis journey) are left
 out here.
 
-**Latest build — v4.0.1** (versionCode 39): the v4.0.1 TV build, the
-phone 4.0.2 TrackPrefs fix ported to TV, release-signed with the same
+**Latest build — v4.0.2** (versionCode 40): the v4.0.2 TV build, the
+phone 4.0.3 FolderAudioPrefs fix ported to TV, release-signed with the same
 key as v1.0, so it installs over v1.0 as an update.
 
-- File: `nexplayer-4.0.1-tv-release.apk` — 51,477,478 bytes (49.1 MB)
-- SHA-256: `67411afdbcffc93b16f5e76a7ca925f77b758af26d04c623ca387eaaa4633967`
+- File: `nexplayer-4.0.2-tv-release.apk` — 51,478,183 bytes (49.1 MB)
+- SHA-256: `3a34be35ef9d6a3d8450f358f018614c4669c9f0148afaf3e63f636714380be6`
 - Package: `neel.nex.player` · minSdk 23 · targetSdk 34
-- Source on `main` is now v4.0.1 (versionCode 39). A 4.0.1 release is
-  not published yet — latest published release is v4.0.0.
+- Source on `main` is now v4.0.2 (versionCode 40). A 4.0.2 release is
+  not published yet — latest published release is v4.0.1.
 
 Install note: installs over v1.0–v3.5.5 (same key, higher versionCode).
 If a debug build is installed, uninstall it first (signature change —
@@ -27,6 +27,34 @@ storage on first run — sign in again once only if the Keystore cannot
 be used.
 
 ---
+
+## v4.0.2 — 10 Dec 2026 (versionCode 40, phone 4.0.3 ported to TV)
+
+APK: `nexplayer-4.0.2-tv-release.apk` — 51,478,183 bytes (49.1 MB),
+versionCode **40**,
+SHA-256 `3a34be35ef9d6a3d8450f358f018614c4669c9f0148afaf3e63f636714380be6`.
+
+What: one real bug fix, ported from phone 4.0.3 — audio memory now
+carries forward across the whole folder, exactly like subtitles already
+do. New `FolderAudioPrefs.java`, a direct mirror of
+`FolderSubtitlePrefs`.
+
+How: picking an audio track now saves it BOTH per-file (`TrackPrefs`,
+4.0.1) AND per-folder (`saveFolderAudioPick`). The folder pick is stored
+as one JSON object in `Prefs` (`folder_audio_json`), folder URI -> track
+name (or `__disabled__` for audio off), by track NAME, never index. On
+open, restore precedence for audio is per-file pick > per-folder pick >
+global preferred-language default; a stored name missing in the file
+falls through to the next level. A later episode whose tracks don't
+include the stored name falls back to the global default, same as
+subtitles. `FolderSubtitlePrefs` and the per-file `TrackPrefs` behaviour
+(1,000 cap + backup) are untouched. TV adaptations: the TV
+`AudioRouter.openAudio` path is kept, the phone
+`AudioPlayerActivity`/`AudioPlaybackService` branch is NOT ported.
+
+Why: subtitles carried forward across a whole folder, but audio memory
+was per-file only — the next episode in the same folder reverted to the
+global language default instead of keeping the audio pick.
 
 ## v4.0.1 — 10 Dec 2026 (versionCode 39, phone 4.0.2 ported to TV)
 
