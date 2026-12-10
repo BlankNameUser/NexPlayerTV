@@ -11,20 +11,17 @@ It finds the server on your Wi-Fi, signs in once, remembers the login
 encrypted, and plays everything with real VLC codecs — 1080p series,
 4K HDR movies — on a clean Leanback home screen made for the TV.
 
-Package: `neel.nex.player` · Current version: **4.0.0** (Dec 2026,
-versionCode 38) · Latest release: [v4.0.0](https://github.com/BlankNameUser/NexPlayerTV/releases/tag/v4.0.0) (49.1 MB)
+Package: `neel.nex.player` · Current version: **4.0.1** (Dec 2026,
+versionCode 39) · Latest release: [v4.0.0](https://github.com/BlankNameUser/NexPlayerTV/releases/tag/v4.0.0) (49.1 MB) — the 4.0.1 source is on `main`, a 4.0.1 release is not published yet.
 
 The phone version lives in the separate [NexPlayer](https://github.com/BlankNameUser/NexPlayer) repo.
 
-## What's new in 4.0.0
+## What's new in 4.0.1
 
-- The god activity is split for TV: `BrowserActivity` 2,825 → 1,578 lines,
-  with listing, selection, search and playback in their own classes.
-- [Chitrarthrai](https://github.com/chitrarthrai)'s VideoIndex (MediaStore
-  All Videos), SecretStore (Keystore AES-GCM login sealing, JSON server
-  store), NexLog, three new settings, and the security-review fixes.
-- The migration fix: saved servers carry over properly — the TV's Local
-  Network list stays intact.
+- Audio + subtitles both remembered, per file, by track name — so a
+  manual audio pick (and "Disable track") survives reopening, just like
+  the subtitle pick already did. Capped at 1,000 entries, backed up
+  like History. (Port of phone 4.0.2.)
 
 Full history: [CHANGELOG.md](CHANGELOG.md).
 
@@ -44,6 +41,10 @@ Full history: [CHANGELOG.md](CHANGELOG.md).
   the last 3 minutes), opens a folder on the next unwatched episode, and
   remembers subtitles per folder. History is capped at 1,000 entries and
   backed up, so one corrupt history can't wipe every resume position.
+- **Audio & subtitle memory** — your audio and subtitle picks are
+  remembered per file, by track name, so a manual pick (or "Disable
+  track") survives reopening. Capped at 1,000 entries, backed up like
+  History.
 - **Resolution badges** — 4K / 1080p / 720p / SD by the shorter side, from
   parsed video-track metadata.
 - **Copy & delete** — delete files and folders, copy between Internal, SMB

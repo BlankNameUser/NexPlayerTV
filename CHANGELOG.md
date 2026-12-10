@@ -6,15 +6,15 @@ and is untouched by TV work. The v1.0 release has its own changelog,
 and the v1.1–v1.6 builds (the APK-install diagnosis journey) are left
 out here.
 
-**Latest build — v4.0.0** (versionCode 38): the v4.0.0 TV build, the
-phone 4.0/4.0.1 major changes ported to TV, release-signed with the same
+**Latest build — v4.0.1** (versionCode 39): the v4.0.1 TV build, the
+phone 4.0.2 TrackPrefs fix ported to TV, release-signed with the same
 key as v1.0, so it installs over v1.0 as an update.
 
-- File: `nexplayer-4.0.0-tv-release.apk` — 51,476,175 bytes (49.1 MB)
-- SHA-256: `864d87646589dc5b322736fd1e74681479ba1ff5d8dea37056441dacaf88418c`
+- File: `nexplayer-4.0.1-tv-release.apk` — 51,477,478 bytes (49.1 MB)
+- SHA-256: `67411afdbcffc93b16f5e76a7ca925f77b758af26d04c623ca387eaaa4633967`
 - Package: `neel.nex.player` · minSdk 23 · targetSdk 34
-- Source on `main` is now v4.0.0 (versionCode 38). A 4.0.0 release is
-  not published yet — latest published release is still v3.5.5.
+- Source on `main` is now v4.0.1 (versionCode 39). A 4.0.1 release is
+  not published yet — latest published release is v4.0.0.
 
 Install note: installs over v1.0–v3.5.5 (same key, higher versionCode).
 If a debug build is installed, uninstall it first (signature change —
@@ -27,6 +27,45 @@ storage on first run — sign in again once only if the Keystore cannot
 be used.
 
 ---
+
+## v4.0.1 — 10 Dec 2026 (versionCode 39, phone 4.0.2 ported to TV)
+
+APK: `nexplayer-4.0.1-tv-release.apk` — 51,477,478 bytes (49.1 MB),
+versionCode **39**,
+SHA-256 `67411afdbcffc93b16f5e76a7ca925f77b758af26d04c623ca387eaaa4633967`.
+
+What: one real bug fix, ported from phone 4.0.2 — the player remembered
+the subtitle pick but forgot the audio pick. New `TrackPrefs.java`
+(copied verbatim from the phone): per-FILE audio + subtitle memory, by
+track NAME, capped at 1,000 entries with a backup, exactly like History.
+
+How: picks are stored as one JSON object in `Prefs`
+(`track_prefs_json`), keyed by the file's credentials-stripped URI (the
+same `historyKey` History uses, so the SMB password is never stored).
+Each entry is `{"audio": "<name>" | "__disabled__", "sub": "<name>" |
+"__disabled__", "updated": <ms>}`. On open, restore precedence is
+per-file pick > per-folder subtitle pick > global language default; a
+stored name missing in the file falls through; nameless "Track N"
+tracks are never stored (they're really indices). Picking audio in the
+"Audio & Subtitles" panel now saves the pick (`saveFileAudioPick`);
+picking a subtitle saves it per-file too (`saveFileSubPick`) in addition
+to the existing folder save, so later episodes in the same folder still
+inherit the folder pick. Cap: 1,000 entries, oldest by `updated` pruned
+on save. Backup: the previous known-good string is copied to
+`track_prefs_json_bak` before overwriting main; a corrupt main falls
+back to the backup and restores it.
+
+Why: Neel showed it on video on the phone — he disabled the subtitles
+and it remembered that, but he changed the audio track and it forgot:
+reopening a dual-audio file always re-applied the global
+preferred-language default. The player had subtitle memory (per-folder)
+but NO audio memory at all. `FolderSubtitlePrefs` is untouched. TV
+adaptations: the TV `AudioRouter.openAudio` path is kept, the phone
+`AudioPlayerActivity`/`AudioPlaybackService` branch is NOT ported.
+Nothing else changed: VideoIndex, SecretStore, NexLog, the split,
+history cap/backup, delete hotfix, Dimm, Leanback, focus, favorites
+row, libVLC SMB, badges-only. Neel has not yet tested 4.0.1 on the
+Haier TV.
 
 ## v4.0.0 — 10 Dec 2026 (versionCode 38, phone 4.0/4.0.1 ported to TV)
 
