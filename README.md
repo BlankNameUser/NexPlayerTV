@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="docs/app-icon.png" width="128" height="128" alt="NexPlayer TV icon">
+</p>
+
 # NexPlayer TV
 
 A personal VLC-based video player for Android TV, made for playing movies
