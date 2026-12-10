@@ -14,11 +14,10 @@ screen made for the TV. It copies fast too: the SMBJ copy engine moves files
 with 16 parallel workers and multi-credit large requests. Plug in a USB
 drive and a USB storage card appears too — unplug it and it's gone.
 
-Package: `neel.nex.player` · Current version: **3.5.4** (Dec 2026,
-versionCode 36 — hotfix over the 3.5.4/code 35 build) · Latest published
-release is v3.3.3 (48.1 MB, SHA-256
-`89cea5d3412b148c215e5b70371603cbb1d5a373c457a477e7910c01528e4b8e`) —
-the 3.5.4 source is on `main`, a 3.5.4 release is not published yet.
+Package: `neel.nex.player` · Current version: **3.5.5** (Dec 2026,
+versionCode 37) · Latest published release is v3.5.4 (49.1 MB, SHA-256
+`29e094baaa1bc0a1a1cb11fc3751e1cb2fff989ad3cf2cae9a89d199076c4001`) —
+the 3.5.5 source is on `main`, a 3.5.5 release is not published yet.
 
 This is the TV variant. The same project also has a phone flavor, but this
 repo is the TV source — the phone source lives in the separate NexPlayer repo.
@@ -91,6 +90,10 @@ repo is the TV source — the phone source lives in the separate NexPlayer repo.
   no background TransferService, no audio service — TV copies run in
   the foreground. TV speeds with the new engine have not been measured
   yet (the phone hit 63–66 MB/s stable both ways on the same router).
+- **v3.5.5** — phone 3.5.5 ported to TV: the watch history is capped at
+  1,000 entries (oldest pruned on save) and backed up before every save
+  (`history_json_bak`), so one corrupt history can no longer wipe every
+  resume position. Delete hotfix carried over; nothing else changed.
 
 ## Features
 
@@ -121,6 +124,9 @@ repo is the TV source — the phone source lives in the separate NexPlayer repo.
 - **Smart resume & next episode** — playback resumes at the exact second you
   stopped (unless you're in the last 3 minutes), opening a folder lands on
   the next unwatched episode, and each folder has its own Last-played tab.
+  The history is capped at 1,000 entries (oldest pruned on save) and backed
+  up before every save, so one corrupt history can no longer wipe every
+  resume position.
 - **Up-next & subtitle memory** — an Up-next chip on the next episode, and
   subtitle choices remembered per folder.
 - **Resolution badges** — every video shows its resolution (4K / 1080p /

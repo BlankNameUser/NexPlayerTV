@@ -6,17 +6,17 @@ and is untouched by TV work. The v1.0 release has its own changelog,
 and the v1.1–v1.6 builds (the APK-install diagnosis journey) are left
 out here.
 
-**Latest build — v3.5.4** (versionCode 36): the v3.5.4 TV build with the
-delete hotfix, release-signed with the same key as v1.0, so it installs
-over v1.0 as an update.
+**Latest build — v3.5.5** (versionCode 37): the v3.5.5 TV build, the
+phone 3.5.5 history fixes ported to TV, release-signed with the same
+key as v1.0, so it installs over v1.0 as an update.
 
-- File: `nexplayer-3.5.4-tv-hotfix-release.apk` — 51,468,225 bytes (49.1 MB)
-- SHA-256: `29e094baaa1bc0a1a1cb11fc3751e1cb2fff989ad3cf2cae9a89d199076c4001`
+- File: `nexplayer-3.5.5-tv-release.apk` — 51,468,811 bytes (49.1 MB)
+- SHA-256: `7c3d1bc90a9e82d9d351bf44eb3af5ba3774ef365c0eda880989661485ec7963`
 - Package: `neel.nex.player` · minSdk 23 · targetSdk 34
-- Source on `main` is now v3.5.4 (versionCode 36). A 3.5.4 release is
-  not published yet — latest published release is still v3.3.3.
+- Source on `main` is now v3.5.5 (versionCode 37). A 3.5.5 release is
+  not published yet — latest published release is still v3.5.4.
 
-Install note: installs over v1.0–v3.3.3 (same key, higher versionCode).
+Install note: installs over v1.0–v3.5.4 (same key, higher versionCode).
 If a debug build is installed, uninstall it first (signature change —
 saved SMB login, favorites and history are lost on uninstall; sign in
 again once). Play Protect may show "App scan recommended" once for the
@@ -25,6 +25,48 @@ if the old banner still shows. Android 5 is no longer supported
 (minSdk 23); saved SMB logins migrate automatically to encrypted
 storage on first run — sign in again once only if the Keystore cannot
 be used.
+
+---
+
+## v3.5.5 — 10 Dec 2026 (versionCode 37, phone 3.5.5 ported to TV)
+
+APK: `nexplayer-3.5.5-tv-release.apk` — 51,468,811 bytes (49.1 MB),
+versionCode **37**,
+SHA-256 `7c3d1bc90a9e82d9d351bf44eb3af5ba3774ef365c0eda880989661485ec7963`.
+
+What: the phone 3.5.5 history fixes, ported file by file — the watch
+history cap and the history backup. Nothing else changed: the 3.5.4
+delete hotfix is carried over, resume and deletes work exactly as
+before.
+
+How:
+- History cap (`HistoryStore`, MAX_ENTRIES 1,000): on every save the
+  oldest entries by "updated" timestamp are dropped until the history
+  is back under 1,000. The just-saved entry is always the newest, so
+  it is never pruned. An already-over-cap history trims on the first
+  save after the update.
+- History backup (`history_json_bak`, new key in `Prefs`): on every
+  save the last known-good history is copied to the backup BEFORE the
+  new one overwrites the main. If the main ever comes back unreadable,
+  `load()` falls back to the backup and restores it as the new main —
+  a single bad write then loses at most the very last change, never
+  the whole history. If the backup is unreadable too, only then does
+  it reset to empty. The phone's shipped logic was run through five
+  cases off-device (normal save+load, main corrupted, both corrupted,
+  cap at 1,005 saves, backup contents) and behaved as designed in
+  all five; the TV port is the same logic.
+
+Why:
+- The history was one unbounded JSON string (`history_json`) — every
+  video ever played added an entry, every save rewrote the whole
+  string, every load re-parsed it, and a single unreadable string
+  made `load()` reset everything to `{}`. The cap stops the
+  forever-growth; the backup means a single bad write loses at most
+  the very last change. The Room/SQLite split-out is the proper
+  long-term fix, not done yet.
+- Phone flavor in this tree untouched (2.1/code 10). No phone-only
+  code came over with this port — no TransferService, no audio
+  service, same as 3.5.4.
 
 ---
 
