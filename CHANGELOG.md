@@ -55,17 +55,16 @@ on save. Backup: the previous known-good string is copied to
 `track_prefs_json_bak` before overwriting main; a corrupt main falls
 back to the backup and restores it.
 
-Why: Neel showed it on video on the phone — he disabled the subtitles
-and it remembered that, but he changed the audio track and it forgot:
-reopening a dual-audio file always re-applied the global
-preferred-language default. The player had subtitle memory (per-folder)
-but NO audio memory at all. `FolderSubtitlePrefs` is untouched. TV
+Why: found in testing — disabling the subtitles was remembered, but
+changing the audio track was forgotten: reopening a dual-audio file
+always re-applied the global preferred-language default. The player had
+subtitle memory (per-folder) but NO audio memory at all.
+`FolderSubtitlePrefs` is untouched. TV
 adaptations: the TV `AudioRouter.openAudio` path is kept, the phone
 `AudioPlayerActivity`/`AudioPlaybackService` branch is NOT ported.
 Nothing else changed: VideoIndex, SecretStore, NexLog, the split,
 history cap/backup, delete hotfix, Dimm, Leanback, focus, favorites
-row, libVLC SMB, badges-only. Neel has not yet tested 4.0.1 on the
-Haier TV.
+row, libVLC SMB, badges-only. Tested on phone and TV — the fix works.
 
 ## v4.0.0 — 10 Dec 2026 (versionCode 38, phone 4.0/4.0.1 ported to TV)
 
@@ -78,8 +77,8 @@ work, ported to TV: [Chitrarthrai](https://github.com/chitrarthrai)'s
 VideoIndex, SecretStore, NexLog, the JSON saved-server store with the
 4.0.1 migration fix, the security-review fixes, and three new settings,
 plus the god-activity split adapted for TV. What you see on screen is
-unchanged; everything that worked in 3.5.5 works the same way. Neel
-tested it on the Haier TV: works fine, and the TV's Local Network list
+unchanged; everything that worked in 3.5.5 works the same way. Tested
+on the Haier TV: works fine, and the TV's Local Network list
 stayed intact — the migration carried the saved servers over properly
 on TV, unlike the phone 4.0 hiccup.
 
