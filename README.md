@@ -14,10 +14,10 @@ screen made for the TV. It copies fast too: the SMBJ copy engine moves files
 with 16 parallel workers and multi-credit large requests. Plug in a USB
 drive and a USB storage card appears too — unplug it and it's gone.
 
-Package: `neel.nex.player` · Current version: **3.5.5** (Dec 2026,
-versionCode 37) · Latest published release is v3.5.4 (49.1 MB, SHA-256
-`29e094baaa1bc0a1a1cb11fc3751e1cb2fff989ad3cf2cae9a89d199076c4001`) —
-the 3.5.5 source is on `main`, a 3.5.5 release is not published yet.
+Package: `neel.nex.player` · Current version: **4.0.0** (Dec 2026,
+versionCode 38) · Latest published release is v3.5.5 (49.1 MB, SHA-256
+`7c3d1bc90a9e82d9d351bf44eb3af5ba3774ef365c0eda880989661485ec7963`) —
+the 4.0.0 source is on `main`, a 4.0.0 release is not published yet.
 
 This is the TV variant. The same project also has a phone flavor, but this
 repo is the TV source — the phone source lives in the separate NexPlayer repo.
@@ -94,16 +94,28 @@ repo is the TV source — the phone source lives in the separate NexPlayer repo.
   1,000 entries (oldest pruned on save) and backed up before every save
   (`history_json_bak`), so one corrupt history can no longer wipe every
   resume position. Delete hotfix carried over; nothing else changed.
+- **v4.0.0** — phone 4.0/4.0.1 ported to TV: [Chitrarthrai](https://github.com/chitrarthrai)'s
+  VideoIndex (MediaStore All Videos), SecretStore (Keystore AES-GCM login
+  sealing, JSON server store), NexLog, three new settings, and the
+  security-review fixes, plus the god-activity split adapted for TV
+  (`BrowserActivity` 2,825 → 1,578 lines). Same screen, same behaviour —
+  and the TV's Local Network list stayed intact through the migration.
 
 ## Features
 
 - **Leanback TV home** — Favorite + All Videos rows, Browsing, Other, D-pad
   navigation with a focus ring that follows the card's rounded corners.
+- **All Videos, indexed** — the local All Videos list comes from the
+  MediaStore catalogue (`VideoIndex`, by
+  [Chitrarthrai](https://github.com/chitrarthrai)), so videos in deeper
+  folders that the old folder walk never reached now show up.
 - **D-pad player** — OK play/pause, Left/Right ±10s, Menu for
   subtitles/audio/layout panels, focusable seek bar (±3 min with Left/Right).
 - **SMB, the VLC way** — server discovery on the LAN, share/folder browsing
   with libVLC (`ParseNetwork | DoInteract`), the native VLC login dialog,
-  credentials stored encrypted (Android Keystore, AES256_GCM), and SMB2/3 by
+  credentials sealed with a Keystore AES-256-GCM key (`SecretStore`, by
+  [Chitrarthrai](https://github.com/chitrarthrai)) and stored as JSON
+  entries, excluded from backup and device transfer, and SMB2/3 by
   default (up to SMB 3.1.1) with a *Prefer SMB 1* toggle kept as an escape
   hatch for old SMB1-only servers. Saved logins are reused silently.
 - **USB storage** — plug in a USB/OTG drive and a card appears on Home;
@@ -119,7 +131,9 @@ repo is the TV source — the phone source lives in the separate NexPlayer repo.
 - **Dimm theme** — a warm theme (coral, ivory, cream, sage) that replaces
   dark mode on TV.
 - **Setup wizard** — a permissions & setup wizard in Settings (storage, SMB
-  User Mode, USB) so the setup can be changed later.
+  User Mode, USB) so the setup can be changed later — plus the new settings:
+  verbose / debug logs, playback history on/off, and show videos in
+  `.nomedia` folders.
 - **Favorites** — star any folder to pin it on Home.
 - **Smart resume & next episode** — playback resumes at the exact second you
   stopped (unless you're in the last 3 minutes), opening a folder lands on
@@ -172,7 +186,7 @@ or set `ANDROID_HOME`. The release keystore is not in the repo either; without
 it the release build stays unsigned. So a build from this repo is functionally
 identical to the released APK but unsigned — it cannot install over the
 released APK without uninstalling first (different signature), and it reports
-the version on `main` (currently 3.3.3), not the version of the attached
+the version on `main` (currently 4.0.0), not the version of the attached
 release APK. The Gradle wrapper jar is restored by the script above.
 
 ## Layout
@@ -194,6 +208,37 @@ This backup was pushed through the GitHub API, which only carries UTF-8 text,
 so the binary files (launcher PNGs, TV banner, nine-patch PNGs, Gradle wrapper
 jar) are stored base64-encoded under `binary-assets/` with `restore-assets.sh`
 to decode them back. Nothing else is encoded — all source is plain text.
+
+## Credits
+
+- **[Chitrarthrai](https://github.com/chitrarthrai)** — collaborator since
+  Dec 2026. What he implemented:
+  - **VideoIndex** — local All Videos through the MediaStore catalogue, so
+    videos in deeper folders show up.
+  - **SecretStore** — saved SMB passwords sealed with a Keystore AES-256-GCM
+    key (his own rewrite of the earlier encrypted-prefs encryption), with
+    servers stored as JSON entries in `nexplayer_logins.xml`, excluded from
+    backup and device transfer.
+  - **NexLog** — the app's own logging.
+  - **Three new settings** — verbose / debug logs, playback history on/off,
+    show videos in `.nomedia` folders.
+  - **Security review** (`docs/SECURITY_REVIEW_3.4.md`) and its fixes — copy
+    path-traversal checks, no plain-text SMB passwords, hashed password
+    fingerprint in diagnostics, `vlc.log` cleanup, private APK staging, no
+    symlink following.
+  - **The JSON saved-server store + migration** — logins carried over from
+    the 3.4–3.5.5 encrypted file, the pre-3.4 plain prefs, and the
+    unreleased feature-branch store.
+
+  What we changed on top of his work (4.0.0): the god-activity split
+  adapted for TV (`BrowserActivity` 2,825 → 1,578 lines, with `ItemSource`,
+  `SelectionManager`, `SearchFilter` and `PlaybackLauncher` as own classes,
+  keeping the TV side-panel selection, Dimm tint and TV audio path), and
+  the 4.0.1 migration fix that reads the released encrypted logins first
+  so the Local Network list stays intact.
+
+Built on [VideoLAN](https://www.videolan.org/)'s libVLC and the VLC for Android
+open-source project.
 
 ## License
 

@@ -6,17 +6,17 @@ and is untouched by TV work. The v1.0 release has its own changelog,
 and the v1.1–v1.6 builds (the APK-install diagnosis journey) are left
 out here.
 
-**Latest build — v3.5.5** (versionCode 37): the v3.5.5 TV build, the
-phone 3.5.5 history fixes ported to TV, release-signed with the same
+**Latest build — v4.0.0** (versionCode 38): the v4.0.0 TV build, the
+phone 4.0/4.0.1 major changes ported to TV, release-signed with the same
 key as v1.0, so it installs over v1.0 as an update.
 
-- File: `nexplayer-3.5.5-tv-release.apk` — 51,468,811 bytes (49.1 MB)
-- SHA-256: `7c3d1bc90a9e82d9d351bf44eb3af5ba3774ef365c0eda880989661485ec7963`
+- File: `nexplayer-4.0.0-tv-release.apk` — 51,476,175 bytes (49.1 MB)
+- SHA-256: `864d87646589dc5b322736fd1e74681479ba1ff5d8dea37056441dacaf88418c`
 - Package: `neel.nex.player` · minSdk 23 · targetSdk 34
-- Source on `main` is now v3.5.5 (versionCode 37). A 3.5.5 release is
-  not published yet — latest published release is still v3.5.4.
+- Source on `main` is now v4.0.0 (versionCode 38). A 4.0.0 release is
+  not published yet — latest published release is still v3.5.5.
 
-Install note: installs over v1.0–v3.5.4 (same key, higher versionCode).
+Install note: installs over v1.0–v3.5.5 (same key, higher versionCode).
 If a debug build is installed, uninstall it first (signature change —
 saved SMB login, favorites and history are lost on uninstall; sign in
 again once). Play Protect may show "App scan recommended" once for the
@@ -25,6 +25,71 @@ if the old banner still shows. Android 5 is no longer supported
 (minSdk 23); saved SMB logins migrate automatically to encrypted
 storage on first run — sign in again once only if the Keystore cannot
 be used.
+
+---
+
+## v4.0.0 — 10 Dec 2026 (versionCode 38, phone 4.0/4.0.1 ported to TV)
+
+APK: `nexplayer-4.0.0-tv-release.apk` — 51,476,175 bytes (49.1 MB),
+versionCode **38**,
+SHA-256 `864d87646589dc5b322736fd1e74681479ba1ff5d8dea37056441dacaf88418c`.
+
+What: a major version for a major internal change — the phone 4.0/4.0.1
+work, ported to TV: [Chitrarthrai](https://github.com/chitrarthrai)'s
+VideoIndex, SecretStore, NexLog, the JSON saved-server store with the
+4.0.1 migration fix, the security-review fixes, and three new settings,
+plus the god-activity split adapted for TV. What you see on screen is
+unchanged; everything that worked in 3.5.5 works the same way. Neel
+tested it on the Haier TV: works fine, and the TV's Local Network list
+stayed intact — the migration carried the saved servers over properly
+on TV, unlike the phone 4.0 hiccup.
+
+How:
+- Chitrarthrai's VideoIndex: local All Videos through the MediaStore
+  catalogue instead of a folder walk, so videos in deeper folders that
+  the walk never reached now show up. On TV, `MODE_ALL_VIDEOS` now uses
+  `VideoIndex.allVideos()`; the old `scanAllVideos()` depth-4 walk was
+  deleted.
+- Chitrarthrai's SecretStore: saved SMB passwords are sealed with a
+  Keystore AES-256-GCM key (his own rewrite of the 3.4–3.5.5
+  `EncryptedSharedPreferences` encryption). Servers are stored as JSON
+  entries in `nexplayer_logins.xml`, excluded from backup and device
+  transfer. Replaces the 3.4–3.5.5 store; one-time migration carries
+  logins over from the 3.4–3.5.5 encrypted file, the pre-3.4 plain
+  prefs, and the unreleased feature-branch store, then deletes the old
+  copies. Backup rules (`backup_rules.xml` /
+  `data_extraction_rules.xml`) added and wired into the TV manifest.
+  All 7 old `servers()` call sites converted to the new API.
+- Chitrarthrai's NexLog: the app's own logging.
+- Three new settings (his): verbose / debug logs, playback history
+  on/off, show videos in `.nomedia` folders.
+- Chitrarthrai's security review (`docs/SECURITY_REVIEW_3.4.md`) and
+  its fixes: copy path-traversal checks, no plain-text SMB passwords,
+  hashed password fingerprint in diagnostics, `vlc.log` cleanup,
+  private APK staging, no symlink following.
+- The 4.0.1 migration fix (his store, our fix): the migration reads
+  the released 3.4–3.5.5 encrypted logins first and never commits an
+  empty store while the legacy file exists — that's why the TV's saved
+  servers survived, where phone 4.0's migration had emptied the list.
+- The split, TV-adapted: `BrowserActivity` went from 2,825 lines to
+  1,578. Its listing, selection, search and playback are now four own
+  classes — `ItemSource`, `SelectionManager`, `SearchFilter`,
+  `PlaybackLauncher`. TV adaptations: SelectionManager keeps the TV
+  side-panel selection bar (not the phone top bar) with the Dimm tint;
+  PlaybackLauncher uses TV `AudioRouter.openAudio` (the phone
+  `AudioPlayerActivity` / `AudioPlaybackService` branch was NOT
+  ported); TV `collectSubtitles()` and the TV Up-next dialog kept. TV
+  long-press menu, pick-mode navigation, load/loadShares/sign-in,
+  pin/view-mode, USB monitor, and side-panel/D-pad wiring deliberately
+  stayed in BrowserActivity.
+
+Why: 4.0.0 is a major bump because the internals changed this much even
+though the screen looks the same — the split makes the code safe for
+another developer to touch, and the new login store is the one every
+screen now reads and writes through. No phone-only code came over —
+no TransferService, no audio service. Kept from TV 3.5.5: history cap
+1,000 + `history_json_bak` backup, delete hotfix, Dimm, Leanback,
+focus, favorites row, libVLC SMB, badges-only.
 
 ---
 
