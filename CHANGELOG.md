@@ -1,5 +1,44 @@
 # NexPlayerTV Changelog
 
+## 5.0.1 — 13 Dec 2026 (versionCode 49)
+
+APK: `nexplayer-tv-v5.0.1-release.apk` — 51,874,638 bytes,
+SHA-256 `4c7f17c0ce7d7559dc5e5fe15bd288a8f28a66a633785bc185f32dbba3d0ff31`.
+
+### Added
+- SMB signing selector: Sign Off, Sign On, Smart Sign.
+- Smart Sign default, D-pad segments in Advanced.
+- Lock auto-hide, three Right clicks unlock.
+- Save debug log to Downloads, dated file name.
+- Custom SMB options warning shown before use.
+- Update APK package and signer verification.
+
+### Fixed
+- SMB1 toggle truth for browse, playback and copy.
+- Playback error never retries SMB1 when toggle off.
+- Add new server opens normally, no smooth close.
+- Fit, Fill and 16:9 restored, VLC system.
+- Fill zoom visible on matched 16:9 content.
+- Copy path traversal and containment blocked.
+- Diagnostics private and redacted, no credentials.
+- Debug log redacts every credential form.
+- SecretStore has no plain-text fallback.
+- Backup excludes logins, keystore, prefs, diagnostics.
+- Hidden-folder privacy and JSON caps hardened.
+- NetBIOS, bidi names and clipboard hardened.
+
+### Modified
+- Update install re-verifies the APK at tap.
+- Signing policy applied per operation type.
+- Lock hint shows click progress, repeats ignored.
+
+### Removed
+- Hold-Right unlock removed, held repeats never seek.
+
+### Contributors
+- [Chitrarthrai](https://github.com/chitrarthrai) — 4.1 phone interface and earlier core work [kept].
+- TV port, security set, fixes and polish [modified/fixed].
+
 ## 4.6.1 — 12 Dec 2026 (versionCode 47)
 
 APK: `nexplayer-4.6.1-tv-release.apk` — 51,857,720 bytes,

@@ -11,15 +11,16 @@ It finds the server on your Wi-Fi, signs in once, remembers the login
 encrypted, and plays everything with real VLC codecs — 1080p series,
 4K HDR movies — on a clean Leanback home screen made for the TV.
 
-Package: `neel.nex.player` · Current version: **4.6.1** (Dec 2026,
-versionCode 47) · Latest release: [v4.6.1](https://github.com/BlankNameUser/NexPlayerTV/releases/tag/v4.6.1).
+Package: `neel.nex.player` · Current version: **5.0.1** (Dec 2026,
+versionCode 49) · Latest release: [v4.6.1](https://github.com/BlankNameUser/NexPlayerTV/releases/tag/v4.6.1) — the 5.0.1 source is on `main`, a 5.0.1 release is not published yet.
 
 The phone version lives in the separate [NexPlayer](https://github.com/BlankNameUser/NexPlayer) repo.
 
-## What's new in 4.6.1
+## What's new in 5.0.1
 
-- What's new page removed from About.
-- Update Install now works from Downloads on TV.
+- Security set: SMB1 truth, redacted logs, signer check.
+- Smart Sign default, three-click lock unlock.
+- Fit/Fill/16:9 restored, Add server fixed.
 
 Full history: [CHANGELOG.md](CHANGELOG.md).
 
