@@ -2,6 +2,7 @@ package neel.nex.player;
 
 import android.app.Activity;
 import android.app.DownloadManager;
+import android.content.ClipData;
 import android.content.Context;
 import android.content.Intent;
 import android.database.Cursor;
@@ -354,39 +355,80 @@ final class UpdateDialog {
                 && !activity.getPackageManager().canRequestPackageInstalls()) {
             Toast.makeText(activity, R.string.about_update_install_permission,
                     Toast.LENGTH_LONG).show();
-            try {
-                Intent ask = new Intent(
-                        Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
-                        Uri.parse("package:" + activity.getPackageName()));
-                activity.startActivity(ask);
-            } catch (Exception e) {
-                NexLog.survived("ask install permission", e);
-            }
+            askInstallPermission();
             return;
         }
         try {
-            Uri uri = null;
-            File f = downloadedFile();
-            if (f != null) {
-                uri = FileProvider.getUriForFile(activity,
-                        ApkInstaller.PROVIDER_AUTHORITY, f);
-            } else {
-                DownloadManager dm = (DownloadManager)
-                        activity.getSystemService(Context.DOWNLOAD_SERVICE);
-                long id = prefs.updateDownloadId();
-                if (dm != null && id >= 0) uri = dm.getUriForDownloadedFile(id);
-            }
+            Uri uri = installUri();
             if (uri == null) throw new IllegalStateException("no downloaded APK");
             Intent install = new Intent(Intent.ACTION_VIEW);
             install.setDataAndType(uri,
                     "application/vnd.android.package-archive");
             install.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION
                     | Intent.FLAG_ACTIVITY_NEW_TASK);
+            // ClipData carries the read grant into the installer
+            // process on TV builds that ignore the flag alone.
+            install.setClipData(ClipData.newRawUri("", uri));
+            if (install.resolveActivity(activity.getPackageManager()) == null) {
+                throw new IllegalStateException("no package installer");
+            }
             activity.startActivity(install);
         } catch (Exception e) {
             NexLog.survived("install update", e);
             Toast.makeText(activity, R.string.about_update_install_failed,
                     Toast.LENGTH_LONG).show();
         }
+    }
+
+    /** URI for the downloaded update APK. FileProvider first —
+     *  file_paths.xml carries a public Download/ root for exactly
+     *  this file (4.6.0; without it getUriForFile threw and
+     *  Install now always failed on TV). Any failure there falls
+     *  back to DownloadManager's own URI instead of giving up. */
+    private Uri installUri() {
+        File f = downloadedFile();
+        if (f != null) {
+            try {
+                return FileProvider.getUriForFile(activity,
+                        ApkInstaller.PROVIDER_AUTHORITY, f);
+            } catch (Exception e) {
+                NexLog.survived("update FileProvider URI", e);
+            }
+        }
+        DownloadManager dm = (DownloadManager)
+                activity.getSystemService(Context.DOWNLOAD_SERVICE);
+        long id = prefs.updateDownloadId();
+        if (dm != null && id >= 0) {
+            try {
+                return dm.getUriForDownloadedFile(id);
+            } catch (Exception e) {
+                NexLog.survived("update DownloadManager URI", e);
+            }
+        }
+        return null;
+    }
+
+    /** Unknown-apps permission screen, with fallbacks: some TV
+     *  Settings builds do not resolve the per-package action, so
+     *  try it, then the app-details page, then security settings.
+     *  Only the first intent that resolves is started. */
+    private void askInstallPermission() {
+        Uri pkg = Uri.parse("package:" + activity.getPackageName());
+        Intent[] candidates = {
+                new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, pkg),
+                new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, pkg),
+                new Intent(Settings.ACTION_SECURITY_SETTINGS),
+        };
+        for (Intent ask : candidates) {
+            try {
+                if (ask.resolveActivity(activity.getPackageManager()) != null) {
+                    activity.startActivity(ask);
+                    return;
+                }
+            } catch (Exception e) {
+                NexLog.survived("ask install permission", e);
+            }
+        }
+        NexLog.note("ask install permission: no settings screen resolved");
     }
 }

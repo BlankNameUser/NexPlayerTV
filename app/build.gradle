@@ -143,8 +143,8 @@ android {
         }
         tv {
             dimension "device"
-            versionCode 45
-            versionName '4.5.9'
+            versionCode 46
+            versionName '4.6.0'
         }
     }
 }

@@ -8,4 +8,13 @@
 <paths>
     <cache-path name="apk-install" path="apk-install/" />
     <external-files-path name="apk-downloads" path="Download/apk-install/" />
+    <!-- 4.6.0: the update APK is downloaded by DownloadManager into
+         the PUBLIC Downloads folder; without this root
+         FileProvider.getUriForFile threw "Failed to find
+         configured root" and Install now always failed on TV
+         (phone only worked because its paths expose external
+         storage for Share). Narrow: public Download/ only, and
+         the provider is not exported — a file is readable only
+         through the per-URI grant on the installer intent. -->
+    <external-path name="update-downloads" path="Download/" />
 </paths>

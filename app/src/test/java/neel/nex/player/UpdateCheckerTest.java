@@ -57,6 +57,29 @@ public class UpdateCheckerTest {
                 "<string name=\"about_update_changelog\">Changelog</string>"));
     }
 
+    /** 4.6.0 regression guard: the update APK lands in the
+     *  PUBLIC Downloads folder, so file_paths.xml must carry an
+     *  external-path Download/ root or FileProvider.getUriForFile
+     *  throws and Install now always fails on TV. The install
+     *  path must also keep its DownloadManager fallback, the
+     *  ClipData read grant, and the settings fallback chain. */
+    @Test public void installUriCoversPublicDownloads()
+            throws Exception {
+        String paths = read("src/main/res/xml/file_paths.xml");
+        assertTrue("public Download root missing from file_paths",
+                paths.contains("<external-path name=\"update-downloads\""
+                        + " path=\"Download/\""));
+        String code = read("src/main/java/neel/nex/player/UpdateDialog.java");
+        assertTrue(code.contains("Uri installUri()"));
+        assertTrue(code.contains("dm.getUriForDownloadedFile(id)"));
+        assertTrue(code.contains("ClipData.newRawUri"));
+        assertTrue(code.contains(
+                "Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES"));
+        assertTrue(code.contains(
+                "Settings.ACTION_APPLICATION_DETAILS_SETTINGS"));
+        assertTrue(code.contains("Settings.ACTION_SECURITY_SETTINGS"));
+    }
+
     @Test public void changelogMarkdownCleaned() {
         String out = UpdateChecker.cleanChangelog(
                 "## Notes\n- **Fixed** thing\n- [link](https://example.com)");
