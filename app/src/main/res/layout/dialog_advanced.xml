@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 4.1: Settings › Advanced. Holds the settings the design's Settings
+     screen has no row for: audio output, network caching, custom libVLC
+     options and verbose logs (all unchanged in behaviour). -->
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent" android:layout_height="wrap_content">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingStart="24dp" android:paddingEnd="24dp" android:paddingTop="8dp">
+        <TextView style="@style/NexText.GroupHead"
+            android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:text="@string/settings_audio"/>
+        <RadioGroup android:id="@+id/audioGroup"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="4dp">
+            <RadioButton android:id="@+id/audioTrack" android:layout_width="match_parent" android:layout_height="52dp"
+                android:background="@drawable/tv_action_row_bg" android:paddingStart="12dp" android:paddingEnd="12dp"
+                android:focusable="true"
+                android:text="@string/settings_audio_track" android:textSize="15sp"
+                android:textColor="?attr/nexText" app:buttonTint="?attr/nexAccentFg"/>
+            <RadioButton android:id="@+id/audioOpensles" android:layout_width="match_parent" android:layout_height="52dp"
+                android:background="@drawable/tv_action_row_bg" android:paddingStart="12dp" android:paddingEnd="12dp"
+                android:focusable="true"
+                android:text="@string/settings_audio_opensles" android:textSize="15sp"
+                android:textColor="?attr/nexText" app:buttonTint="?attr/nexAccentFg"/>
+        </RadioGroup>
+
+        <TextView style="@style/NexFieldLabel"
+            android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_marginTop="16dp" android:labelFor="@id/etCaching"
+            android:text="@string/settings_caching"/>
+        <EditText android:id="@+id/etCaching" style="@style/NexInput"
+            android:layout_width="match_parent"
+            android:hint="@string/settings_caching_hint" android:inputType="number"/>
+
+        <TextView style="@style/NexFieldLabel"
+            android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_marginTop="16dp" android:labelFor="@id/etCustomVlc"
+            android:text="@string/settings_custom_vlc"/>
+        <EditText android:id="@+id/etCustomVlc" style="@style/NexInput"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:minHeight="72dp" android:paddingTop="12dp" android:paddingBottom="12dp"
+            android:gravity="top|start" android:singleLine="false"
+            android:hint="@string/settings_custom_vlc_hint"
+            android:inputType="textMultiLine" android:minLines="2" android:textSize="14sp"/>
+
+        <!-- Verbose row: item_setting_row inlined (same ids) so this
+             row alone gets the r12 ripple background — an <include>
+             cannot override a background. Negative margins pull the
+             ripple 8dp from the dialog edge while the label stays
+             aligned with the fields above. -->
+        <LinearLayout android:id="@+id/rowVerbose"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:minHeight="64dp"
+            android:orientation="horizontal" android:gravity="center_vertical"
+            android:paddingStart="16dp" android:paddingEnd="16dp"
+            android:paddingTop="6dp" android:paddingBottom="6dp"
+            android:background="@drawable/tv_action_row_bg"
+            android:clickable="true" android:focusable="true">
+            <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
+                android:layout_weight="1" android:orientation="vertical">
+                <TextView android:id="@+id/rowLabel" style="@style/NexText.Body"
+                    android:layout_width="wrap_content" android:layout_height="wrap_content"/>
+                <TextView android:id="@+id/rowNote" style="@style/NexText.Caption"
+                    android:layout_width="wrap_content" android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp" android:visibility="gone"/>
+            </LinearLayout>
+            <TextView android:id="@+id/rowValue" style="@style/NexText.Secondary"
+                android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:layout_marginStart="12dp" android:maxLines="1" android:ellipsize="end"
+                android:maxWidth="160dp"/>
+            <ImageView android:id="@+id/rowChevron"
+                android:layout_width="18dp" android:layout_height="18dp"
+                android:layout_marginStart="2dp"
+                android:src="@drawable/ic_chevron_right" app:tint="?attr/nexText2"
+                android:importantForAccessibility="no"/>
+            <androidx.appcompat.widget.SwitchCompat android:id="@+id/rowSwitch"
+                android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:layout_marginStart="12dp"
+                android:clickable="false" android:focusable="false"
+                android:importantForAccessibility="no"
+                android:thumb="@drawable/switch_thumb" app:track="@drawable/switch_track"
+                app:switchMinWidth="44dp" android:visibility="gone"/>
+        </LinearLayout>
+        <TextView style="@style/NexText.Caption"
+            android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_marginTop="8dp" android:layout_marginBottom="8dp"
+            android:text="@string/settings_apply_note"/>
+    </LinearLayout>
+</ScrollView>

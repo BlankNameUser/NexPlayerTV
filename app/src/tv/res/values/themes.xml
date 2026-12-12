@@ -46,7 +46,22 @@
              Leanback's title font (sans-serif-light, 44sp) and only
              darkens the colour to nex_title_brand: slightly visible,
              readable, not loud. -->
-        <item name="browseTitleTextStyle">@style/NexTvTitleText</item>
+        <item name="browseTitleTextStyle">@style/NexTvTitleText</item>        <item name="nexText2">@color/nex_text_secondary</item>
+        <item name="nexAccent">@color/nex_blue</item>
+        <item name="nexAccentFg">@color/nex_accent_fg</item>
+        <item name="nexAccentInk">@color/nex_blue_dark</item>
+        <item name="nexAccentSoft">@color/nex_blue_light</item>
+        <item name="nexOnAccent">@color/nex_on_accent</item>
+        <item name="nexRedSoft">@color/nex_red_light</item>
+        <item name="nexMuted">@color/nex_muted</item>
+        <item name="nexOff">@color/nex_off</item>
+            <item name="nexFocusFill">#E2E8F1</item>
+        <item name="nexFocusPressed">#D3DBE7</item>
+        <item name="nexFocusAccent">#006DD6</item>
+        <item name="nexSelectedFocusFill">#C9DFF8</item>
+            <item name="android:listSelector">@drawable/tv_action_row_bg</item>
+        <item name="android:colorControlHighlight">?attr/nexFocusPressed</item>
+        <item name="colorControlHighlight">?attr/nexFocusPressed</item>
     </style>
 
     <!-- v2.4-tv: Dimm theme for the Leanback home — the same rose
@@ -88,18 +103,69 @@
         <item name="pairLeft">@drawable/btn_pair_left_dimm</item>
         <item name="pairRight">@drawable/btn_pair_right_dimm</item>
         <item name="albumPlaceholder">@drawable/ic_album_placeholder_dimm</item>
-        <item name="browseTitleTextStyle">@style/NexTvTitleText.Dimm</item>
+        <item name="browseTitleTextStyle">@style/NexTvTitleText.Dimm</item>        <item name="nexText2">@color/dimm_text_secondary</item>
+        <item name="nexAccent">@color/dimm_accent</item>
+        <item name="nexAccentFg">@color/dimm_accent_fg</item>
+        <item name="nexAccentInk">@color/dimm_accent_ink</item>
+        <item name="nexAccentSoft">@color/dimm_accent_soft</item>
+        <item name="nexOnAccent">@color/dimm_on_accent</item>
+        <item name="nexRedSoft">@color/dimm_red_soft</item>
+        <item name="nexMuted">@color/dimm_muted</item>
+        <item name="nexOff">@color/dimm_off</item>
+            <item name="nexFocusFill">#D8C4AE</item>
+        <item name="nexFocusPressed">#C9AF94</item>
+        <item name="nexFocusAccent">#DE8A89</item>
+        <item name="nexSelectedFocusFill">#E3A49E</item>
+            <item name="android:listSelector">@drawable/tv_action_row_bg</item>
+        <item name="android:colorControlHighlight">?attr/nexFocusPressed</item>
+        <item name="colorControlHighlight">?attr/nexFocusPressed</item>
     </style>
 
     <style name="NexTvTitleText" parent="Widget.Leanback.Title.Text">
-        <item name="android:textAppearance">@style/NexTvTitleTextAppearance</item>
+        <item name="android:textAppearance">@style/NexTvTitleTextAppearance</item>        <item name="nexText2">@color/nex_text_secondary</item>
+        <item name="nexAccent">@color/nex_blue</item>
+        <item name="nexAccentFg">@color/nex_accent_fg</item>
+        <item name="nexAccentInk">@color/nex_blue_dark</item>
+        <item name="nexAccentSoft">@color/nex_blue_light</item>
+        <item name="nexOnAccent">@color/nex_on_accent</item>
+        <item name="nexRedSoft">@color/nex_red_light</item>
+        <item name="nexMuted">@color/nex_muted</item>
+        <item name="nexOff">@color/nex_off</item>
+            <item name="nexFocusFill">#E2E8F1</item>
+        <item name="nexFocusPressed">#D3DBE7</item>
+        <item name="nexFocusAccent">#006DD6</item>
+        <item name="nexSelectedFocusFill">#C9DFF8</item>
     </style>
 
     <style name="NexTvTitleTextAppearance" parent="TextAppearance.Leanback.Title">
-        <item name="android:textColor">?attr/nexTitleBrand</item>
+        <item name="android:textColor">?attr/nexTitleBrand</item>        <item name="nexText2">@color/nex_text_secondary</item>
+        <item name="nexAccent">@color/nex_blue</item>
+        <item name="nexAccentFg">@color/nex_accent_fg</item>
+        <item name="nexAccentInk">@color/nex_blue_dark</item>
+        <item name="nexAccentSoft">@color/nex_blue_light</item>
+        <item name="nexOnAccent">@color/nex_on_accent</item>
+        <item name="nexRedSoft">@color/nex_red_light</item>
+        <item name="nexMuted">@color/nex_muted</item>
+        <item name="nexOff">@color/nex_off</item>
+            <item name="nexFocusFill">#E2E8F1</item>
+        <item name="nexFocusPressed">#D3DBE7</item>
+        <item name="nexFocusAccent">#006DD6</item>
+        <item name="nexSelectedFocusFill">#C9DFF8</item>
     </style>
 
     <style name="NexTvTitleText.Dimm" parent="Widget.Leanback.Title.Text">
-        <item name="android:textAppearance">@style/NexTvTitleTextAppearance</item>
+        <item name="android:textAppearance">@style/NexTvTitleTextAppearance</item>        <item name="nexText2">@color/dimm_text_secondary</item>
+        <item name="nexAccent">@color/dimm_accent</item>
+        <item name="nexAccentFg">@color/dimm_accent_fg</item>
+        <item name="nexAccentInk">@color/dimm_accent_ink</item>
+        <item name="nexAccentSoft">@color/dimm_accent_soft</item>
+        <item name="nexOnAccent">@color/dimm_on_accent</item>
+        <item name="nexRedSoft">@color/dimm_red_soft</item>
+        <item name="nexMuted">@color/dimm_muted</item>
+        <item name="nexOff">@color/dimm_off</item>
+            <item name="nexFocusFill">#D8C4AE</item>
+        <item name="nexFocusPressed">#C9AF94</item>
+        <item name="nexFocusAccent">#DE8A89</item>
+        <item name="nexSelectedFocusFill">#E3A49E</item>
     </style>
 </resources>

@@ -143,8 +143,8 @@ android {
         }
         tv {
             dimension "device"
-            versionCode 40
-            versionName '4.0.2'
+            versionCode 45
+            versionName '4.5.9'
         }
     }
 }
@@ -185,6 +185,8 @@ dependencies {
     // has everything the TV home needs (BrowseSupportFragment, rows,
     // presenters). Revisit when the project moves to compileSdk 35.
     tvImplementation 'androidx.leanback:leanback:1.0.0'
+    testImplementation 'junit:junit:4.13.2'
+    testImplementation 'org.json:json:20240303'
 }
 
 configurations.all {

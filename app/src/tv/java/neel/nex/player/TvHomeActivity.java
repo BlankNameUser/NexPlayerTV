@@ -49,10 +49,9 @@ public class TvHomeActivity extends FragmentActivity {
 
     @Override
     protected void attachBaseContext(Context newBase) {
-        Prefs prefs = new Prefs(newBase);
         Configuration config = new Configuration(newBase.getResources().getConfiguration());
-        int night = prefs.isDark() ? Configuration.UI_MODE_NIGHT_YES
-                : Configuration.UI_MODE_NIGHT_NO;
+        // White/Dimm only: night resources never apply on TV.
+        int night = Configuration.UI_MODE_NIGHT_NO;
         config.uiMode = (config.uiMode & ~Configuration.UI_MODE_NIGHT_MASK) | night;
         super.attachBaseContext(newBase.createConfigurationContext(config));
     }

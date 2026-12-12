@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- TV copy progress: right side panel, solid, D-pad focusable. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical" android:background="@drawable/tv_side_panel_bg"
+    android:paddingStart="28dp" android:paddingEnd="28dp"
+    android:paddingTop="32dp" android:paddingBottom="32dp">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="horizontal" android:gravity="center_vertical">
+        <ImageView android:id="@+id/copyIcon"
+            android:layout_width="48dp" android:layout_height="48dp"
+            android:background="@drawable/icon_bg" android:padding="11dp"
+            android:src="@drawable/ic_copy" app:tint="?attr/nexAccentFg"
+            android:importantForAccessibility="no"/>
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content"
+            android:layout_weight="1" android:layout_marginStart="14dp"
+            android:layout_marginEnd="12dp" android:orientation="vertical">
+            <TextView android:id="@+id/copyTitle" style="@style/NexText.RowTitle"
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:textSize="20sp"/>
+            <TextView android:id="@+id/copyNow" style="@style/NexText.Caption"
+                android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:layout_marginTop="4dp" android:maxLines="2" android:ellipsize="middle"
+                android:textSize="15sp"/>
+        </LinearLayout>
+        <TextView android:id="@+id/copyPct"
+            android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:textSize="18sp" android:textStyle="bold"
+            android:textColor="?attr/nexAccentInk"/>
+    </LinearLayout>
+    <ProgressBar android:id="@+id/copyBar"
+        style="?android:attr/progressBarStyleHorizontal"
+        android:layout_width="match_parent" android:layout_height="8dp"
+        android:layout_marginTop="20dp" android:max="1000"
+        android:progressDrawable="@drawable/progress_track"
+        android:indeterminateTint="?attr/nexAccent"/>
+    <TextView android:id="@+id/copyBytes" style="@style/NexText.Caption"
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginTop="12dp" android:maxLines="1" android:textSize="15sp"/>
+    <TextView android:id="@+id/copyEta" style="@style/NexText.Caption"
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginTop="4dp" android:maxLines="1" android:textSize="15sp"/>
+    <View android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"/>
+    <Button android:id="@+id/copyHide" style="@style/NexButton"
+        android:layout_width="match_parent" android:layout_height="56dp"
+        android:background="@drawable/tv_sleep_pill_bg" android:textColor="?attr/nexText"
+        android:focusable="true" android:textSize="17sp" android:text="@string/copy_hide"/>
+    <Button android:id="@+id/copyCancel" style="@style/NexButton"
+        android:layout_width="match_parent" android:layout_height="56dp"
+        android:layout_marginTop="12dp"
+        android:background="@drawable/tv_sleep_pill_bg" android:textColor="?attr/nexText"
+        android:focusable="true" android:textSize="17sp" android:text="@android:string/cancel"/>
+</LinearLayout>

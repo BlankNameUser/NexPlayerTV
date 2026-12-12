@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Audio seek track: thin 3dp pill track. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:id="@android:id/background" android:gravity="center_vertical|fill_horizontal">
+        <shape><corners android:radius="2dp"/><size android:height="3.2dp"/><solid android:color="?attr/nexDivider"/></shape>
+    </item>
+    <item android:id="@android:id/secondaryProgress" android:gravity="center_vertical|fill_horizontal">
+        <clip><shape><corners android:radius="2dp"/><size android:height="3.2dp"/><solid android:color="?attr/nexMuted"/></shape></clip>
+    </item>
+    <item android:id="@android:id/progress" android:gravity="center_vertical|fill_horizontal">
+        <clip><shape><corners android:radius="2dp"/><size android:height="3.2dp"/><solid android:color="?attr/nexBlue"/></shape></clip>
+    </item>
+</layer-list>

@@ -34,6 +34,12 @@ public class TvCardPresenter extends Presenter {
         // Visibility is set in BOTH branches: recycled views must
         // never keep a hidden subtitle (or a shown one) from the
         // card they rendered before.
+        View badge = v.findViewById(R.id.tvCardBadge);
+        if (badge != null) badge.setVisibility(card.badge ? View.VISIBLE : View.GONE);
+        v.setContentDescription(card.title
+                + (card.subtitle == null || card.subtitle.isEmpty()
+                        ? "" : ", " + card.subtitle)
+                + (card.badge ? ", update available" : ""));
         TextView sub = v.findViewById(R.id.tvCardSub);
         if (card.subtitle == null || card.subtitle.isEmpty()) {
             sub.setVisibility(View.GONE);

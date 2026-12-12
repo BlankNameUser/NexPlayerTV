@@ -16,4 +16,9 @@ final class NexLog {
     static void survived(String what, Throwable t) {
         Log.w(TAG, what + ": " + t, t);
     }
+
+    /** 4.5.8: a deliberately dropped save/action, with reason. */
+    static void note(String what) {
+        Log.w(TAG, what);
+    }
 }

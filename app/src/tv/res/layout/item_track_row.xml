@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- TV track row, minimal like the phone panel: quiet r12 row on the
+     dark panel, plain when unselected, muted tint + accent check/text
+     when selected, slightly darker/stepped fill when focused
+     (player_track_row). No big flashy pill, no bright ring. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:minHeight="52dp"
+    android:orientation="horizontal" android:gravity="center_vertical"
+    android:background="@drawable/player_track_row" android:clipToOutline="true"
+    android:foreground="@drawable/ripple_white_r12"
+    android:paddingStart="14dp" android:paddingEnd="14dp"
+    android:paddingTop="7dp" android:paddingBottom="7dp"
+    android:layout_marginBottom="4dp"
+    android:clickable="true" android:focusable="true">
+    <TextView android:id="@+id/trackCheck"
+        android:layout_width="22dp" android:layout_height="wrap_content"
+        android:textSize="17sp" android:textStyle="bold"
+        android:textColor="@color/player_track_on_fg"/>
+    <TextView android:id="@+id/trackName"
+        android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+        android:layout_marginStart="8dp"
+        android:textSize="17sp" android:fontFamily="sans-serif-medium" android:textColor="#FFFFFF"/>
+</LinearLayout>

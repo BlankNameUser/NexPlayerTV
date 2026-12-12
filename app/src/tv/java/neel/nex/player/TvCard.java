@@ -9,6 +9,7 @@ public class TvCard {
     public String subtitle;
     public final int iconRes;
     public final Runnable action;
+    public boolean badge = false;
 
     public TvCard(String title, String subtitle, int iconRes, Runnable action) {
         this.title = title;

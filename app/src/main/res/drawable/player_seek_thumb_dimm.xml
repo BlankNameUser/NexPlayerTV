@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Seek thumb: one fixed 18dp circle in EVERY state. A thumb whose
+     intrinsic size changes with focus gets stretched by SeekBar into
+     the old bounds (eggy / ping-pong oval); focus only thickens the
+     white ring inside the same round silhouette. -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android" android:constantSize="true">
+    <item android:state_focused="true">
+        <layer-list>
+            <item><shape android:shape="oval">
+                <size android:width="18dp" android:height="18dp"/>
+                <solid android:color="#FFFFFF"/></shape></item>
+            <item android:left="3dp" android:top="3dp"
+                  android:right="3dp" android:bottom="3dp">
+                <shape android:shape="oval">
+                    <size android:width="12dp" android:height="12dp"/>
+                    <solid android:color="#EA9897"/></shape></item>
+        </layer-list>
+    </item>
+    <item android:state_pressed="true">
+        <layer-list>
+            <item><shape android:shape="oval">
+                <size android:width="18dp" android:height="18dp"/>
+                <solid android:color="#FFFFFF"/></shape></item>
+            <item android:left="3dp" android:top="3dp"
+                  android:right="3dp" android:bottom="3dp">
+                <shape android:shape="oval">
+                    <size android:width="12dp" android:height="12dp"/>
+                    <solid android:color="#EA9897"/></shape></item>
+        </layer-list>
+    </item>
+    <item>
+        <layer-list>
+            <item><shape android:shape="oval">
+                <size android:width="18dp" android:height="18dp"/>
+                <solid android:color="#FFFFFF"/></shape></item>
+            <item android:left="2dp" android:top="2dp" android:right="2dp" android:bottom="2dp">
+                <shape android:shape="oval">
+                    <size android:width="14dp" android:height="14dp"/>
+                    <solid android:color="#EA9897"/></shape></item>
+        </layer-list>
+    </item>
+</selector>

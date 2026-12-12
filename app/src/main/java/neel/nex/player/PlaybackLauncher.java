@@ -36,6 +36,21 @@ final class PlaybackLauncher {
     /** v1-tv3: the "Last played" chip (null only if the layout has
      *  no chip view — the phone layout has one since v2.1-phone). */
     View lastPlayedChip;
+    static boolean playNextRequested = false;
+    static String endedPrivateUri = null;
+    private boolean fromStartOnce = false, autoplayOnce = false;
+
+    void playFromStart(MediaItem item) {
+        fromStartOnce = true;
+        onItemClick(item);
+        fromStartOnce = false;
+    }
+
+    void playAll(MediaItem folder) {
+        autoplayOnce = true;
+        onItemClick(folder);
+        autoplayOnce = false;
+    }
 
     PlaybackLauncher(BrowserActivity activity) {
         this.activity = activity;
@@ -121,6 +136,7 @@ final class PlaybackLauncher {
             i.putExtra(BrowserActivity.EXTRA_TITLE, item.name);
             i.putExtra(BrowserActivity.EXTRA_SMB_USER, activity.smbUser);
             i.putExtra(BrowserActivity.EXTRA_SMB_PASS, activity.smbPass);
+            if (autoplayOnce) i.putExtra(BrowserActivity.EXTRA_AUTOPLAY, true);
             activity.startActivity(i);
             return;
         }
@@ -220,6 +236,15 @@ final class PlaybackLauncher {
                 if (parent != null) folderUri = parent.getAbsolutePath();
             }
             i.putExtra(PlayerActivity.EXTRA_FOLDER_URI, folderUri);
+            if (fromStartOnce) i.putExtra(PlayerActivity.EXTRA_FROM_START, true);
+            MediaItem next = nextVideoAfter(activity.adapter.getItems(), item);
+            if (next != null) i.putExtra(PlayerActivity.EXTRA_NEXT_TITLE, next.name);
+            String res = activity.thumbs.resolutionFor(item.uri);
+            if (res != null && !res.isEmpty()) {
+                i.putExtra(PlayerActivity.EXTRA_SUB_LINE, res);
+            }
+            endedPrivateUri = null;
+            playNextRequested = false;
             activity.startActivity(i);
         }
     }
@@ -399,6 +424,10 @@ final class PlaybackLauncher {
     void maybeShowUpNext() {
         String playedUri = returningFromPlayerUri;
         returningFromPlayerUri = null;
+        boolean playNow = playNextRequested;
+        playNextRequested = false;
+        String endedPrivate = endedPrivateUri;
+        endedPrivateUri = null;
         if (playedUri == null) return;
         List<MediaItem> items = activity.adapter.getItems();
         MediaItem played = null;
@@ -420,7 +449,15 @@ final class PlaybackLauncher {
         // still works from the saved position). The Last-played/
         // Up-next chip is untouched — it still says "Up next" for
         // a watched episode and "Last played" for a part-way one.
-        if (!activity.history.isWatched(playedUri)) return;
+        if (playNow) {
+            MediaItem nextNow = nextVideoAfter(items, played);
+            if (nextNow != null) onItemClick(nextNow);
+            return;
+        }
+        boolean ended = activity.history.isWatched(playedUri)
+                || (endedPrivate != null
+                        && endedPrivate.equals(SmbClient.stripCredentials(playedUri)));
+        if (!ended) return;
         MediaItem next = nextVideoAfter(items, played);
         if (next == null) return;
         showUpNextDialog(next);
@@ -433,7 +470,8 @@ final class PlaybackLauncher {
      *  "Play next"; Left/Right moves between the two choices.
      *  The buttons are real image assets, not XML shapes: "Play
      *  next" is the blue 18dp pill (btn_tv_primary), "Stay here"
-     *  the rounded card (tv_card) — both with the tv5+ 3dp focus
+     *  the white pill of the same shape/size family (btn_tv_white)
+     *  — both with the tv5+ 3dp focus
      *  ring inside the same outline. The ring is swapped explicitly
      *  on focus change (tv6 lesson: the selector alone is not
      *  trusted to switch visibly at runtime), resolved by name so
@@ -475,7 +513,7 @@ final class PlaybackLauncher {
         btnPlay.setText(R.string.up_next_play);
         btnPlay.setTextSize(tv ? 18 : 16);
         btnPlay.setTextColor(ThemeHelper.resolveColor(activity, R.attr.nexBtnPrimaryText));
-        btnPlay.setMinHeight((int) ((tv ? 56 : 48) * d));
+        btnPlay.setMinHeight((int) ((tv ? 64 : 48) * d));
         btnPlay.setPadding((int) (28 * d), 0, (int) (28 * d), 0);
         wireUpNextButton(btnPlay, "btn_tv_primary_focused", "btn_tv_primary",
                 R.drawable.btn_primary);
@@ -483,9 +521,9 @@ final class PlaybackLauncher {
         btnStay.setText(R.string.up_next_stay);
         btnStay.setTextSize(tv ? 18 : 16);
         btnStay.setTextColor(ThemeHelper.resolveColor(activity, R.attr.nexText));
-        btnStay.setMinHeight((int) ((tv ? 56 : 48) * d));
+        btnStay.setMinHeight((int) ((tv ? 64 : 48) * d));
         btnStay.setPadding((int) (28 * d), 0, (int) (28 * d), 0);
-        wireUpNextButton(btnStay, "tv_card_focused", "tv_card",
+        wireUpNextButton(btnStay, "btn_tv_white_focused", "btn_tv_white",
                 R.drawable.card_bg);
         // D-pad Left/Right between the two choices, deterministically
         // (geometric focus search alone is not trusted on TV).

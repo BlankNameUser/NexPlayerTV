@@ -31,4 +31,19 @@
     <attr name="pairLeft" format="reference"/>
     <attr name="pairRight" format="reference"/>
     <attr name="albumPlaceholder" format="reference"/>
+    <attr name="nexText2" format="color"/>
+    <attr name="nexAccent" format="color"/>
+    <attr name="nexAccentFg" format="color"/>
+    <attr name="nexAccentInk" format="color"/>
+    <attr name="nexAccentSoft" format="color"/>
+    <attr name="nexOnAccent" format="color"/>
+    <attr name="nexRedSoft" format="color"/>
+    <attr name="nexMuted" format="color"/>
+    <attr name="nexOff" format="color"/>
+    <!-- 4.5.7: subtle selector: focused option is a slightly darker
+         shade of its own surface, never a bright funky fill. -->
+    <attr name="nexFocusFill" format="color"/>
+    <attr name="nexFocusPressed" format="color"/>
+    <attr name="nexFocusAccent" format="color"/>
+    <attr name="nexSelectedFocusFill" format="color"/>
 </resources>

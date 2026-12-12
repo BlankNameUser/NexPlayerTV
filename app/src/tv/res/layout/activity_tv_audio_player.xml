@@ -15,7 +15,7 @@
         android:gravity="center_horizontal">
         <ImageView android:id="@+id/audioCover"
             android:layout_width="320dp" android:layout_height="320dp"
-            android:background="@drawable/thumb_bg_light" android:scaleType="centerCrop"
+            android:background="@drawable/audio_cover_bg" android:scaleType="centerCrop"
             android:src="?attr/albumPlaceholder"
             android:contentDescription="Album art"/>
         <TextView android:id="@+id/audioTitle"
@@ -33,6 +33,10 @@
             android:layout_marginTop="4dp" android:gravity="center"
             android:textSize="18sp" android:maxLines="1" android:ellipsize="end"
             android:textColor="?attr/nexTextSecondary"/>
+        <neel.nex.player.AudioBadgeFlowLayout android:id="@+id/audioBadges"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:contentDescription="@string/audio_quality_row"/>
         <TextView android:id="@+id/audioTrackIndex"
             android:layout_width="match_parent" android:layout_height="wrap_content"
             android:layout_marginTop="12dp" android:gravity="center"
@@ -52,6 +56,17 @@
                 android:layout_marginStart="16dp"
                 android:text="Now playing" android:textSize="22sp" android:textStyle="bold"
                 android:textColor="?attr/nexText"/>
+            <View android:layout_width="0dp" android:layout_height="1dp"
+                android:layout_weight="1"/>
+            <TextView android:id="@+id/audioSleep"
+                android:layout_width="wrap_content" android:layout_height="52dp"
+                android:minWidth="132dp" android:gravity="center"
+                android:paddingStart="20dp" android:paddingEnd="20dp"
+                android:background="@drawable/tv_sleep_pill_bg"
+                android:focusable="true" android:clickable="true"
+                android:text="@string/audio_sleep" android:textSize="17sp"
+                android:textStyle="bold" android:textColor="?attr/nexText"
+                android:contentDescription="@string/audio_sleep_desc_off"/>
         </LinearLayout>
         <!-- Transport controls: generous 20dp gaps, solid asset
              buttons — no touching pills. -->
@@ -60,16 +75,19 @@
             android:layout_marginTop="28dp">
             <ImageButton android:id="@+id/audioPrev"
                 android:layout_width="72dp" android:layout_height="72dp"
-                android:background="?attr/cardBg" android:src="@drawable/ic_skip_previous"
+                android:background="@drawable/tv_audio_btn_bg" android:src="@drawable/ic_skip_previous"
+                android:padding="11dp" android:scaleType="fitCenter"
                 android:contentDescription="Previous track"/>
             <ImageButton android:id="@+id/audioPlayPause"
                 android:layout_width="88dp" android:layout_height="88dp"
                 android:layout_marginStart="20dp" android:layout_marginEnd="20dp"
-                android:background="?attr/cardBg" android:src="@drawable/ic_play"
+                android:background="@drawable/tv_audio_btn_bg" android:src="@drawable/ic_play"
+                android:padding="13dp" android:scaleType="fitCenter"
                 android:contentDescription="Play"/>
             <ImageButton android:id="@+id/audioNext"
                 android:layout_width="72dp" android:layout_height="72dp"
-                android:background="?attr/cardBg" android:src="@drawable/ic_skip_next"
+                android:background="@drawable/tv_audio_btn_bg" android:src="@drawable/ic_skip_next"
+                android:padding="11dp" android:scaleType="fitCenter"
                 android:contentDescription="Next track"/>
         </LinearLayout>
         <!-- Seek bar: Left/Right seeks when focused; the thumb
@@ -82,11 +100,12 @@
                 android:gravity="center" android:text="0:00"
                 android:textSize="16sp" android:textColor="?attr/nexTextSecondary"/>
             <SeekBar android:id="@+id/audioSeekBar"
-                android:layout_width="0dp" android:layout_height="wrap_content"
-                android:layout_weight="1" android:max="100"
+                android:layout_width="0dp" android:layout_height="40dp" android:minHeight="3.2dp" android:maxHeight="3.2dp"
+                android:layout_weight="1" android:max="100" android:thumbOffset="8dp"
+                android:progressDrawable="@drawable/tv_audio_seek_progress"
+                android:splitTrack="false"
                 android:thumb="@drawable/seek_thumb"
                 android:progressTint="?attr/nexBlue"
-                android:thumbTint="?attr/nexBlue"
                 android:focusable="true"
                 android:contentDescription="Seek"/>
             <TextView android:id="@+id/audioTimeTotal"

@@ -12,6 +12,8 @@
          player keeps its own black-bar theme (Theme.NexPlayer.Player),
          untouched. -->
     <style name="Theme.NexPlayer" parent="Theme.AppCompat.DayNight.NoActionBar">
+        <item name="buttonBarButtonStyle">@style/NexDialogButton</item>
+        <item name="android:buttonBarButtonStyle">@style/NexDialogButton</item>
         <item name="colorPrimary">@color/nex_blue</item>
         <item name="colorPrimaryDark">@color/nex_blue_dark</item>
         <item name="colorAccent">@color/nex_blue</item>
@@ -55,7 +57,22 @@
         <item name="fieldBg">@drawable/field_bg</item>
         <item name="pairLeft">@drawable/btn_pair_left</item>
         <item name="pairRight">@drawable/btn_pair_right</item>
-        <item name="albumPlaceholder">@drawable/ic_album_placeholder</item>
+        <item name="albumPlaceholder">@drawable/ic_album_placeholder</item>        <item name="nexText2">@color/nex_text_secondary</item>
+        <item name="nexAccent">@color/nex_blue</item>
+        <item name="nexAccentFg">@color/nex_accent_fg</item>
+        <item name="nexAccentInk">@color/nex_blue_dark</item>
+        <item name="nexAccentSoft">@color/nex_blue_light</item>
+        <item name="nexOnAccent">@color/nex_on_accent</item>
+        <item name="nexRedSoft">@color/nex_red_light</item>
+        <item name="nexMuted">@color/nex_muted</item>
+        <item name="nexOff">@color/nex_off</item>
+            <item name="nexFocusFill">#E2E8F1</item>
+        <item name="nexFocusPressed">#D3DBE7</item>
+        <item name="nexFocusAccent">#006DD6</item>
+        <item name="nexSelectedFocusFill">#C9DFF8</item>
+            <item name="android:listSelector">@drawable/tv_action_row_bg</item>
+        <item name="android:colorControlHighlight">?attr/nexFocusPressed</item>
+        <item name="colorControlHighlight">?attr/nexFocusPressed</item>
     </style>
 
     <!-- v2.4-tv: Dimm theme — the rose theme that replaces the
@@ -105,7 +122,22 @@
         <item name="fieldBg">@drawable/field_bg_dimm</item>
         <item name="pairLeft">@drawable/btn_pair_left_dimm</item>
         <item name="pairRight">@drawable/btn_pair_right_dimm</item>
-        <item name="albumPlaceholder">@drawable/ic_album_placeholder_dimm</item>
+        <item name="albumPlaceholder">@drawable/ic_album_placeholder_dimm</item>        <item name="nexText2">@color/dimm_text_secondary</item>
+        <item name="nexAccent">@color/dimm_accent</item>
+        <item name="nexAccentFg">@color/dimm_accent_fg</item>
+        <item name="nexAccentInk">@color/dimm_accent_ink</item>
+        <item name="nexAccentSoft">@color/dimm_accent_soft</item>
+        <item name="nexOnAccent">@color/dimm_on_accent</item>
+        <item name="nexRedSoft">@color/dimm_red_soft</item>
+        <item name="nexMuted">@color/dimm_muted</item>
+        <item name="nexOff">@color/dimm_off</item>
+            <item name="nexFocusFill">#D8C4AE</item>
+        <item name="nexFocusPressed">#C9AF94</item>
+        <item name="nexFocusAccent">#DE8A89</item>
+        <item name="nexSelectedFocusFill">#E3A49E</item>
+            <item name="android:listSelector">@drawable/tv_action_row_bg</item>
+        <item name="android:colorControlHighlight">?attr/nexFocusPressed</item>
+        <item name="colorControlHighlight">?attr/nexFocusPressed</item>
     </style>
 
     <!-- Fullscreen video player: no action bar, no blue status bar —
@@ -119,14 +151,50 @@
     <style name="ThemeOverlay.NexPlayer.Popup" parent="ThemeOverlay.AppCompat.Dark">
         <item name="android:popupMenuStyle">@style/NexPlayerPopupMenu</item>
         <item name="android:textAppearanceLargePopupMenu">@style/NexPlayerPopupText</item>
-        <item name="android:textAppearanceSmallPopupMenu">@style/NexPlayerPopupText</item>
+        <item name="android:textAppearanceSmallPopupMenu">@style/NexPlayerPopupText</item>        <item name="nexText2">@color/nex_text_secondary</item>
+        <item name="nexAccent">@color/nex_blue</item>
+        <item name="nexAccentFg">@color/nex_accent_fg</item>
+        <item name="nexAccentInk">@color/nex_blue_dark</item>
+        <item name="nexAccentSoft">@color/nex_blue_light</item>
+        <item name="nexOnAccent">@color/nex_on_accent</item>
+        <item name="nexRedSoft">@color/nex_red_light</item>
+        <item name="nexMuted">@color/nex_muted</item>
+        <item name="nexOff">@color/nex_off</item>
+            <item name="nexFocusFill">#33333B</item>
+        <item name="nexFocusPressed">#3E3E47</item>
+        <item name="nexFocusAccent">#006DD6</item>
+        <item name="nexSelectedFocusFill">#1F2E42</item>
     </style>
     <style name="NexPlayerPopupMenu" parent="Widget.AppCompat.PopupMenu">
-        <item name="android:popupBackground">@drawable/menu_bg</item>
+        <item name="android:popupBackground">@drawable/menu_bg</item>        <item name="nexText2">@color/nex_text_secondary</item>
+        <item name="nexAccent">@color/nex_blue</item>
+        <item name="nexAccentFg">@color/nex_accent_fg</item>
+        <item name="nexAccentInk">@color/nex_blue_dark</item>
+        <item name="nexAccentSoft">@color/nex_blue_light</item>
+        <item name="nexOnAccent">@color/nex_on_accent</item>
+        <item name="nexRedSoft">@color/nex_red_light</item>
+        <item name="nexMuted">@color/nex_muted</item>
+        <item name="nexOff">@color/nex_off</item>
+            <item name="nexFocusFill">#33333B</item>
+        <item name="nexFocusPressed">#3E3E47</item>
+        <item name="nexFocusAccent">#006DD6</item>
+        <item name="nexSelectedFocusFill">#1F2E42</item>
     </style>
     <style name="NexPlayerPopupText" parent="TextAppearance.AppCompat.Widget.PopupMenu.Large">
         <item name="android:textColor">@color/white</item>
-        <item name="android:textSize">15sp</item>
+        <item name="android:textSize">15sp</item>        <item name="nexText2">@color/nex_text_secondary</item>
+        <item name="nexAccent">@color/nex_blue</item>
+        <item name="nexAccentFg">@color/nex_accent_fg</item>
+        <item name="nexAccentInk">@color/nex_blue_dark</item>
+        <item name="nexAccentSoft">@color/nex_blue_light</item>
+        <item name="nexOnAccent">@color/nex_on_accent</item>
+        <item name="nexRedSoft">@color/nex_red_light</item>
+        <item name="nexMuted">@color/nex_muted</item>
+        <item name="nexOff">@color/nex_off</item>
+            <item name="nexFocusFill">#33333B</item>
+        <item name="nexFocusPressed">#3E3E47</item>
+        <item name="nexFocusAccent">#006DD6</item>
+        <item name="nexSelectedFocusFill">#1F2E42</item>
     </style>
 
     <style name="Theme.NexPlayer.Player" parent="Theme.AppCompat.DayNight.NoActionBar">
@@ -140,6 +208,8 @@
         <item name="android:statusBarColor">@color/black</item>
         <item name="android:navigationBarColor">@color/black</item>
         <item name="colorBackgroundFloating">@color/black</item>
+        <item name="android:alertDialogTheme">@style/ThemeOverlay.NexPlayer.PlayerDialog</item>
+        <item name="alertDialogTheme">@style/ThemeOverlay.NexPlayer.PlayerDialog</item>
         <!-- v2.4-tv: the theme attributes, with the player's own
              black/blue values — the player is NOT Dimm, but it uses
              ?attr/nexBlue vectors (ic_play/ic_pause/ic_audio), so the
@@ -163,6 +233,85 @@
         <item name="fieldBg">@drawable/field_bg</item>
         <item name="pairLeft">@drawable/btn_pair_left</item>
         <item name="pairRight">@drawable/btn_pair_right</item>
-        <item name="albumPlaceholder">@drawable/ic_album_placeholder</item>
+        <item name="albumPlaceholder">@drawable/ic_album_placeholder</item>        <item name="nexText2">@color/nex_text_secondary</item>
+        <item name="nexAccent">@color/nex_blue</item>
+        <item name="nexAccentFg">@color/nex_accent_fg</item>
+        <item name="nexAccentInk">@color/nex_blue_dark</item>
+        <item name="nexAccentSoft">@color/nex_blue_light</item>
+        <item name="nexOnAccent">@color/nex_on_accent</item>
+        <item name="nexRedSoft">@color/nex_red_light</item>
+        <item name="nexMuted">@color/nex_muted</item>
+        <item name="nexOff">@color/nex_off</item>
+            <item name="nexFocusFill">#33333B</item>
+        <item name="nexFocusPressed">#3E3E47</item>
+        <item name="nexFocusAccent">#006DD6</item>
+        <item name="nexSelectedFocusFill">#1F2E42</item>
+    </style>
+    <style name="NexSheet" parent="Theme.AppCompat.Dialog">
+        <item name="android:windowNoTitle">true</item>
+        <item name="windowNoTitle">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:windowIsFloating">true</item>
+        <item name="android:backgroundDimEnabled">true</item>
+        <item name="android:backgroundDimAmount">0.4</item>
+    </style>
+    <style name="ThemeOverlay.NexPlayer.PlayerDialog" parent="Theme.AppCompat.Dialog.Alert">
+        <item name="android:windowBackground">@drawable/dialog_bg_player</item>
+        <item name="android:textColorPrimary">@color/white</item>
+        <item name="android:textColorSecondary">#B0B3B8</item>
+        <item name="android:textColorAlertDialogListItem">@color/white</item>
+        <item name="android:textColorHint">#8A8D91</item>
+        <item name="android:colorAccent">@color/player_track_on_fg</item>
+        <item name="colorAccent">@color/player_track_on_fg</item>
+        <item name="android:colorControlActivated">@color/player_track_on_fg</item>
+        <item name="colorControlActivated">@color/player_track_on_fg</item>
+        <item name="android:colorControlNormal">#B0B3B8</item>
+        <item name="colorControlNormal">#B0B3B8</item>
+    </style>
+    <style name="ThemeOverlay.NexPlayer.PlayerDialog.Dimm" parent="ThemeOverlay.NexPlayer.PlayerDialog">
+        <item name="android:colorAccent">@color/dimm_coral</item>
+        <item name="colorAccent">@color/dimm_coral</item>
+        <item name="android:colorControlActivated">@color/dimm_deep_coral</item>
+        <item name="colorControlActivated">@color/dimm_deep_coral</item>
+    </style>
+    <style name="NexPlayerPanel" parent="Theme.AppCompat.Dialog">
+        <item name="android:windowNoTitle">true</item>
+        <item name="windowNoTitle">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:windowIsFloating">false</item>
+        <item name="android:backgroundDimEnabled">true</item>
+        <item name="android:backgroundDimAmount">0.5</item>
+        <item name="android:windowFullscreen">true</item>
+    </style>
+    <style name="Theme.NexPlayer.Player.Dimm" parent="Theme.NexPlayer.Player">
+        <item name="nexBg">@color/dimm_bg</item>
+        <item name="nexCard">@color/dimm_card</item>
+        <item name="nexBlue">#EA9897</item>
+        <item name="nexBlueDark">#BD6868</item>
+        <item name="nexBlueLight">@color/dimm_accent_soft</item>
+        <item name="nexText">@color/white</item>
+        <item name="nexTextSecondary">#D8CCC2</item>
+        <item name="nexDivider">#5A4A42</item>
+        <item name="nexTitleBrand">@color/white</item>
+        <item name="nexBtnPrimaryText">#403A35</item>
+        <item name="nexText2">@color/dimm_text_secondary</item>
+        <item name="nexAccent">@color/dimm_accent</item>
+        <item name="nexAccentFg">@color/dimm_accent_fg</item>
+        <item name="nexAccentInk">@color/dimm_accent_ink</item>
+        <item name="nexAccentSoft">@color/dimm_accent_soft</item>
+        <item name="nexOnAccent">@color/dimm_on_accent</item>
+        <item name="nexRedSoft">@color/dimm_red_soft</item>
+        <item name="nexMuted">@color/dimm_muted</item>
+        <item name="nexOff">@color/dimm_off</item>
+        <item name="android:alertDialogTheme">@style/ThemeOverlay.NexPlayer.PlayerDialog.Dimm</item>
+        <item name="alertDialogTheme">@style/ThemeOverlay.NexPlayer.PlayerDialog.Dimm</item>
+        <item name="colorAccent">@color/dimm_coral</item>
+        <item name="android:colorAccent">@color/dimm_coral</item>
+        <item name="colorControlActivated">@color/dimm_deep_coral</item>
+        <item name="android:colorControlActivated">@color/dimm_deep_coral</item>
+            <item name="nexFocusFill">#33333B</item>
+        <item name="nexFocusPressed">#3E3E47</item>
+        <item name="nexFocusAccent">#DE8A89</item>
+        <item name="nexSelectedFocusFill">#3B2B2E</item>
     </style>
 </resources>

@@ -1,230 +1,107 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- TV override of the phone layout: same IDs and structure,
-     only bigger text/targets for the 10-foot UI. No blur, no frost. -->
-<!-- v8: proper VLC-like Settings — the 3 existing options (Theme,
-     Hardware Acceleration, Audio output) plus preferred audio/subtitle
-     languages, network caching, Prefer SMB 1, video orientation,
-     playback history, subtitle style, and an Advanced section (custom
-     libVLC options, verbose logs). Every setting here actually works —
-     nothing is a dead control. -->
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<!-- 4.1: Settings, the design (docs/DESIGN_SPEC.md §4.18): grouped
+     cards of rows. Theme is a segmented control (White / Dark / Dimm /
+     System). Rows open a choice dialog; switches toggle in place. The
+     settings the design has no room for live under Advanced. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent" android:layout_height="match_parent"
-    android:background="?attr/nexBg">
+    android:orientation="vertical" android:background="?attr/nexBg">
+    <ScrollView android:layout_width="match_parent" android:layout_height="0dp"
+        android:layout_weight="1">
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:orientation="vertical" android:padding="40dp">
-        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:text="@string/settings_title" android:textSize="30sp" android:textStyle="bold"
-            android:textColor="?attr/nexText"/>
+        android:orientation="vertical"
+        android:paddingStart="48dp" android:paddingEnd="48dp" android:paddingBottom="24dp">
+        <TextView style="@style/NexText.ScreenTitle"
+            android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_marginTop="20dp" android:layout_marginBottom="-4dp"
+            android:text="@string/settings_title"/>
 
-        <!-- v2.0: Permissions & setup wizard — storage, SMB User Mode
-             and USB, changeable any time (not just at first run). -->
-        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:layout_marginTop="24dp"
-            android:text="@string/settings_permissions_setup" android:textSize="20sp" android:textStyle="bold"
-            android:textColor="?attr/nexText"/>
-        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:layout_marginTop="4dp" android:textSize="17sp"
-            android:text="@string/settings_permissions_setup_sub"
-            android:textColor="?attr/nexTextSecondary"/>
-        <!-- v2.3-tv focus audit: this was a plain Button with the
-             default background — its focus state was a faint grey
-             darkening, invisible from the couch. Now the blue
-             primary asset with the 3dp focus ring, like every other
-             TV primary button. -->
-        <Button android:id="@+id/btnSetupWizard"
-            android:layout_width="match_parent" android:layout_height="56dp"
-            android:layout_marginTop="8dp" android:textSize="18sp"
-            android:background="?attr/btnPrimary"
-            android:stateListAnimator="@null"
-            android:elevation="0dp"
-            android:outlineProvider="none"
-            android:textColor="?attr/nexBtnPrimaryText"
-            android:text="@string/settings_permissions_setup_open"/>
+        <TextView style="@style/NexText.GroupHead"
+            android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_marginStart="4dp" android:layout_marginTop="14dp" android:layout_marginBottom="6dp"
+            android:text="@string/settings_group_appearance"/>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:orientation="vertical" android:background="@drawable/row_bg">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:orientation="horizontal" android:gravity="center_vertical"
+            android:paddingStart="20dp" android:paddingEnd="18dp"
+            android:paddingTop="8dp" android:paddingBottom="8dp">
+            <TextView style="@style/NexText.Body"
+                android:layout_width="0dp" android:layout_height="wrap_content"
+                android:layout_weight="1" android:text="@string/settings_theme"/>
+            <LinearLayout android:id="@+id/themeGroup"
+                android:layout_width="wrap_content" android:layout_height="wrap_content"
+                android:orientation="horizontal" android:padding="4dp"
+                android:background="@drawable/seg_track">
+                <TextView android:id="@+id/themeWhite"
+                    android:layout_width="140dp" android:layout_height="52dp"
+                    android:layout_marginStart="0dp"
+                    android:gravity="center" android:paddingStart="22dp" android:paddingEnd="22dp"
+                    android:textSize="17sp" android:text="@string/settings_theme_white"
+                    android:clickable="true" android:focusable="true" android:background="@drawable/tv_seg_bg"/>
+                <TextView android:id="@+id/themeDimm"
+                    android:layout_width="140dp" android:layout_height="52dp"
+                    android:layout_marginStart="4dp"
+                    android:gravity="center" android:paddingStart="22dp" android:paddingEnd="22dp"
+                    android:textSize="17sp" android:text="@string/settings_theme_dimm"
+                    android:clickable="true" android:focusable="true" android:background="@drawable/tv_seg_bg"/>
+            </LinearLayout>
+        </LinearLayout>
+        <View android:layout_width="match_parent" android:layout_height="1dp" android:background="?attr/nexDivider"/>
+        </LinearLayout>
 
-        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:layout_marginTop="24dp"
-            android:text="@string/settings_theme" android:textSize="20sp" android:textStyle="bold"
-            android:textColor="?attr/nexText"/>
-        <RadioGroup android:id="@+id/themeGroup"
-            android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:layout_marginTop="8dp">
-            <RadioButton android:id="@+id/themeWhite" android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:text="@string/settings_theme_white" android:textSize="19sp" android:checked="true"/>
-            <!-- v2.4-tv: Dimm replaces Dark on TV — dark mode never
-                 worked on the Leanback home, so it is no longer
-                 offered here; Dimm is the rose theme instead. -->
-            <RadioButton android:id="@+id/themeDimm" android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:text="@string/settings_theme_dimm" android:textSize="19sp"/>
-        </RadioGroup>
+        <TextView style="@style/NexText.GroupHead"
+            android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_marginStart="4dp" android:layout_marginTop="14dp" android:layout_marginBottom="6dp"
+            android:text="@string/settings_group_playback"/>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:orientation="vertical" android:background="@drawable/row_bg">
+            <include android:id="@+id/rowHw" layout="@layout/item_setting_row"/>
+            <View android:layout_width="match_parent" android:layout_height="1dp" android:background="?attr/nexDivider"/>
+            <include android:id="@+id/rowLang" layout="@layout/item_setting_row"/>
+            <View android:layout_width="match_parent" android:layout_height="1dp" android:background="?attr/nexDivider"/>
+            <include android:id="@+id/rowSubSize" layout="@layout/item_setting_row"/>
+            <View android:layout_width="match_parent" android:layout_height="1dp" android:background="?attr/nexDivider"/>
+            <include android:id="@+id/rowSubBold" layout="@layout/item_setting_row"/>
+            <View android:layout_width="match_parent" android:layout_height="1dp" android:background="?attr/nexDivider"/>
+            <include android:id="@+id/rowSeekStep" layout="@layout/item_setting_row"/>
+        </LinearLayout>
 
-        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:layout_marginTop="24dp"
-            android:text="@string/settings_hw" android:textSize="20sp" android:textStyle="bold"
-            android:textColor="?attr/nexText"/>
-        <RadioGroup android:id="@+id/hwGroup"
-            android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:layout_marginTop="8dp">
-            <RadioButton android:id="@+id/hwFull" android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:text="@string/settings_hw_full" android:textSize="19sp" android:checked="true"/>
-            <RadioButton android:id="@+id/hwDecoding" android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:text="@string/settings_hw_decoding" android:textSize="19sp"/>
-            <RadioButton android:id="@+id/hwAuto" android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:text="@string/settings_hw_auto" android:textSize="19sp"/>
-            <RadioButton android:id="@+id/hwDisabled" android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:text="@string/settings_hw_disabled" android:textSize="19sp"/>
-        </RadioGroup>
+        <TextView style="@style/NexText.GroupHead"
+            android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_marginStart="4dp" android:layout_marginTop="14dp" android:layout_marginBottom="6dp"
+            android:text="@string/settings_group_library"/>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:orientation="vertical" android:background="@drawable/row_bg">
+            <include android:id="@+id/rowHistory" layout="@layout/item_setting_row"/>
+            <View android:layout_width="match_parent" android:layout_height="1dp" android:background="?attr/nexDivider"/>
+            <include android:id="@+id/rowHomeRecent" layout="@layout/item_setting_row"/>
+            <View android:layout_width="match_parent" android:layout_height="1dp" android:background="?attr/nexDivider"/>
+            <include android:id="@+id/rowNomedia" layout="@layout/item_setting_row"/>
+            <View android:layout_width="match_parent" android:layout_height="1dp" android:background="?attr/nexDivider"/>
+            <!-- 4.5.2: hidden-folder privacy -->
+            <include android:id="@+id/rowHiddenPrivate" layout="@layout/item_setting_row"/>
+            <View android:layout_width="match_parent" android:layout_height="1dp" android:background="?attr/nexDivider"/>
+            <!-- 4.5.0: clear cache (real measured size) / clear history -->
+            <include android:id="@+id/rowClearCache" layout="@layout/item_setting_row"/>
+            <View android:layout_width="match_parent" android:layout_height="1dp" android:background="?attr/nexDivider"/>
+            <include android:id="@+id/rowClearHistory" layout="@layout/item_setting_row"/>
+        </LinearLayout>
 
-        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:layout_marginTop="24dp"
-            android:text="@string/settings_audio" android:textSize="20sp" android:textStyle="bold"
-            android:textColor="?attr/nexText"/>
-        <RadioGroup android:id="@+id/audioGroup"
-            android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:layout_marginTop="8dp">
-            <RadioButton android:id="@+id/audioOpensles" android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:text="@string/settings_audio_opensles" android:textSize="19sp" android:checked="true"/>
-            <RadioButton android:id="@+id/audioTrack" android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:text="@string/settings_audio_track" android:textSize="19sp"/>
-        </RadioGroup>
-
-        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:layout_marginTop="24dp"
-            android:text="@string/settings_audio_lang" android:textSize="20sp" android:textStyle="bold"
-            android:textColor="?attr/nexText"/>
-        <RadioGroup android:id="@+id/audioLangGroup"
-            android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:layout_marginTop="8dp">
-            <RadioButton android:id="@+id/audioLangEn" android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:text="@string/settings_lang_en" android:textSize="19sp" android:checked="true"/>
-            <RadioButton android:id="@+id/audioLangJa" android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:text="@string/settings_lang_ja" android:textSize="19sp"/>
-            <RadioButton android:id="@+id/audioLangDe" android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:text="@string/settings_lang_de" android:textSize="19sp"/>
-            <RadioButton android:id="@+id/audioLangFr" android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:text="@string/settings_lang_fr" android:textSize="19sp"/>
-            <RadioButton android:id="@+id/audioLangEs" android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:text="@string/settings_lang_es" android:textSize="19sp"/>
-            <RadioButton android:id="@+id/audioLangNone" android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:text="@string/settings_lang_none" android:textSize="19sp"/>
-        </RadioGroup>
-
-        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:layout_marginTop="24dp"
-            android:text="@string/settings_sub_lang" android:textSize="20sp" android:textStyle="bold"
-            android:textColor="?attr/nexText"/>
-        <RadioGroup android:id="@+id/subLangGroup"
-            android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:layout_marginTop="8dp">
-            <RadioButton android:id="@+id/subLangEn" android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:text="@string/settings_lang_en" android:textSize="19sp" android:checked="true"/>
-            <RadioButton android:id="@+id/subLangJa" android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:text="@string/settings_lang_ja" android:textSize="19sp"/>
-            <RadioButton android:id="@+id/subLangDe" android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:text="@string/settings_lang_de" android:textSize="19sp"/>
-            <RadioButton android:id="@+id/subLangFr" android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:text="@string/settings_lang_fr" android:textSize="19sp"/>
-            <RadioButton android:id="@+id/subLangEs" android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:text="@string/settings_lang_es" android:textSize="19sp"/>
-            <RadioButton android:id="@+id/subLangNone" android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:text="@string/settings_lang_none" android:textSize="19sp"/>
-        </RadioGroup>
-
-        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:layout_marginTop="24dp"
-            android:text="@string/settings_caching" android:textSize="20sp" android:textStyle="bold"
-            android:textColor="?attr/nexText"/>
-        <EditText android:id="@+id/etCaching"
-            android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:layout_marginTop="8dp" android:hint="@string/settings_caching_hint"
-            android:inputType="number" android:textSize="19sp"/>
-
-        <CheckBox android:id="@+id/cbSmb1"
-            android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:layout_marginTop="24dp"
-            android:text="@string/settings_smb1" android:textSize="20sp" android:textStyle="bold"
-            android:checked="true"/>
-        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:layout_marginTop="4dp" android:textSize="16sp"
-            android:text="@string/settings_smb1_note"
-            android:textColor="?attr/nexTextSecondary"/>
-
-        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:layout_marginTop="24dp"
-            android:text="@string/settings_orientation" android:textSize="20sp" android:textStyle="bold"
-            android:textColor="?attr/nexText"/>
-        <RadioGroup android:id="@+id/orientGroup"
-            android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:layout_marginTop="8dp">
-            <RadioButton android:id="@+id/orientAuto" android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:text="@string/settings_orientation_auto" android:textSize="19sp"/>
-            <RadioButton android:id="@+id/orientPortrait" android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:text="@string/settings_orientation_portrait" android:textSize="19sp"/>
-            <RadioButton android:id="@+id/orientLandscape" android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:text="@string/settings_orientation_landscape" android:textSize="19sp" android:checked="true"/>
-        </RadioGroup>
-
-        <CheckBox android:id="@+id/cbHistory"
-            android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:layout_marginTop="24dp"
-            android:text="@string/settings_history" android:textSize="20sp" android:textStyle="bold"
-            android:checked="true"/>
-        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:layout_marginTop="4dp" android:textSize="16sp"
-            android:text="@string/settings_history_note"
-            android:textColor="?attr/nexTextSecondary"/>
-
-        <CheckBox android:id="@+id/cbShowNomedia"
-            android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:layout_marginTop="24dp"
-            android:text="@string/settings_show_nomedia" android:textSize="20sp" android:textStyle="bold"/>
-        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:layout_marginTop="4dp" android:textSize="16sp"
-            android:text="@string/settings_show_nomedia_note"
-            android:textColor="?attr/nexTextSecondary"/>
-
-        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:layout_marginTop="24dp"
-            android:text="@string/settings_sub_size" android:textSize="20sp" android:textStyle="bold"
-            android:textColor="?attr/nexText"/>
-        <RadioGroup android:id="@+id/subSizeGroup"
-            android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:layout_marginTop="8dp">
-            <RadioButton android:id="@+id/subSmall" android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:text="@string/settings_sub_small" android:textSize="19sp"/>
-            <RadioButton android:id="@+id/subMedium" android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:text="@string/settings_sub_medium" android:textSize="19sp" android:checked="true"/>
-            <RadioButton android:id="@+id/subLarge" android:layout_width="match_parent" android:layout_height="wrap_content"
-                android:text="@string/settings_sub_large" android:textSize="19sp"/>
-        </RadioGroup>
-        <CheckBox android:id="@+id/cbSubBold"
-            android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:text="@string/settings_sub_bold" android:textSize="19sp"/>
-
-        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:layout_marginTop="24dp"
-            android:text="@string/settings_advanced" android:textSize="20sp" android:textStyle="bold"
-            android:textColor="?attr/nexText"/>
-        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:layout_marginTop="12dp" android:textSize="18sp"
-            android:text="@string/settings_custom_vlc"
-            android:textColor="?attr/nexText"/>
-        <EditText android:id="@+id/etCustomVlc"
-            android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:layout_marginTop="8dp" android:hint="@string/settings_custom_vlc_hint"
-            android:inputType="textMultiLine" android:minLines="2" android:textSize="18sp"/>
-        <CheckBox android:id="@+id/cbVerbose"
-            android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:text="@string/settings_verbose" android:textSize="19sp"/>
-        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:layout_marginTop="4dp" android:textSize="16sp"
-            android:text="@string/settings_verbose_note"
-            android:textColor="?attr/nexTextSecondary"/>
-
-        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
-            android:layout_marginTop="24dp" android:textSize="16sp"
-            android:text="Changes apply to the next video you play."
-            android:textColor="?attr/nexTextSecondary"/>
+        <TextView style="@style/NexText.GroupHead"
+            android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_marginStart="4dp" android:layout_marginTop="14dp" android:layout_marginBottom="6dp"
+            android:text="@string/settings_group_network"/>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:orientation="vertical" android:background="@drawable/row_bg">
+            <include android:id="@+id/rowSmb1" layout="@layout/item_setting_row"/>
+            <View android:layout_width="match_parent" android:layout_height="1dp" android:background="?attr/nexDivider"/>
+            <include android:id="@+id/rowSetup" layout="@layout/item_setting_row"/>
+            <View android:layout_width="match_parent" android:layout_height="1dp" android:background="?attr/nexDivider"/>
+            <include android:id="@+id/rowAdvanced" layout="@layout/item_setting_row"/>
+            <View android:layout_width="match_parent" android:layout_height="1dp" android:background="?attr/nexDivider"/>
+            <include android:id="@+id/rowAbout" layout="@layout/item_setting_row"/>
+        </LinearLayout>
     </LinearLayout>
-</ScrollView>
+    </ScrollView>
+</LinearLayout>

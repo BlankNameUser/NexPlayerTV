@@ -39,6 +39,13 @@
              ?attr/cardBg tile as the other TV header buttons, same
              blue vector icon style (ic_search, ?attr/nexBlueDark
              fill so it follows White/Dimm). -->
+        <Button android:id="@+id/btnSort" android:layout_width="wrap_content" android:layout_height="56dp"
+            android:layout_marginStart="8dp" android:minWidth="0dp"
+            android:paddingStart="18dp" android:paddingEnd="18dp"
+            android:background="?attr/btnWhite" android:text="@string/sort_name_az"
+            android:textColor="?attr/nexBlueDark" android:textSize="16sp" android:textStyle="bold"
+            android:stateListAnimator="@null" android:elevation="0dp" android:outlineProvider="none"
+            android:visibility="gone"/>
         <ImageButton android:id="@+id/btnSearch" android:layout_width="56dp" android:layout_height="56dp"
             android:background="?attr/cardBg" android:src="@drawable/ic_search"
             android:contentDescription="Search videos"
@@ -83,6 +90,34 @@
             android:layout_marginStart="8dp"
             android:background="?attr/cardBg" android:src="@drawable/ic_close"
             android:contentDescription="Clear search"/>
+    </LinearLayout>
+    <LinearLayout android:id="@+id/filterChips"
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="horizontal" android:gravity="center_vertical"
+        android:layout_marginStart="20dp" android:layout_marginEnd="20dp" android:layout_marginTop="10dp"
+        android:visibility="gone">
+        <TextView android:id="@+id/chipAll" android:layout_width="wrap_content" android:layout_height="48dp"
+            android:minWidth="96dp" android:gravity="center" android:paddingStart="18dp" android:paddingEnd="18dp"
+            android:background="@drawable/tv_filter_chip_bg" android:focusable="true" android:clickable="true"
+            android:text="@string/filter_all" android:textSize="16sp" android:textStyle="bold" android:textColor="?attr/nexText"/>
+        <TextView android:id="@+id/chip4k" android:layout_width="wrap_content" android:layout_height="48dp"
+            android:layout_marginStart="10dp" android:minWidth="84dp" android:gravity="center"
+            android:paddingStart="18dp" android:paddingEnd="18dp"
+            android:background="@drawable/tv_filter_chip_bg" android:focusable="true" android:clickable="true"
+            android:text="@string/filter_4k" android:textSize="16sp" android:textStyle="bold" android:textColor="?attr/nexText"/>
+        <TextView android:id="@+id/chipUnwatched" android:layout_width="wrap_content" android:layout_height="48dp"
+            android:layout_marginStart="10dp" android:minWidth="132dp" android:gravity="center"
+            android:paddingStart="18dp" android:paddingEnd="18dp"
+            android:background="@drawable/tv_filter_chip_bg" android:focusable="true" android:clickable="true"
+            android:text="@string/filter_unwatched" android:textSize="16sp" android:textStyle="bold" android:textColor="?attr/nexText"/>
+        <TextView android:id="@+id/chipInProgress" android:layout_width="wrap_content" android:layout_height="48dp"
+            android:layout_marginStart="10dp" android:minWidth="140dp" android:gravity="center"
+            android:paddingStart="18dp" android:paddingEnd="18dp"
+            android:background="@drawable/tv_filter_chip_bg" android:focusable="true" android:clickable="true"
+            android:text="@string/filter_in_progress" android:textSize="16sp" android:textStyle="bold" android:textColor="?attr/nexText"/>
+        <TextView android:id="@+id/tvResultCount" android:layout_width="0dp" android:layout_height="wrap_content"
+            android:layout_weight="1" android:layout_marginStart="16dp" android:gravity="end"
+            android:textSize="15sp" android:textColor="?attr/nexTextSecondary" android:visibility="gone"/>
     </LinearLayout>
     <!-- v2.4-tv: the destination picker's "Copy here" bar — it used
          to be a button at the BOTTOM of the file list, so in a folder
@@ -275,6 +310,20 @@
             android:background="?attr/btnPrimary"
             android:text="@string/copy_action"
             android:textColor="?attr/nexBtnPrimaryText" android:textSize="16sp" android:textStyle="bold"/>
+        <Button android:id="@+id/sideSelMove"
+            android:layout_width="match_parent" android:layout_height="56dp"
+            android:layout_marginTop="12dp" android:minWidth="0dp"
+            android:paddingStart="20dp" android:paddingEnd="20dp"
+            android:background="?attr/btnWhite" android:text="@string/menu_move"
+            android:textColor="?attr/nexBlueDark" android:textSize="16sp" android:textStyle="bold"
+            android:stateListAnimator="@null" android:elevation="0dp" android:outlineProvider="none"/>
+        <Button android:id="@+id/sideSelWatched"
+            android:layout_width="match_parent" android:layout_height="56dp"
+            android:layout_marginTop="12dp" android:minWidth="0dp"
+            android:paddingStart="20dp" android:paddingEnd="20dp"
+            android:background="?attr/btnWhite" android:text="@string/menu_mark_watched"
+            android:textColor="?attr/nexBlueDark" android:textSize="16sp" android:textStyle="bold"
+            android:stateListAnimator="@null" android:elevation="0dp" android:outlineProvider="none"/>
         <ImageButton android:id="@+id/sideSelClose"
             android:layout_width="48dp" android:layout_height="48dp"
             android:layout_marginTop="12dp"

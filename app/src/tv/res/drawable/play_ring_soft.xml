@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- TV Details play disc on pale hero: focus = darker surface fill. -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android" android:enterFadeDuration="120" android:exitFadeDuration="120">
+    <item android:state_focused="true"><shape android:shape="oval"><solid android:color="?attr/nexFocusFill"/><stroke android:width="2dp" android:color="?attr/nexAccentFg"/></shape></item>
+    <item android:state_pressed="true"><shape android:shape="oval"><solid android:color="?attr/nexFocusPressed"/><stroke android:width="2dp" android:color="?attr/nexAccentFg"/></shape></item>
+    <item><shape android:shape="oval"><solid android:color="?attr/nexCard"/><stroke android:width="2dp" android:color="?attr/nexAccentFg"/></shape></item>
+</selector>

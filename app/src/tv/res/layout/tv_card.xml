@@ -16,12 +16,21 @@
     android:focusable="true"
     android:background="?attr/cardBg">
 
-    <ImageView
-        android:id="@+id/tvCardIcon"
-        android:layout_width="36dp"
-        android:layout_height="36dp"
-        android:src="@drawable/ic_star"
-        android:tint="?attr/nexBlueDark" />
+    <FrameLayout android:layout_width="44dp" android:layout_height="40dp">
+        <ImageView
+            android:id="@+id/tvCardIcon"
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:layout_gravity="bottom|start"
+            android:src="@drawable/ic_star"
+            android:tint="?attr/nexBlueDark" />
+        <View android:id="@+id/tvCardBadge"
+            android:layout_width="12dp" android:layout_height="12dp"
+            android:layout_gravity="top|end"
+            android:background="@drawable/update_dot"
+            android:visibility="gone"
+            android:importantForAccessibility="no"/>
+    </FrameLayout>
 
     <TextView
         android:id="@+id/tvCardTitle"

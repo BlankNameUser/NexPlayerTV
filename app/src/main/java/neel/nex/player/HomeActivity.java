@@ -12,7 +12,6 @@ import android.widget.ImageButton;
 import android.widget.TextView;
 
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.content.ContextCompat;
 
 import java.io.File;
 import java.util.ArrayList;
@@ -25,6 +24,22 @@ import java.util.List;
  * categories are hidden (spec point 4).
  */
 public class HomeActivity extends AppCompatActivity {
+    private static volatile long cacheGeneration = 0;
+    private static volatile java.util.Set<String> lastPurgedHosts =
+            java.util.Collections.emptySet();
+
+    static long cacheGeneration() { return cacheGeneration; }
+    static java.util.Set<String> lastPurgedHosts() { return lastPurgedHosts; }
+    static void purgeHosts(java.util.Set<String> hosts) {
+        lastPurgedHosts = hosts == null ? java.util.Collections.emptySet()
+                : new java.util.HashSet<>(hosts);
+        cacheGeneration++;
+    }
+    static void clearMemoryCaches() {
+        lastPurgedHosts = java.util.Collections.emptySet();
+        cacheGeneration++;
+    }
+
     private Prefs prefs;
     private TextView allVideosCount;
     private TextView tvRefreshStatus;
