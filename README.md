@@ -11,17 +11,18 @@ It finds the server on your Wi-Fi, signs in once, remembers the login
 encrypted, and plays everything with real VLC codecs — 1080p series,
 4K HDR movies — on a clean Leanback home screen made for the TV.
 
-Package: `neel.nex.player` · Current version: **4.0.2** (Dec 2026,
-versionCode 40) · Latest release: [v4.0.1](https://github.com/BlankNameUser/NexPlayerTV/releases/tag/v4.0.1) (49.1 MB) — the 4.0.2 source is on `main`, a 4.0.2 release is not published yet.
+Package: `neel.nex.player` · Current version: **4.5.9** (Dec 2026,
+versionCode 45) · Latest release: [v4.0.2](https://github.com/BlankNameUser/NexPlayerTV/releases/tag/v4.0.2) — the 4.5.9 source is on `main`, a 4.5.9 release is not published yet.
 
 The phone version lives in the separate [NexPlayer](https://github.com/BlankNameUser/NexPlayer) repo.
 
-## What's new in 4.0.2
+## What's new in 4.5.9
 
-- Audio memory now carries forward across the whole folder, just like
-  subtitles already do — pick an audio track on one episode and the
-  next episodes in the same folder play it without picking again.
-  (Port of phone 4.0.3.)
+- New TV interface: White and Dimm coral pink, side panel actions.
+- Continue watching, Recently added, sort and filters.
+- Resume, up next and track memory restored and hardened.
+- Fill zoom, subtle selector, clean Audio/Subtitles panel.
+- Hidden-folder privacy, forget-login wipe, update check.
 
 Full history: [CHANGELOG.md](CHANGELOG.md).
 

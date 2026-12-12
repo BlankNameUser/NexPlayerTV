@@ -1,5 +1,32 @@
 # NexPlayerTV Changelog
 
+## 4.5.9 — 12 Dec 2026 (versionCode 45)
+
+APK: `nexplayer-4.5.9-tv-release.apk` — 51,858,467 bytes,
+SHA-256 `bc77d6f8042941ced8f862cec8492fa562588199413141ccf8d0a89d86b7c720`.
+
+### Added
+- New interface ported for TV: White and Dimm coral pink themes.
+- Continue watching, Recently added, favourites row, side panel.
+- Folder sort, filters, Play all, Play from start.
+- Audio quality badges, sleep timer, Stop, real APK icons.
+- Keep hidden folders private, forget-login total wipe.
+- Update check with Changelog button and Release Page.
+
+### Fixed
+- Resume, up next, finish rule and track memory restored.
+- History toggle hides the card, saving continues.
+- Fill zoom covers the screen like VLC.
+- Subtle darker selector everywhere, no ghost rows.
+- Audio/Subtitles panel rows all visible, minimal style.
+- Security: no plain-text passwords, no cleartext traffic.
+- Code split into small chunks, dead code removed.
+
+### Contributors
+- [Chitrarthrai](https://github.com/chitrarthrai) — 4.1 phone interface and earlier core work [kept].
+- TV port, fixes and polish on that base [modified/fixed].
+- [VideoLAN](https://www.videolan.org/) — libVLC playback engine.
+
 TV changes from v1.7 to v3.3.3. TV only — the phone flavor stays at 2.1
 (versionCode 10) throughout; the real phone line lives in phone-final/
 and is untouched by TV work. The v1.0 release has its own changelog,
