@@ -12,7 +12,7 @@ encrypted, and plays everything with real VLC codecs — 1080p series,
 4K HDR movies — on a clean Leanback home screen made for the TV.
 
 Package: `neel.nex.player` · Current version: **4.6.1** (Dec 2026,
-versionCode 47) · Latest release: [v4.5.9](https://github.com/BlankNameUser/NexPlayerTV/releases/tag/v4.5.9) — the 4.6.1 source is on `main`, a 4.6.1 release is not published yet.
+versionCode 47) · Latest release: [v4.6.1](https://github.com/BlankNameUser/NexPlayerTV/releases/tag/v4.6.1).
 
 The phone version lives in the separate [NexPlayer](https://github.com/BlankNameUser/NexPlayer) repo.
 
