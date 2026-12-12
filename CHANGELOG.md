@@ -1,5 +1,18 @@
 # NexPlayerTV Changelog
 
+## 4.6.0 — 12 Dec 2026 (versionCode 46)
+
+APK: `nexplayer-4.6.0-tv-release.apk` — 51,859,061 bytes,
+SHA-256 `c1f66a8edd9be77813f7aedc85f768abe0a56ece078e3c09fe86debc55c145f2`.
+
+### Fixed
+- Update Install now works from Downloads on TV.
+- Install fallback and permission-screen fallbacks added.
+
+### Contributors
+- [Chitrarthrai](https://github.com/chitrarthrai) — 4.1 phone interface and earlier core work [kept].
+- TV port, fixes and polish on that base [modified/fixed].
+
 ## 4.5.9 — 12 Dec 2026 (versionCode 45)
 
 APK: `nexplayer-4.5.9-tv-release.apk` — 51,858,467 bytes,
