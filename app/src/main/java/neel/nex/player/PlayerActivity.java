@@ -174,6 +174,7 @@ public class PlayerActivity extends PlayerLifecycleChunk {
         btnPlayPause = findViewById(R.id.btnPlayPause);
         btnAspect = findViewById(R.id.btnAspect);
         btnLock = findViewById(R.id.btnLock);
+        tvLockHint = findViewById(R.id.tvLockHint);
         topBar = findViewById(R.id.topBar);
         controlsBar = findViewById(R.id.controls);
         centerControls = findViewById(R.id.centerControls);
@@ -298,7 +299,8 @@ public class PlayerActivity extends PlayerLifecycleChunk {
                         return true;
                     }
                     @Override public boolean onSingleTapConfirmed(MotionEvent e) {
-                        if (!locked) toggleControls();
+                        if (locked) showLockTemporarily();
+                        else toggleControls();
                         return true;
                     }
                     @Override public boolean onDoubleTap(MotionEvent e) {

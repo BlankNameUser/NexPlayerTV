@@ -45,6 +45,7 @@ import java.util.Set;
 public class BrowserActivity extends BrowserSignInChunk {
     @Override protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        smb = new SmbClient(this);
         ThemeHelper.apply(this);
         setContentView(R.layout.activity_browser);
         Intent intent = getIntent();
@@ -127,7 +128,7 @@ public class BrowserActivity extends BrowserSignInChunk {
                                     ClipboardManager cm = (ClipboardManager)
                                             getSystemService(Context.CLIPBOARD_SERVICE);
                                     if (cm != null) cm.setPrimaryClip(
-                                            ClipData.newPlainText("NexPlayer diagnostics",
+                                            SecUtil.sensitiveClip("NexPlayer diagnostics",
                                                     lastErrorDetails));
                                     Toast.makeText(BrowserActivity.this,
                                             R.string.browser_details_copied,

@@ -202,12 +202,31 @@ final class UpdateDialog {
         return f.isFile() && (size <= 0 || f.length() == size) ? f : null;
     }
 
+    /** M1: filename+size are never enough. The file is installable
+     *  only when its package equals this app's package AND its
+     *  signing certificate matches the installed app's. */
+    private File verifiedFile() {
+        File f = downloadedFile();
+        if (f == null) return null;
+        return SecUtil.verifyUpdateApk(activity, f) == null ? f : null;
+    }
+
+    private String refusalReason() {
+        File f = downloadedFile();
+        return f == null ? null : SecUtil.verifyUpdateApk(activity, f);
+    }
+
     /** Reflect download state: ready to install, downloading with
      *  progress, failed (retry), or ready to download. */
     private void refreshState() {
         if (positive == null) return;
-        if (downloadedFile() != null) {
+        if (verifiedFile() != null) {
             showInstallReady();
+            return;
+        }
+        String refusal = refusalReason();
+        if (refusal != null) {
+            showRefused(refusal);
             return;
         }
         long id = prefs.updateDownloadId();
@@ -228,9 +247,26 @@ final class UpdateDialog {
         positive.setEnabled(true);
     }
 
+    /** A downloaded file that fails verification: honest refusal,
+     *  Install is never offered; the button deletes the bad file
+     *  and downloads again. */
+    private void showRefused(String reason) {
+        stopPolling();
+        progress.setVisibility(View.GONE);
+        status.setVisibility(View.VISIBLE);
+        status.setText(reason);
+        positive.setText(R.string.update_apk_delete_redownload);
+        positive.setEnabled(true);
+    }
+
     private void onPositive() {
-        if (downloadedFile() != null) {
+        if (verifiedFile() != null) {
             install();
+        } else if (downloadedFile() != null) {
+            // Refused file: delete it, then download fresh.
+            try { downloadedFile().delete(); } catch (Exception ignored) {}
+            prefs.setUpdateDownloadId(-1);
+            startDownload();
         } else {
             startDownload();
         }
@@ -310,7 +346,7 @@ final class UpdateDialog {
             long total = c.getLong(c.getColumnIndexOrThrow(
                     DownloadManager.COLUMN_TOTAL_SIZE_BYTES));
             if (st == DownloadManager.STATUS_SUCCESSFUL) {
-                showInstallReady();
+                refreshState(); // verifies before Install is offered
                 return false;
             }
             if (st == DownloadManager.STATUS_FAILED) {
@@ -358,6 +394,16 @@ final class UpdateDialog {
             askInstallPermission();
             return;
         }
+        // Re-verify at install time (the file could have been
+        // swapped since the dialog refreshed).
+        if (verifiedFile() == null) {
+            String reason = refusalReason();
+            Toast.makeText(activity, reason == null
+                    ? activity.getString(R.string.about_update_install_failed)
+                    : reason, Toast.LENGTH_LONG).show();
+            refreshState();
+            return;
+        }
         try {
             Uri uri = installUri();
             if (uri == null) throw new IllegalStateException("no downloaded APK");
@@ -386,14 +432,15 @@ final class UpdateDialog {
      *  Install now always failed on TV). Any failure there falls
      *  back to DownloadManager's own URI instead of giving up. */
     private Uri installUri() {
-        File f = downloadedFile();
-        if (f != null) {
-            try {
-                return FileProvider.getUriForFile(activity,
-                        ApkInstaller.PROVIDER_AUTHORITY, f);
-            } catch (Exception e) {
-                NexLog.survived("update FileProvider URI", e);
-            }
+        // M1 gate: no URI at all for an unverified file — the
+        // DownloadManager fallback must not bypass verification.
+        File f = verifiedFile();
+        if (f == null) return null;
+        try {
+            return FileProvider.getUriForFile(activity,
+                    ApkInstaller.PROVIDER_AUTHORITY, f);
+        } catch (Exception e) {
+            NexLog.survived("update FileProvider URI", e);
         }
         DownloadManager dm = (DownloadManager)
                 activity.getSystemService(Context.DOWNLOAD_SERVICE);

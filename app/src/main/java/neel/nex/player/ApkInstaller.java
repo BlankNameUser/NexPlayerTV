@@ -87,7 +87,7 @@ import jcifs.smb.SmbFile;
  * which login was used and where it came from, whether a saved
  * login exists, the JCIFS config, and the outcome of trying the
  * likely variants: host as listed, host by IP, guest), and writes
- * the same text to Downloads/NexPlayer-apk-diagnostics.txt. A
+ * the same text to private diagnostics storage. A
  * variant that merely lists never installs anything — only a
  * fully downloaded, validated APK reaches the installer.
  */

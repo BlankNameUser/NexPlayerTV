@@ -34,6 +34,51 @@
             android:layout_width="match_parent"
             android:hint="@string/settings_caching_hint" android:inputType="number"/>
 
+        <!-- SMB signing: three-way segmented selector. TV: taller
+             52dp focusable segments; focus/selected rendering is
+             tv_seg_bg (set in SettingsAdvancedChunk), no phone
+             ripple. Caption explains the selected mode. -->
+        <TextView style="@style/NexText.GroupHead"
+            android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:text="@string/settings_smb_signing"/>
+        <LinearLayout android:id="@+id/signGroup"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:orientation="horizontal" android:padding="3dp"
+            android:background="@drawable/seg_track" android:clipToOutline="true">
+            <androidx.appcompat.widget.AppCompatTextView android:id="@+id/signOff"
+                android:layout_width="0dp" android:layout_weight="1" android:layout_height="52dp"
+                android:gravity="center" android:paddingStart="2dp" android:paddingEnd="2dp"
+                android:maxLines="1" android:ellipsize="none" android:includeFontPadding="false"
+                app:autoSizeTextType="uniform" app:autoSizeMinTextSize="10sp"
+                app:autoSizeMaxTextSize="15sp" app:autoSizeStepGranularity="1sp"
+                android:textSize="15sp" android:text="@string/settings_sign_off"
+                android:clickable="true" android:focusable="true"/>
+            <androidx.appcompat.widget.AppCompatTextView android:id="@+id/signOn"
+                android:layout_width="0dp" android:layout_weight="1" android:layout_height="52dp"
+                android:layout_marginStart="4dp"
+                android:gravity="center" android:paddingStart="2dp" android:paddingEnd="2dp"
+                android:maxLines="1" android:ellipsize="none" android:includeFontPadding="false"
+                app:autoSizeTextType="uniform" app:autoSizeMinTextSize="10sp"
+                app:autoSizeMaxTextSize="15sp" app:autoSizeStepGranularity="1sp"
+                android:textSize="15sp" android:text="@string/settings_sign_on"
+                android:clickable="true" android:focusable="true"/>
+            <androidx.appcompat.widget.AppCompatTextView android:id="@+id/signSmart"
+                android:layout_width="0dp" android:layout_weight="1" android:layout_height="52dp"
+                android:layout_marginStart="4dp"
+                android:gravity="center" android:paddingStart="2dp" android:paddingEnd="2dp"
+                android:maxLines="1" android:ellipsize="none" android:includeFontPadding="false"
+                app:autoSizeTextType="uniform" app:autoSizeMinTextSize="10sp"
+                app:autoSizeMaxTextSize="15sp" app:autoSizeStepGranularity="1sp"
+                android:textSize="15sp" android:text="@string/settings_sign_smart"
+                android:clickable="true" android:focusable="true"/>
+        </LinearLayout>
+        <TextView android:id="@+id/signNote" style="@style/NexText.Caption"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="6dp" android:lineSpacingMultiplier="1.15"
+            android:focusable="false" android:clickable="false"/>
+
         <TextView style="@style/NexFieldLabel"
             android:layout_width="wrap_content" android:layout_height="wrap_content"
             android:layout_marginTop="16dp" android:labelFor="@id/etCustomVlc"
@@ -44,6 +89,12 @@
             android:gravity="top|start" android:singleLine="false"
             android:hint="@string/settings_custom_vlc_hint"
             android:inputType="textMultiLine" android:minLines="2" android:textSize="14sp"/>
+        <!-- M5 warning caption: display only, never a D-pad stop. -->
+        <TextView style="@style/NexText.Caption"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="6dp" android:lineSpacingMultiplier="1.15"
+            android:focusable="false" android:clickable="false"
+            android:text="@string/settings_custom_vlc_warning"/>
 
         <!-- Verbose row: item_setting_row inlined (same ids) so this
              row alone gets the r12 ripple background — an <include>

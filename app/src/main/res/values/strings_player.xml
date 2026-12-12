@@ -9,6 +9,8 @@
     <string name="player_play_pause">Play or pause</string>
     <string name="player_unlock_controls">Unlock controls</string>
     <string name="player_lock_controls">Lock controls</string>
+    <string name="player_press_right_unlock">Press Right 3 times to unlock</string>
+    <string name="player_press_right_unlock_progress">Press Right 3 times to unlock (%1$d/3)</string>
     <string name="player_aspect_ratio">Aspect ratio</string>
     <string name="player_aspect_fit">Fit</string>
     <string name="player_aspect_fill">Fill</string>

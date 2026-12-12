@@ -405,7 +405,7 @@ abstract class BrowserSignInChunk extends BrowserLoadChunk {
      *  (the user asked for simple, not huge long lines). Call on the
      *  UI thread. */
     protected void showListingError(String shortText, String details, boolean showSignInHint) {
-        lastErrorDetails = details;
+        lastErrorDetails = SecUtil.redact(details);
         String text = shortText;
         if (showSignInHint) text += "\nTap SIGN IN to retry.";
         emptyView.setText(text);

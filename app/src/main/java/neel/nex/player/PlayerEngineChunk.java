@@ -254,8 +254,16 @@ abstract class PlayerEngineChunk extends PlayerStateChunk {
             }
         }
         // v8 advanced: verbose/debug logs to a file in the cache dir.
+        // --file-logging is the switch, --logfile only names the file:
+        // without the switch the file logger never loads and vlc.log
+        // is never created. --verbose=-1 makes the higher-ranked
+        // Android logcat logger refuse, so the file logger is the
+        // one selected; --log-verbose=3 sets its verbosity.
         if (prefs.verboseLogs()) {
-            options.add("--verbose=2");
+            options.add("--verbose=-1");
+            options.add("--file-logging");
+            options.add("--logmode=text");
+            options.add("--log-verbose=3");
             options.add("--logfile=" + new File(getCacheDir(), "vlc.log").getAbsolutePath());
         }
         return options;
@@ -299,6 +307,10 @@ abstract class PlayerEngineChunk extends PlayerStateChunk {
             return new LibVLC(this, buildOptions(forceV1));
         } catch (Exception full) {
             libVlcError = full.getMessage();
+            // The minimal set drops verbose/file-logging too, so a
+            // silent fallback would also explain a missing vlc.log.
+            NexLog.survived("full LibVLC options rejected, "
+                    + "retrying minimal set (no file logging)", full);
             try {
                 return new LibVLC(this, buildMinimalOptions());
             } catch (Exception minimal) {

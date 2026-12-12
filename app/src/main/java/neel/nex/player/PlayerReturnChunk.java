@@ -186,31 +186,62 @@ abstract class PlayerReturnChunk extends PlayerPanelChunk {
     // dispatchKeyEvent (not onKeyDown) so a focused view can never steal
     // Left/Right/Center before the player sees them.
     @Override public boolean dispatchKeyEvent(KeyEvent event) {
+        // Swallow the unlocking Right press (repeats + UP) so it
+        // can never seek after unlock.
+        if (swallowRightUntilUp
+                && event.getKeyCode() == KeyEvent.KEYCODE_DPAD_RIGHT) {
+            if (event.getAction() == KeyEvent.ACTION_UP) {
+                swallowRightUntilUp = false;
+            }
+            return true;
+        }
+        if (TvUtil.isTelevision(this) && locked) {
+            // Locked: 3 fresh Right clicks within 5 s is the ONLY
+            // key unlock. Holding Right does nothing (repeat DOWN
+            // ignored, never seeks); every other key only
+            // re-shows icon + hint briefly. All locked keys are
+            // consumed, DOWN and UP, so no focused view can act
+            // underneath.
+            if (event.getKeyCode() == KeyEvent.KEYCODE_DPAD_RIGHT) {
+                if (event.getAction() == KeyEvent.ACTION_DOWN
+                        && event.getRepeatCount() == 0) {
+                    onLockRightClick();
+                }
+            } else if (event.getAction() == KeyEvent.ACTION_DOWN
+                    && event.getRepeatCount() == 0) {
+                showLockTemporarily();
+            }
+            return true;
+        }
         if (TvUtil.isTelevision(this) && event.getAction() == KeyEvent.ACTION_DOWN) {
             if (!controlsVisible) {
                 switch (event.getKeyCode()) {
                     case KeyEvent.KEYCODE_DPAD_CENTER:
                     case KeyEvent.KEYCODE_ENTER:
                     case KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE:
-                        if (locked) unlock();
                         togglePlayPause();
                         return true;
                     case KeyEvent.KEYCODE_DPAD_LEFT:
                     case KeyEvent.KEYCODE_MEDIA_REWIND:
-                        if (locked) unlock();
                         seekBy(-seekStepMs);
                         return true;
                     case KeyEvent.KEYCODE_DPAD_RIGHT:
                     case KeyEvent.KEYCODE_MEDIA_FAST_FORWARD:
-                        if (locked) unlock();
                         seekBy(seekStepMs);
                         return true;
                     case KeyEvent.KEYCODE_DPAD_UP:
                     case KeyEvent.KEYCODE_DPAD_DOWN:
                         showControls();
                         return true;
+                    case KeyEvent.KEYCODE_ZOOM_IN:
+                    case KeyEvent.KEYCODE_CHANNEL_UP:
+                        stepUserZoom(1);
+                        return true;
+                    case KeyEvent.KEYCODE_ZOOM_OUT:
+                    case KeyEvent.KEYCODE_CHANNEL_DOWN:
+                        stepUserZoom(-1);
+                        return true;
                     case KeyEvent.KEYCODE_MENU:
-                        if (locked) unlock();
                         showMoreMenu(findViewById(R.id.btnMore));
                         return true;
                 }
@@ -455,11 +486,9 @@ abstract class PlayerReturnChunk extends PlayerPanelChunk {
                 if (videoLayout != null && !player.getVLCVout().areViewsAttached()) {
                     player.attachViews(videoLayout, null, true, false);
                 }
-                // Aspect layout + native scale, native last and
-                // re-asserted after surface callbacks. Never
-                // setScale/setAspectRatio by hand — setScale flips
-                // libVLC into custom-scale mode and undoes the
-                // mode (see PlayerDialogsChunk.applyAspectLayout).
+                // Aspect layout + native mode, native last and
+                // re-asserted after surface callbacks (see
+                // PlayerDialogsChunk.applyAspectLayout).
                 applyAspectLayout();
             } catch (Exception e) { NexLog.survived("restore video surface", e); }
             observeVideoSurface();

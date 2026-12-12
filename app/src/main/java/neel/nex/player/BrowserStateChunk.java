@@ -159,7 +159,7 @@ abstract class BrowserStateChunk extends AppCompatActivity {
     MediaAdapter adapter;
     ThumbnailLoader thumbs;
     HistoryStore history;
-    final SmbClient smb = new SmbClient();
+    SmbClient smb; // H1: built in onCreate with Context
     protected ItemSource itemSource;
     SelectionManager selection; // package-visible: SearchFilter prunes through it
     SearchFilter searchFilter;

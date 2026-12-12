@@ -114,7 +114,7 @@ import org.videolan.libvlc.util.VLCVideoLayout;
  */
 /** Chunk of PlayerActivity — split for size only; behavior identical to the
  *  original single file. See PlayerActivity for the assembled class. */
-abstract class PlayerPanelChunk extends PlayerDialogsChunk {
+abstract class PlayerPanelChunk extends PlayerLockChunk {
     // Cross-chunk declarations (implemented in a later chunk).
     protected abstract void hideSystemUi();
     protected abstract void pokeControls();

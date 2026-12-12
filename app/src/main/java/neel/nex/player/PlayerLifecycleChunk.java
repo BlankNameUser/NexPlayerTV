@@ -203,6 +203,7 @@ abstract class PlayerLifecycleChunk extends PlayerReturnChunk {
         // Nothing here may leave audio playing or a timer able to
         // restart playback in the background.
         backgrounded = true;
+        resetLockClicks();
         handler.removeCallbacks(updater);
         handler.removeCallbacks(redrawAfterReturn);
         handler.removeCallbacks(trackSwitchResume);

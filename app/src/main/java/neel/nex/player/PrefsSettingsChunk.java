@@ -10,28 +10,39 @@ import android.content.Context;
  *  original single file. See Prefs for the assembled class. */
 abstract class PrefsSettingsChunk extends PrefsKeysChunk {
     protected PrefsSettingsChunk(Context ctx) { super(ctx); }
-    public boolean isFirstRunDone() { return sp.getBoolean(KEY_FIRST_RUN, false); }
+    public boolean isFirstRunDone() { return safeBoolean(sp, KEY_FIRST_RUN, false); }
     public void setFirstRunDone() { sp.edit().putBoolean(KEY_FIRST_RUN, true).apply(); }
 
     /** 4.1: folder sort order (design §4.5 "Name A–Z"): see ItemSource.SORT_*. */
-    public int folderSort() { return sp.getInt("folder_sort", 0); }
+    public int folderSort() { return safeInt(sp, "folder_sort", 0); }
     public void setFolderSort(int v) { sp.edit().putInt("folder_sort", v).apply(); }
 
-    public String theme() { return "dimm".equals(sp.getString(KEY_THEME, "white")) ? "dimm" : "white"; }
+    /** SMB signing mode (Settings > Advanced segmented selector):
+     *  "off" / "on" / "smart" — see SmbSigning. Default Smart:
+     *  signed browse/login, fast unsigned bulk copy. Unknown
+     *  stored values normalize to Smart, never to Off. */
+    public String smbSigningMode() {
+        return SmbSigning.normalize(safeString(sp, KEY_SMB_SIGNING, SmbSigning.DEFAULT));
+    }
+    public void setSmbSigningMode(String v) {
+        sp.edit().putString(KEY_SMB_SIGNING, SmbSigning.normalize(v)).apply();
+    }
+
+    public String theme() { return "dimm".equals(safeString(sp, KEY_THEME, "white")) ? "dimm" : "white"; }
     public void setTheme(String v) { sp.edit().putString(KEY_THEME, "dimm".equals(v) ? "dimm" : "white").apply(); }
     public boolean isDimm() { return "dimm".equals(theme()); }
 
-    public String hwAccel() { return sp.getString(KEY_HW, "full"); }
+    public String hwAccel() { return safeString(sp, KEY_HW, "full"); }
     public void setHwAccel(String v) { sp.edit().putString(KEY_HW, v).apply(); }
 
     // v7: stock VLC Android's default output is AudioTrack, and
     // OpenSL ES is deprecated on modern Android — its clock jitter can
     // make libVLC drop video frames to stay in sync. Fresh installs
     // now default to AudioTrack; an existing saved choice is untouched.
-    public String audioOut() { return sp.getString(KEY_AUDIO, "audiotrack"); }
+    public String audioOut() { return safeString(sp, KEY_AUDIO, "audiotrack"); }
     public void setAudioOut(String v) { sp.edit().putString(KEY_AUDIO, v).apply(); }
 
-    public String historyJson() { return sp.getString(KEY_HISTORY, "{}"); }
+    public String historyJson() { return safeString(sp, KEY_HISTORY, "{}"); }
     public void setHistoryJson(String json) { sp.edit().putString(KEY_HISTORY, json).apply(); }
     /** 4.5.8: synchronous commit for player finish, so the final
      *  position survives process death right after leaving. */
@@ -43,26 +54,26 @@ abstract class PrefsSettingsChunk extends PrefsKeysChunk {
 
     /** v3.5.5: the backup history string (last known-good). "{}"
      *  when nothing was ever backed up. */
-    public String historyJsonBak() { return sp.getString(KEY_HISTORY_BAK, "{}"); }
+    public String historyJsonBak() { return safeString(sp, KEY_HISTORY_BAK, "{}"); }
     public void setHistoryJsonBak(String json) { sp.edit().putString(KEY_HISTORY_BAK, json).apply(); }
 
     /** v1.3 (TV only): per-folder subtitle preference JSON (see
      *  KEY_FOLDER_SUBS). "{}" when nothing was ever picked. */
-    public String folderSubtitleJson() { return sp.getString(KEY_FOLDER_SUBS, "{}"); }
+    public String folderSubtitleJson() { return safeString(sp, KEY_FOLDER_SUBS, "{}"); }
     public void setFolderSubtitleJson(String json) { sp.edit().putString(KEY_FOLDER_SUBS, json).apply(); }
-    public String folderSubtitleJsonBak() { return sp.getString(KEY_FOLDER_SUBS_BAK, "{}"); }
+    public String folderSubtitleJsonBak() { return safeString(sp, KEY_FOLDER_SUBS_BAK, "{}"); }
     public void setFolderSubtitleJsonBak(String json) { sp.edit().putString(KEY_FOLDER_SUBS_BAK, json).apply(); }
-    public String folderSubtitleJsonTs() { return sp.getString(KEY_FOLDER_SUBS_TS, "{}"); }
+    public String folderSubtitleJsonTs() { return safeString(sp, KEY_FOLDER_SUBS_TS, "{}"); }
     public void setFolderSubtitleJsonTs(String json) { sp.edit().putString(KEY_FOLDER_SUBS_TS, json).apply(); }
 
     /** v4.0.3: per-folder audio preference JSON (see
      *  KEY_FOLDER_AUDIO) — the mirror of folderSubtitleJson.
      *  "{}" when nothing was ever picked. */
-    public String folderAudioJson() { return sp.getString(KEY_FOLDER_AUDIO, "{}"); }
+    public String folderAudioJson() { return safeString(sp, KEY_FOLDER_AUDIO, "{}"); }
     public void setFolderAudioJson(String json) { sp.edit().putString(KEY_FOLDER_AUDIO, json).apply(); }
-    public String folderAudioJsonBak() { return sp.getString(KEY_FOLDER_AUDIO_BAK, "{}"); }
+    public String folderAudioJsonBak() { return safeString(sp, KEY_FOLDER_AUDIO_BAK, "{}"); }
     public void setFolderAudioJsonBak(String json) { sp.edit().putString(KEY_FOLDER_AUDIO_BAK, json).apply(); }
-    public String folderAudioJsonTs() { return sp.getString(KEY_FOLDER_AUDIO_TS, "{}"); }
+    public String folderAudioJsonTs() { return safeString(sp, KEY_FOLDER_AUDIO_TS, "{}"); }
     public void setFolderAudioJsonTs(String json) { sp.edit().putString(KEY_FOLDER_AUDIO_TS, json).apply(); }
 
     /** v4.0.2: per-file audio + subtitle track preferences (see
@@ -70,9 +81,9 @@ abstract class PrefsSettingsChunk extends PrefsKeysChunk {
      *  "updated"}. "{}" when nothing was ever picked. The backup
      *  holds the last known-good string, exactly like
      *  KEY_HISTORY_BAK for history. */
-    public String trackPrefsJson() { return sp.getString(KEY_TRACK_PREFS, "{}"); }
+    public String trackPrefsJson() { return safeString(sp, KEY_TRACK_PREFS, "{}"); }
     public void setTrackPrefsJson(String json) { sp.edit().putString(KEY_TRACK_PREFS, json).apply(); }
-    public String trackPrefsJsonBak() { return sp.getString(KEY_TRACK_PREFS_BAK, "{}"); }
+    public String trackPrefsJsonBak() { return safeString(sp, KEY_TRACK_PREFS_BAK, "{}"); }
     public void setTrackPrefsJsonBak(String json) { sp.edit().putString(KEY_TRACK_PREFS_BAK, json).apply(); }
 
     /** v3.2: favourites in PIN ORDER — first pinned = first

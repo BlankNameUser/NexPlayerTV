@@ -179,6 +179,11 @@ abstract class SmbSetupCredsChunk extends SmbSetupSharesChunk {
         String user = text(R.id.etUser);
         // A password must NEVER be trimmed — a leading/trailing space is part of it.
         String pass = textRaw(R.id.etPass);
+        if (pass.isEmpty() && !user.isEmpty()) {
+            // Blank = keep the saved password for this host/user.
+            String[] saved = new Prefs(this).credsFor(host);
+            if (saved != null && saved[0].equals(user)) pass = saved[1];
+        }
         if (host.isEmpty()) {
             status.setText(R.string.smb_enter_host);
             return;

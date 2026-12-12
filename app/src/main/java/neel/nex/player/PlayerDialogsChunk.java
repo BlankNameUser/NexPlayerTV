@@ -154,37 +154,17 @@ abstract class PlayerDialogsChunk extends PlayerControlsChunk {
 
     protected void applyAspectLayout() { applyAspectLayout(true); }
 
-    /** Real aspect change: resize the video layout itself (geometry
-     *  in AspectMath) AND set the native scale type — in that order,
-     *  native last.
-     *
-     *  Why 4.5.6 showed no change on the TV, three stacked causes:
-     *  1. Fill used plain cover math, which is the identity for
-     *     16:9 content on a 16:9 panel (and the unknown-aspect
-     *     fallback was hardcoded 16:9, so unparsed tracks made
-     *     every mode the identity). AspectMath now guarantees a
-     *     minimum crop-zoom and falls back to the parent aspect.
-     *  2. cycleAspect/redrawAfterReturn called player.setScale(0)
-     *     (and setAspectRatio) AFTER setVideoScale. In libVLC,
-     *     setScale is the CUSTOM-scale API: it flips VideoHelper
-     *     into custom mode, whose changeMediaPlayerLayout resets
-     *     aspect-ratio to null and display-fit to None — undoing
-     *     SURFACE_FIT_SCREEN's Larger fit and SURFACE_16_9's 16:9
-     *     override, and re-undoing them on every later
-     *     updateVideoSurfaces. setVideoScale alone already maps to
-     *     the correct native aspect/fit per mode, so the manual
-     *     setScale/setAspectRatio calls are deleted everywhere
-     *     (guarded by PlayerHistoryKeyGuardTest).
-     *  3. The native calls ran BEFORE the posted layout resize, so
-     *     the surface callbacks fired by the resize could reset
-     *     placement afterwards with nothing re-asserting it. The
-     *     native scale is now set after the layout params, and
-     *     re-asserted once the callbacks have settled.
-     *
-     *  Controls are siblings of the video layout and unaffected.
-     *  The subtitle surface lives INSIDE the video layout, so it is
-     *  pinned back to the parent rect (centred) below — subtitles
-     *  stay screen-sized and on-screen while the video crops. */
+    /** TV aspect apply: layout stays match_parent, user zoom is a
+     *  uniform container transform (subtitles counter-scaled), and
+     *  the native mode is applied LAST via applyAspectMode()
+     *  (setVideoScale + setAspectRatio("16:9" in 16:9 mode, null
+     *  otherwise — setVideoScale alone never reaches the native
+     *  core mid-playback; see PlayerStateChunk). Re-asserted once
+     *  after surface callbacks settle. Never setScale (custom-scale
+     *  mode undoes the mode; guarded by PlayerHistoryKeyGuardTest).
+     *  Fill = native SURFACE_FIT_SCREEN cover + AspectMath
+     *  .fillZoom uniform top-up (CORE 4.6.1 mechanism: native
+     *  cover alone is identity for matched aspect). */
     protected void applyAspectLayout(boolean scheduleReassert) {
         if (videoLayout == null || playerRoot == null) return;
         final int mode = aspectIndex;
@@ -217,18 +197,32 @@ abstract class PlayerDialogsChunk extends PlayerControlsChunk {
                 if (playerRoot instanceof android.view.ViewGroup) {
                     ((android.view.ViewGroup) playerRoot).setClipChildren(true);
                 }
-                float zoom = mode == AspectMath.MODE_FILL
-                        ? AspectMath.fillZoom(pw, ph, currentVideoAspect()) : 1f;
+                // CORE (4.6.1 mechanism, never remove): native
+                // SURFACE_FIT_SCREEN cover-crops mismatched
+                // aspects, but is the IDENTITY for matched aspect
+                // (16:9 on 16:9 TV) — Fill then visibly does
+                // nothing, which is exactly how 5.0.0 broke when
+                // the port dropped AspectMath.fillZoom. Uniform
+                // top-up transform (min FULL_ZOOM total crop)
+                // makes Fill visible for every aspect; uniform
+                // scaleX==scaleY, so no sideways stretch. User
+                // zoom keys multiply on top.
+                float zoom = (mode == AspectMath.MODE_FILL
+                        ? AspectMath.fillZoom(pw, ph,
+                                currentVideoAspect()) : 1f)
+                        * userZoom;
                 videoLayout.setPivotX(videoLayout.getWidth() / 2f);
                 videoLayout.setPivotY(videoLayout.getHeight() / 2f);
                 videoLayout.setScaleX(zoom);
                 videoLayout.setScaleY(zoom);
+                videoLayout.setTranslationX(userPanX);
+                videoLayout.setTranslationY(userPanY);
                 counterScaleSubtitles(zoom);
-                // Native placement LAST: setVideoScale only — never
-                // setScale/setAspectRatio by hand (custom-scale mode
-                // undoes the mode; guarded by test).
+                // Native placement LAST: setVideoScale +
+                // setAspectRatio("16:9"/null) via applyAspectMode
+                // (the one allowed place; never setScale).
                 try {
-                    if (player != null) player.setVideoScale(ASPECTS[mode]);
+                    if (player != null && mode == aspectIndex) applyAspectMode();
                 } catch (Exception e) { NexLog.survived("aspect change", e); }
                 if (scheduleReassert) {
                     handler.removeCallbacks(aspectReassertRunnable);
@@ -239,18 +233,20 @@ abstract class PlayerDialogsChunk extends PlayerControlsChunk {
     }
 
     /** Display aspect of the first video track, SAR included;
-     *  0 when unknown (AspectMath falls back). (libVLC 3.6.5's
-     *  VideoTrack has no selected flag, hence first-track.) */
+     *  0 when unknown (AspectMath falls back). */
     protected float currentVideoAspect() {
         try {
             org.videolan.libvlc.interfaces.IMedia media =
                     player != null ? player.getMedia() : null;
             if (media == null) return 0f;
             for (int i = 0; i < media.getTrackCount(); i++) {
-                org.videolan.libvlc.interfaces.IMedia.Track t = media.getTrack(i);
-                if (t instanceof org.videolan.libvlc.interfaces.IMedia.VideoTrack) {
+                org.videolan.libvlc.interfaces.IMedia.Track t =
+                        media.getTrack(i);
+                if (t instanceof org.videolan.libvlc.interfaces
+                        .IMedia.VideoTrack) {
                     org.videolan.libvlc.interfaces.IMedia.VideoTrack vt =
-                            (org.videolan.libvlc.interfaces.IMedia.VideoTrack) t;
+                            (org.videolan.libvlc.interfaces.IMedia
+                                    .VideoTrack) t;
                     float aspect = AspectMath.displayAspect(
                             vt.width, vt.height, vt.sarNum, vt.sarDen);
                     if (aspect > 0f) return aspect;
@@ -281,14 +277,64 @@ abstract class PlayerDialogsChunk extends PlayerControlsChunk {
                                 android.view.Gravity.CENTER));
                     }
                     float inv = zoom > 0f ? 1f / zoom : 1f;
+                    child.setPivotX(child.getWidth() / 2f);
+                    child.setPivotY(child.getHeight() / 2f);
                     child.setScaleX(inv);
                     child.setScaleY(inv);
+                    child.setTranslationX(-userPanX * inv);
+                    child.setTranslationY(-userPanY * inv);
                 } else if (child instanceof android.view.ViewGroup) {
                     child.setScaleX(1f);
                     child.setScaleY(1f);
                 }
             }
         } catch (Exception ignored) {}
+    }
+
+/** User zoom (pinch on phone, zoom keys on TV): uniform
+     *  transform on the video container on top of the native
+     *  aspect mode. Uniform scaleX==scaleY, so no distortion;
+     *  parent clips overflow (crop). Subtitles counter-scaled. */
+    protected void applyUserZoom() {
+        if (videoLayout == null) return;
+        userZoom = Math.max(1f, Math.min(3f, userZoom));
+        int w = videoLayout.getWidth(), h = videoLayout.getHeight();
+        // Total transform = Fill top-up (CORE, see
+        // applyAspectLayout) x user zoom, so zoom keys never
+        // undo Fill.
+        float z = (aspectIndex == AspectMath.MODE_FILL
+                ? AspectMath.fillZoom(w, h, currentVideoAspect())
+                : 1f) * userZoom;
+        if (w > 0 && h > 0) {
+            float maxX = w * (z - 1f) / 2f, maxY = h * (z - 1f) / 2f;
+            userPanX = Math.max(-maxX, Math.min(maxX, userPanX));
+            userPanY = Math.max(-maxY, Math.min(maxY, userPanY));
+        }
+        videoLayout.setPivotX(w / 2f);
+        videoLayout.setPivotY(h / 2f);
+        videoLayout.setScaleX(z);
+        videoLayout.setScaleY(z);
+        videoLayout.setTranslationX(userPanX);
+        videoLayout.setTranslationY(userPanY);
+        counterScaleSubtitles(z);
+    }
+
+    protected void resetUserZoom() {
+        userZoom = 1f; userPanX = 0f; userPanY = 0f;
+        applyUserZoom();
+    }
+
+    /** Step zoom for TV remote zoom/channel keys: 1.0-2.0. */
+    protected void stepUserZoom(int dir) {
+        float[] steps = {1f, 1.25f, 1.5f, 1.75f, 2f};
+        int idx = 0;
+        for (int i = 0; i < steps.length; i++)
+            if (Math.abs(steps[i] - userZoom) < 0.01f) idx = i;
+        idx = Math.max(0, Math.min(steps.length - 1, idx + dir));
+        userZoom = steps[idx];
+        if (userZoom <= 1f) { userPanX = 0f; userPanY = 0f; }
+        applyUserZoom();
+        showCenterChip("Zoom " + Math.round(userZoom * 100) + "%", 0, 1200);
     }
 
     /** Cycle Fit -> Fill -> 16:9. Scale change ONLY — never touch the
@@ -299,13 +345,12 @@ abstract class PlayerDialogsChunk extends PlayerControlsChunk {
     protected void cycleAspect() {
         if (player == null || backgrounded) return;
         aspectIndex = (aspectIndex + 1) % ASPECTS.length;
+        resetUserZoom();
         // Retained frame was captured at the old scale — stale now.
         clearReturnFrame();
         handler.removeCallbacks(hideReturnFrameRunnable);
-        // Layout + native scale (native last, re-asserted after the
-        // surface callbacks) — see applyAspectLayout. Never call
-        // player.setScale/setAspectRatio here: setScale flips
-        // libVLC into custom-scale mode and undoes the mode.
+        // Layout + native mode (native last, re-asserted after the
+        // surface callbacks) — see applyAspectLayout/applyAspectMode.
         applyAspectLayout();
         // Paused (incl. background-paused): redraw at the new scale
         // with the muted preview, same position, still paused.
@@ -325,21 +370,6 @@ abstract class PlayerDialogsChunk extends PlayerControlsChunk {
         if (tvAspectLabel != null) tvAspectLabel.setText(ASPECT_LABELS[aspectIndex]);
         showCenterChip(getString(R.string.player_aspect_chip,
                 getString(ASPECT_LABELS[aspectIndex])), 0, 1200);
-    }
-
-    /** Lock the controls (from the "..." menu): hide the UI and show a
-     *  lock icon in the centre; tapping the lock icon unlocks. While
-     *  locked, taps on the video do nothing. */
-    protected void lock() {
-        locked = true;
-        hideControls();
-        if (btnLock != null) btnLock.setVisibility(View.VISIBLE);
-    }
-
-    protected void unlock() {
-        locked = false;
-        if (btnLock != null) btnLock.setVisibility(View.GONE);
-        showControls();
     }
 
     /** "..." menu — dark translucent popup like stock VLC, with ONLY

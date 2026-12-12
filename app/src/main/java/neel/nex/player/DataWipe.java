@@ -23,11 +23,8 @@ import java.util.concurrent.atomic.AtomicLong;
  *     resolution-badge / APK-icon caches on disk and in memory, the
  *     NetBIOS name cache, Home's SMB existence cache and any
  *     transient staging/log/diagnostic files that can hold that
- *     host's data. Other servers and local files are untouched
- *     (the only whole-file deletions are unattributable transient
- *     caches: the verbose log, the staged-APK folder, the APK
- *     diagnostics file and the pre-4.5 hash-named cache dirs —
- *     see below). Reconnecting afterwards asks for user/password
+ *     host's data. Other servers and local files are untouched.
+ *     Reconnecting afterwards asks for user/password
  *     fresh and lists the server from scratch.
  *
  *  2. CLEAR CACHE / CLEAR HISTORY (Settings). clearCache() wipes
@@ -44,23 +41,13 @@ import java.util.concurrent.atomic.AtomicLong;
  * address with no such recorded pairing are different identities
  * (there is no reliable way to prove they are one server).
  *
- * Disk caches and attribution: before 4.5.0 thumbnail/APK-icon
- * files were named by a bare hash of the URI, so no file could be
- * attributed to a host after the fact. 4.5.0 names new cache files
- * "<hash>.<host-tag>.jpg|png" (host-tag = a short hash of the
- * normalised host, "local" for local files), so a host purge is
- * exact from now on; the old unattributable dirs (thumbs_v9/v10,
- * apk_icons) are deleted whole by the first purge/clear that runs
- * and by the loaders' own migration. They are regenerable cache,
- * never user data.
+ * Disk caches: 4.5.0 names cache files "<hash>.<host-tag>.jpg|png"
+ * so a host purge is exact; old unattributable dirs (thumbs_v9/v10,
+ * apk_icons) are deleted whole on purge/clear. Regenerable cache.
  *
- * In-flight work: every purge/clear bumps a generation counter.
- * Thumbnail/APK-icon loads capture the generation when they start
- * and refuse to re-cache (memory or disk) a result that a purge or
- * clear has since invalidated, so a slow load cannot resurrect
- * data the user just deleted.
+ * In-flight loads capture a generation counter bumped by every
+ * purge/clear and refuse to re-cache invalidated results.
  *
- * All methods here do disk/prefs I/O — call them off the UI thread.
  */
 final class DataWipe {
     private DataWipe() {}
@@ -299,6 +286,10 @@ final class DataWipe {
         // libVLC's own stored credential for this host.
         r.keystoreEntries = VlcSmb.forgetStoredCredential(app, hosts);
 
+        // Clipboard, only when it identifiably holds this host's
+        // smb:// URI / diagnostics (anything else is the user's).
+        SecUtil.clearClipboardIfRelated(app, hosts);
+
         // Memory caches.
         ThumbnailLoader.purgeHosts(hosts);
         ApkIconLoader.purgeHosts(hosts);
@@ -360,6 +351,7 @@ final class DataWipe {
             }
         } catch (Exception ignored) {}
         deleteDownloadsDiagnostics(app);
+        SecUtil.deleteDiagnostics(app);
     }
 
     /** The public-Downloads copy of the APK diagnostics file. It is
@@ -430,6 +422,11 @@ final class DataWipe {
                     android.os.Environment.DIRECTORY_DOWNLOADS);
             if (ext != null) out.add(new File(ext, "apk-install"));
         } catch (Exception ignored) {}
+        // M7: private diagnostics are cache-class data — measured
+        // and deleted by clear-cache like everything else here.
+        // Saved Downloads logs / update APK are user files and
+        // are deliberately NOT cache locations.
+        out.add(new File(app.getFilesDir(), "diagnostics"));
         return out;
     }
 
@@ -452,6 +449,9 @@ final class DataWipe {
         Context app = ctx.getApplicationContext();
         bumpClearAll();
         for (File f : cacheLocations(app)) deleteContents(f, r);
+        // Legacy public-Downloads diagnostics copy (pre-M7) goes
+        // too; user-saved Downloads logs/APK stay untouched.
+        deleteDownloadsDiagnostics(app);
         ThumbnailLoader.clearMemoryCache();
         ApkIconLoader.clearMemoryCache();
         MediaAdapter.clearMemoryCaches();

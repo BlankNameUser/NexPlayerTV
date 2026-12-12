@@ -78,7 +78,7 @@ import jcifs.smb.SmbFile;
  * which login was used and where it came from, whether a saved
  * login exists, the JCIFS config, and the outcome of trying the
  * likely variants: host as listed, host by IP, guest), and writes
- * the same text to Downloads/NexPlayer-apk-diagnostics.txt. A
+ * the same text to private diagnostics storage. A
  * variant that merely lists never installs anything — only a
  * fully downloaded, validated APK reaches the installer.
  */
@@ -109,7 +109,7 @@ abstract class ApkPromptChunk extends ApkDiagChunk {
         // thread below, after the stat/probes have waited for the
         // context, using the short one-line summary
         // (smb.contextStateLine()). The full exception text goes
-        // only to the Downloads diagnostics file (see
+        // only to the private diagnostics file (see
         // showDiagDialog).
         boolean savedFound = false;
         try { savedFound = new Prefs(activity).credsFor(parts[0]) != null; } catch (Exception ignored) {}

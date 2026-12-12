@@ -132,14 +132,27 @@
         android:textSize="16sp" android:textStyle="bold" android:textColor="#FFFFFF"
         android:visibility="gone"/>
 
-    <!-- Unlock button, shown only while locked. -->
+    <!-- Lock icon, shown only while locked. Not D-pad focusable:
+         press Right 3 times within 5 s to unlock (see tvLockHint). -->
     <ImageButton android:id="@+id/btnLock"
         android:layout_width="72dp" android:layout_height="72dp"
         android:layout_centerInParent="true"
         android:background="@drawable/player_play_ring"
         android:src="@drawable/ic_lock" android:padding="22dp" android:scaleType="fitCenter"
+        android:focusable="false"
         android:visibility="gone"
         android:contentDescription="@string/player_unlock_controls"/>
+    <TextView android:id="@+id/tvLockHint"
+        android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:layout_below="@id/btnLock" android:layout_centerHorizontal="true"
+        android:layout_marginTop="16dp"
+        android:background="@drawable/chip_bg"
+        android:paddingStart="18dp" android:paddingEnd="18dp"
+        android:paddingTop="10dp" android:paddingBottom="10dp"
+        android:text="@string/player_press_right_unlock"
+        android:textSize="16sp" android:textStyle="bold" android:textColor="#FFFFFF"
+        android:focusable="false" android:clickable="false"
+        android:visibility="gone"/>
 
     <!-- Bottom: seek row + tools row -->
     <LinearLayout android:id="@+id/controls"

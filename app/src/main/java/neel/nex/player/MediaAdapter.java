@@ -15,14 +15,8 @@ import java.util.List;
 /**
  * List / grid adapter for folders + video/audio files.
  *
- * v6 polish — no more black rectangles or floating blue text:
- *  - Folders show a proper blue folder icon on a light tile (never the
- *    old dark navy thumb_placeholder, which rendered as an empty black
- *    box). Videos show a real extracted frame; when no frame can be
- *    extracted they keep a proper blue video icon on a light tile —
- *    never a black box (see ThumbnailLoader).
- *  - "Up next" / "Resume" / "Watched" are proper small PILL badges.
- *  - Subtitles are short and useful: "Folder", "Video", "Audio", "File".
+ * Folders/videos keep a proper icon tile when no frame extracts
+ * (never a black box); Up next/Resume/Watched are pill badges.
  */
 public class MediaAdapter extends RecyclerView.Adapter<MediaAdapter.VH> {
     public static final int MODE_LIST = 0;
@@ -490,16 +484,18 @@ public class MediaAdapter extends RecyclerView.Adapter<MediaAdapter.VH> {
         h.thumb.setImageResource(R.drawable.ic_folder);
         if ("share".equals(pickKind)) { h.sub.setText(R.string.pick_sub_share); return; }
         if (item.isSmb || item.uri == null) { h.sub.setText(R.string.row_folder); return; }
-        String sub = pickSubs.get(item.uri);
+        final boolean privacy = cachedPrivacy;
+        final String pickKey = item.uri + (privacy ? "|priv" : "");
+        String sub = pickSubs.get(pickKey);
         h.sub.setText(sub == null ? "" : sub);
-        long[] at = pickSubsAt.get(item.uri);
-        if ((sub != null && fresh(at)) || !counting.add("pick:" + item.uri)) return;
+        long[] at = pickSubsAt.get(pickKey);
+        if ((sub != null && fresh(at)) || !counting.add("pick:" + pickKey)) return;
         final android.content.res.Resources res = ctx.getResources();
         final boolean showHidden = cachedShowHidden;
         COUNTER.execute(new Runnable() {
             @Override public void run() {
-                if (!boundUris.contains(item.uri) || fresh(pickSubsAt.get(item.uri))) {
-                    counting.remove("pick:" + item.uri);
+                if (!boundUris.contains(item.uri) || fresh(pickSubsAt.get(pickKey))) {
+                    counting.remove("pick:" + pickKey);
                     if (boundUris.contains(item.uri)) notifyUri(item.uri);
                     return;
                 } // else: count below
@@ -509,7 +505,7 @@ public class MediaAdapter extends RecyclerView.Adapter<MediaAdapter.VH> {
                     java.io.File[] list = new java.io.File(item.uri).listFiles();
                     if (list == null) throw new java.io.IOException("unreadable");
                     for (java.io.File f : list) {
-                        if (!showHidden && f.getName().startsWith(".")) continue;
+                        if ((!showHidden || privacy) && f.getName().startsWith(".")) continue;
                         if (f.isDirectory()) dirs++;
                         else if (new MediaItem(f.getName(), f.getAbsolutePath(), false, false, 0).isVideo()) videos++;
                         else files++;
@@ -522,10 +518,10 @@ public class MediaAdapter extends RecyclerView.Adapter<MediaAdapter.VH> {
                 } catch (Exception ignored) {
                     text = null; // failed: retry after the fail TTL, never stuck
                 } finally {
-                    if (text != null) pickSubs.put(item.uri, text);
-                    pickSubsAt.put(item.uri, new long[]{text == null ? -1 : 0,
+                    if (text != null) pickSubs.put(pickKey, text);
+                    pickSubsAt.put(pickKey, new long[]{text == null ? -1 : 0,
                             System.currentTimeMillis()});
-                    counting.remove("pick:" + item.uri);
+                    counting.remove("pick:" + pickKey);
                     trimCountCaches();
                 }
                 notifyUri(item.uri);

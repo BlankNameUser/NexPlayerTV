@@ -7,4 +7,5 @@
 <resources>
     <item name="lastPlayedChip" type="id"/>
     <item name="lastPlayedText" type="id"/>
+    <item name="tvLockHint" type="id"/>
 </resources>

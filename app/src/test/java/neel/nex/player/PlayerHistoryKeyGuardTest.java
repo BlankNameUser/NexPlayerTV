@@ -76,7 +76,7 @@ public class PlayerHistoryKeyGuardTest {
                     + "undoes setVideoScale (aspect no-op)",
                     code.contains(".setScale("));
             assertFalse(chunk + " calls .setAspectRatio( by hand — "
-                    + "setVideoScale owns the native aspect",
+                    + "applyAspectMode owns the native aspect",
                     code.contains(".setAspectRatio("));
         }
     }
@@ -113,13 +113,52 @@ public class PlayerHistoryKeyGuardTest {
                         .contains("prefs.historyEnabled()"));
     }
 
-    /** 4.5.8: Fill zoom must be the view transform (enlarged
-     *  layout was measure-clamped to a device no-op). */
-    @Test public void fillZoomUsesTransformNotEnlargedLayout() throws Exception {
+    /** CORE Fill (4.6.1 mechanism, never remove): native
+     *  SURFACE_FIT_SCREEN cover + AspectMath.fillZoom uniform
+     *  top-up. Native cover alone is identity for matched
+     *  aspect (16:9 on 16:9) — dropping fillZoom in the 5.0.0
+     *  port broke Fill. Transform uniform, no stretch. */
+    @Test public void fillIsNativeCoverPlusFillZoomTopUp() throws Exception {
         String code = stripComments(source("PlayerDialogsChunk.java"));
         assertTrue(code.contains("AspectMath.fillZoom("));
+        assertTrue(code.contains("currentVideoAspect()"));
         assertTrue(code.contains("videoLayout.setScaleX(zoom)"));
         assertTrue(code.contains("videoLayout.setScaleY(zoom)"));
+        String state = stripComments(source("PlayerStateChunk.java"));
+        assertTrue(state.contains("SURFACE_FIT_SCREEN"));
+        assertFalse(state.contains("SURFACE_FILL"));
+    }
+
+    /** 16:9 fix: applyAspectMode (PlayerStateChunk, the one allowed
+     *  place) sets the native "16:9" override in 16:9 mode and
+     *  clears it otherwise, after setVideoScale; TV layout/re-assert
+     *  routes through applyAspectLayout. */
+    @Test public void aspectModeAppliesNative169Override() throws Exception {
+        String state = stripComments(source("PlayerStateChunk.java"));
+        assertTrue(state.contains("player.setVideoScale(ASPECTS[aspectIndex]);"));
+        assertTrue(state.contains("player.setAspectRatio("));
+        assertTrue(state.contains("\"16:9\""));
+        assertTrue(state.indexOf("player.setVideoScale")
+                < state.indexOf("player.setAspectRatio"));
+        assertFalse(state.contains(".setScale("));
+        assertTrue(stripComments(source("PlayerDialogsChunk.java"))
+                .contains("applyAspectMode();"));
+        for (String chunk : new String[]{"PlayerStartChunk.java",
+                "PlayerReturnChunk.java"}) {
+            assertTrue(chunk + " must route through applyAspectLayout",
+                    stripComments(source(chunk)).contains("applyAspectLayout();"));
+        }
+    }
+
+    /** Save debug log: redacted copy to Downloads with a stamped
+     *  NexPlayer- name via MediaStore; no share chooser on TV. */
+    @Test public void saveLogIsRedactedStampedDownloadsNoChooser() throws Exception {
+        String about = stripComments(source("AboutActivity.java"));
+        assertTrue(about.contains("MediaStore.Downloads.EXTERNAL_CONTENT_URI"));
+        assertTrue(about.contains("SecUtil.redact("));
+        assertTrue(about.contains("NexPlayer-"));
+        assertTrue(about.contains("yyyyMMdd-HHmmss"));
+        assertFalse(about.contains("createChooser"));
     }
 
     @Test public void stripCredentialsKeysHistorySafely() {

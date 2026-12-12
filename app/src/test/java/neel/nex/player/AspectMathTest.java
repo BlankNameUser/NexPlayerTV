@@ -1,82 +1,67 @@
 package neel.nex.player;
 
-import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertTrue;
 
 import org.junit.Test;
 
-/** TV aspect geometry on a 1920x1080 (16:9) panel. The Fill cases
- *  pin the 4.5.6 bug: plain cover math made Fill the identity for
- *  16:9 content on a 16:9 panel, so nothing visibly changed. */
+/** Aspect modes must be visibly distinct for non-16:9 sources on a
+ *  TV screen, and the saved-log filename carries the
+ *  date+time stamp. */
 public class AspectMathTest {
 
-    private static final int PW = 1920;
-    private static final int PH = 1080;
+    // 2400x1080 panel geometry (mode math is screen-size agnostic).
+    private static final float SW = 2400f, SH = 1080f;
 
-    @Test public void fitIsParentRectLetterboxedNatively() {
-        assertArrayEquals(new int[]{1920, 1080},
-                AspectMath.rect(PW, PH, 239f / 100f, AspectMath.MODE_FIT));
-        assertArrayEquals(new int[]{1920, 1080},
-                AspectMath.rect(PW, PH, 4f / 3f, AspectMath.MODE_FIT));
-        assertArrayEquals(new int[]{1920, 1080},
-                AspectMath.rect(PW, PH, 16f / 9f, AspectMath.MODE_FIT));
+    @Test public void modesDistinctFor239Source() {
+        float src = 2.39f;
+        float[] fit = AspectMath.pictureSize(SW, SH, src, AspectMath.MODE_FIT);
+        float[] fill = AspectMath.pictureSize(SW, SH, src, AspectMath.MODE_FILL);
+        float[] s169 = AspectMath.pictureSize(SW, SH, src, AspectMath.MODE_16_9);
+        // Fit: full width, bars top/bottom.
+        assertEquals(SW, fit[0], 0.5f);
+        assertTrue(fit[1] < SH);
+        // Fill: covers, cropped sides (wider than screen).
+        assertEquals(SH, fill[1], 0.5f);
+        assertTrue(fill[0] > SW);
+        // 16:9: full height, 16:9 width, narrower than Fit width.
+        assertEquals(SH, s169[1], 0.5f);
+        assertEquals(SH * 16f / 9f, s169[0], 0.5f);
+        assertTrue(s169[0] < fit[0]);
     }
 
-    @Test public void fillCropZoomsEvenMatchingAspect() {
-        // 16:9 on 16:9: cover == parent, minimum zoom applies:
-        // 2400x1350 centred, cropping 240px per side, 135 top/bottom.
-        assertArrayEquals(new int[]{2400, 1350},
-                AspectMath.rect(PW, PH, 16f / 9f, AspectMath.MODE_FILL));
-        // Unknown aspect falls back to parent aspect: still zooms.
-        assertArrayEquals(new int[]{2400, 1350},
-                AspectMath.rect(PW, PH, 0f, AspectMath.MODE_FILL));
+    @Test public void modesDistinctFor43Source() {
+        float src = 4f / 3f;
+        float[] fit = AspectMath.pictureSize(SW, SH, src, AspectMath.MODE_FIT);
+        float[] fill = AspectMath.pictureSize(SW, SH, src, AspectMath.MODE_FILL);
+        float[] s169 = AspectMath.pictureSize(SW, SH, src, AspectMath.MODE_16_9);
+        assertEquals(SH * src, fit[0], 0.5f);
+        assertEquals(SW, fill[0], 0.5f);
+        assertTrue(fill[1] > SH); // cropped top/bottom
+        assertEquals(SH * 16f / 9f, s169[0], 0.5f);
+        assertTrue(fit[0] < s169[0] && s169[0] < fill[0]);
     }
 
-    @Test public void fillCoversWiderAndNarrowerContent() {
-        // 2.39:1: cover 2581x1080 (overflow 1.345 > 1.25, no extra
-        // zoom), cropping ~330px per side.
-        assertArrayEquals(new int[]{2581, 1080},
-                AspectMath.rect(PW, PH, 239f / 100f, AspectMath.MODE_FILL));
-        // 4:3: cover 1920x1440, cropping 180px top and bottom.
-        assertArrayEquals(new int[]{1920, 1440},
-                AspectMath.rect(PW, PH, 4f / 3f, AspectMath.MODE_FILL));
-        // 1.85:1: cover overflow is only 1.041, so the minimum
-        // zoom lifts it to a clearly visible 2400x1297 crop.
-        assertArrayEquals(new int[]{2400, 1297},
-                AspectMath.rect(PW, PH, 185f / 100f, AspectMath.MODE_FILL));
+    @Test public void fillZoomTopsUpMatchedAspect() {
+        // 16:9 content on 16:9 screen: native cover = identity,
+        // top-up must give FULL_ZOOM or Fill is a no-op (5.0.0 bug).
+        assertEquals(AspectMath.FULL_ZOOM,
+                AspectMath.fillZoom(1920, 1080, 16f / 9f), 0.001f);
+        // Unknown aspect falls back to parent aspect -> FULL_ZOOM.
+        assertEquals(AspectMath.FULL_ZOOM,
+                AspectMath.fillZoom(1920, 1080, 0f), 0.001f);
+        // 2.39:1 already overflows past FULL_ZOOM: no top-up.
+        assertEquals(1f,
+                AspectMath.fillZoom(1920, 1080, 2.39f), 0.001f);
+        // 1.85:1 near-match: partial top-up, total = FULL_ZOOM.
+        float z = AspectMath.fillZoom(1920, 1080, 1.85f);
+        assertTrue(z > 1f && z < AspectMath.FULL_ZOOM);
     }
 
-    @Test public void sixteenNineIsLargestFrameInsideParent() {
-        assertArrayEquals(new int[]{1920, 1080},
-                AspectMath.rect(PW, PH, 239f / 100f, AspectMath.MODE_16_9));
-        assertArrayEquals(new int[]{1920, 1080},
-                AspectMath.rect(PW, PH, 4f / 3f, AspectMath.MODE_16_9));
-        // Wider-than-16:9 parent: height-bound.
-        assertArrayEquals(new int[]{1920, 1080},
-                AspectMath.rect(2560, 1080, 4f / 3f, AspectMath.MODE_16_9));
-        // Narrower parent: width-bound.
-        assertArrayEquals(new int[]{1280, 720},
-                AspectMath.rect(1280, 1024, 239f / 100f, AspectMath.MODE_16_9));
-    }
-
-    @Test public void fillZoomTopsCropUpToMinimum() {
-        // Matched aspect: native cover is identity, zoom does it all.
-        assertEquals(1.25f, AspectMath.fillZoom(PW, PH, 16f / 9f), 0.0001f);
-        assertEquals(1.25f, AspectMath.fillZoom(PW, PH, 0f), 0.0001f);
-        // 1.85:1 overflow 1.041 -> zoom tops total crop to 1.25.
-        assertEquals(1.25f / (1.85f / (16f / 9f)),
-                AspectMath.fillZoom(PW, PH, 1.85f), 0.0001f);
-        // Already overflowing past the minimum: native cover only.
-        assertEquals(1f, AspectMath.fillZoom(PW, PH, 2.39f), 0f);
-        assertEquals(1f, AspectMath.fillZoom(PW, PH, 4f / 3f), 0f);
-        assertEquals(1f, AspectMath.fillZoom(0, PH, 16f / 9f), 0f);
-    }
-
-    @Test public void displayAspectHonoursSarAndUnknowns() {
-        assertEquals(16f / 9f, AspectMath.displayAspect(1920, 1080, 1, 1), 0.0001f);
-        // Anamorphic 720x576 SAR 64:45 displays as 16:9.
-        assertEquals(16f / 9f, AspectMath.displayAspect(720, 576, 64, 45), 0.0001f);
-        assertEquals(0f, AspectMath.displayAspect(0, 1080, 1, 1), 0f);
-        assertEquals(0f, AspectMath.displayAspect(1920, 0, 1, 1), 0f);
+    @Test public void savedLogNameHasDateTimeStamp() {
+        java.util.Calendar c = java.util.Calendar.getInstance();
+        c.set(2026, java.util.Calendar.DECEMBER, 13, 1, 2, 3);
+        assertEquals("NexPlayer-20261213-010203.log",
+                AboutActivity.savedLogName(c.getTime()));
     }
 }

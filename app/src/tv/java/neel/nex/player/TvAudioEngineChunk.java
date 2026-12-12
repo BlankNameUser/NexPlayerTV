@@ -103,6 +103,14 @@ abstract class TvAudioEngineChunk extends TvAudioStateChunk {
             options.add("--smb-pwd=" + smbPass);
         }
         if (forceV1) options.add("--smb-force-v1");
+        // Same verbose file-logger set as the video player.
+        if (prefs != null && prefs.verboseLogs()) {
+            options.add("--verbose=-1");
+            options.add("--file-logging");
+            options.add("--logmode=text");
+            options.add("--log-verbose=3");
+            options.add("--logfile=" + new File(getCacheDir(), "vlc.log").getAbsolutePath());
+        }
         if (smbDomain != null && !smbDomain.isEmpty()) {
             options.add("--smb-domain=" + smbDomain);
         }
@@ -181,7 +189,10 @@ abstract class TvAudioEngineChunk extends TvAudioStateChunk {
                     }
                     break;
                 case MediaPlayer.Event.EncounteredError:
-                    if (!smbRetryDone && playUri != null && playUri.startsWith("smb://")) {
+                    // Upward SMB1->SMB2/3 retry always; downward to SMB1
+                    // only when Prefer SMB 1 is ON (no silent downgrade).
+                    if (!smbRetryDone && playUri != null && playUri.startsWith("smb://")
+                            && (forceSmb1 || (prefs != null && prefs.preferSmb1()))) {
                         smbRetryDone = true;
                         forceSmb1 = !forceSmb1;
                         seekedToResume = false;

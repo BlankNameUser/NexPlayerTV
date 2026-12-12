@@ -201,7 +201,9 @@ abstract class VlcSmbStateChunk {
         options.add("--no-video-title-show");
         options.add("--avcodec-hw=any");
         options.add("--aout=audiotrack");
-        options.add("-v");
+        try {
+            if (new Prefs(ctx).verboseLogs()) options.add("-v");
+        } catch (Exception ignored) {}
         if (forceV1(ctx)) options.add("--smb-force-v1");
         // VLC's keystore (VLCOptions.kt): without this,
         // vlc_credential_store() has nowhere to persist the login
@@ -263,7 +265,10 @@ abstract class VlcSmbStateChunk {
     }
 
     protected static synchronized LibVLC lib(Context ctx) {
-        String key = (forceV1(ctx) ? "smb1" : "smb2") + "\n" + browseCachingMs(ctx);
+        boolean verbose = false;
+        try { verbose = new Prefs(ctx).verboseLogs(); } catch (Exception ignored) {}
+        String key = (forceV1(ctx) ? "smb1" : "smb2") + "\n" + browseCachingMs(ctx)
+                + "\n" + (verbose ? "verbose" : "quiet");
         if (browseLib != null && !browseLib.isReleased() && key.equals(browseLibKey)) return browseLib;
         if (browseLib != null) {
             try { browseLib.release(); } catch (Exception ignored) {}

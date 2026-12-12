@@ -128,6 +128,10 @@ abstract class PlayerStateChunk extends AppCompatActivity {
     protected abstract void showErrorDialog(String message);
     // Cross-chunk declarations (implemented in a later chunk).
     protected abstract void clearReturnFrame();
+    // Implemented in PlayerLockChunk (later chunk).
+    protected abstract void lock();
+    protected abstract void resetLockClicks();
+    protected abstract void resetUserZoom();
     protected abstract void hideControls();
     protected abstract void issueSeek(long targetMs, boolean pausedPreview);
     protected abstract void maybeStartPlayback();
@@ -249,6 +253,9 @@ abstract class PlayerStateChunk extends AppCompatActivity {
     protected TextView btnSpeed, btnSleep;
     protected View centerControls;
     protected ImageButton btnLock;
+    /** TV-only "Press Right 3 times to unlock" hint under btnLock; null on
+     *  layouts without it (phone), every use is null-safe. */
+    protected TextView tvLockHint;
     protected View topBar;
     protected View controlsBar;
     protected View tapOverlay;
@@ -394,8 +401,57 @@ abstract class PlayerStateChunk extends AppCompatActivity {
             R.string.player_aspect_fit, R.string.player_aspect_fill, R.string.player_aspect_16_9};
     protected int aspectIndex = 0;
 
+    /** Apply the current aspect mode natively.
+     *
+     *  libVLC 3.6.5's setVideoScale only records the mode and
+     *  resizes the surface view; the native aspect-ratio override
+     *  (setAspectRatio("16:9")) lives in changeMediaPlayerLayout,
+     *  which updateVideoSurfaces calls ONLY while the video size
+     *  is still unknown. Cycling to 16:9 during playback therefore
+     *  never reached the native core. So apply the override
+     *  explicitly here, after setVideoScale: "16:9" in 16:9 mode
+     *  (forced display aspect, VLC semantics), cleared (null) for
+     *  Fit/Fill so no stale override survives a cycle. Never
+     *  setScale — that flips libVLC into custom-scale mode.
+     *  TV layout/zoom/subtitle handling + re-assert live in
+     *  PlayerDialogsChunk.applyAspectLayout, which calls this. */
+    protected void applyAspectMode() {
+        if (player == null) return;
+        player.setVideoScale(ASPECTS[aspectIndex]);
+        player.setAspectRatio(aspectIndex == AspectMath.MODE_16_9
+                ? "16:9" : null);
+    }
+    /** User pinch/step zoom on top of the aspect mode (1 = none),
+     *  uniform both axes; pan offsets in px, clamped. Reset on
+     *  aspect change and new video. */
+    protected float userZoom = 1f;
+    protected float userPanX = 0f;
+    protected float userPanY = 0f;
+
     protected final Runnable hideControlsRunnable = new Runnable() {
         @Override public void run() { hideControls(); }
+    };
+
+    /** Locked-state lock icon auto-hide: shows briefly on lock
+     *  and on key/tap reshow, then fades — never sits on the
+     *  video permanently. */
+    protected final Runnable hideLockRunnable = new Runnable() {
+        @Override public void run() {
+            if (!locked) return;
+            if (btnLock != null) btnLock.setVisibility(View.GONE);
+            if (tvLockHint != null) tvLockHint.setVisibility(View.GONE);
+        }
+    };
+
+    /** TV lock unlock: 3 fresh Right clicks within 5 s. Count +
+     *  window start (uptime); expiry resets. swallowRightUntilUp
+     *  eats the unlocking press's repeats/UP so it can never seek
+     *  (the old hold-unlock +3 min repeat-seek bug). */
+    protected int lockRightClicks = 0;
+    protected long lockRightWindowStart = 0;
+    protected boolean swallowRightUntilUp = false;
+    protected final Runnable lockClickExpiryRunnable = new Runnable() {
+        @Override public void run() { resetLockClicks(); }
     };
 
     protected final Runnable hideChipRunnable = new Runnable() {

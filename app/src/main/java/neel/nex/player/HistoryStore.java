@@ -185,7 +185,7 @@ public class HistoryStore {
                 JSONObject old = all.optJSONObject(uri);
                 durationMs = old == null ? 0 : old.optLong("dur", 0);
                 if (durationMs <= 0) {
-                    NexLog.note("history save dropped, duration unknown: " + uri);
+                    NexLog.note("history save dropped, duration unknown");
                     return;
                 }
             }
