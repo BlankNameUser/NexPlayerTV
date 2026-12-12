@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- 4.1: About, the design (docs/DESIGN_SPEC.md §4.19): back + title,
-     80dp icon, name, version, blurb, a card of four rows, footer. -->
+     80dp icon, name, version, blurb, a card of three rows, footer. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent" android:layout_height="match_parent"
     android:orientation="vertical" android:background="?attr/nexBg">
@@ -40,8 +40,6 @@
             <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
                 android:layout_marginTop="20dp"
                 android:orientation="vertical" android:background="@drawable/row_bg" android:clipToOutline="true">
-                <include android:id="@+id/rowWhatsNew" layout="@layout/item_setting_row"/>
-                <View android:layout_width="match_parent" android:layout_height="1dp" android:background="?attr/nexDivider"/>
                 <include android:id="@+id/rowUpdates" layout="@layout/item_setting_row"/>
                 <View android:layout_width="match_parent" android:layout_height="1dp" android:background="?attr/nexDivider"/>
                 <include android:id="@+id/rowLicenses" layout="@layout/item_setting_row"/>

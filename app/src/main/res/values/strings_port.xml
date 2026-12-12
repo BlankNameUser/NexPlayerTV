@@ -90,11 +90,9 @@
 <string name="about_header">About</string>
 <string name="about_blurb">Powered by VLC (libVLC) — all VLC codecs, subtitles and network playback included.</string>
 <string name="about_footer">Made for movies and series on your home server.</string>
-<string name="about_whats_new">What’s new</string>
 <string name="about_updates">Check for updates</string>
 <string name="about_licenses">Open-source licenses</string>
 <string name="about_log">Share debug log</string>
-<string name="about_whats_new_text">The new look: White, Dark and Dimm themes, a ⋮ menu on every video and folder (Play, Resume, Mark watched, Copy, Move, Rename, Share, Details, Delete), Continue watching and Recently added on Home, and a tab bar for Home, Videos, Network and Settings.\n\nAudio and subtitle picks are remembered per file and carried across the whole folder.</string>
 <string name="about_licenses_text">libVLC 3.6.5 — VideoLAN, LGPL 2.1 or later\njcifs-ng 2.1.10 — LGPL 2.1\nSMBJ 0.14.0 — Apache License 2.0\nAndroidX (AppCompat, RecyclerView, Core, Media, Security) — Apache License 2.0\nRoboto — Apache License 2.0</string>
 <string name="about_log_none">No debug log yet. Turn on Settings › Advanced › Verbose / debug logs, play a video, then share it from here.</string>
 <string name="about_log_warn">The debug log can contain server addresses and network logins. Only share it with someone you trust.</string>

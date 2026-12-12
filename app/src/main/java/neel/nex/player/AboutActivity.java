@@ -13,7 +13,7 @@ import java.io.File;
 /** About screen — 4.1 redesign (docs/DESIGN_SPEC.md §4.19). The version
  *  is still set DYNAMICALLY at runtime (v11 fix 6) from
  *  BuildConfig.VERSION_NAME / VERSION_CODE, so About can never go stale.
- *  Rows: What's new, Check for updates (real check against the GitHub
+ *  Rows: Check for updates (real check against the GitHub
  *  releases API), Open-source licenses, Share debug log (shares a copy
  *  of cache/vlc.log after a warning, since the log can hold logins;
  *  the shared copy is cleaned up on a later About visit). */
@@ -42,8 +42,6 @@ public class AboutActivity extends ThemedActivity {
         ((TextView) findViewById(R.id.tvVersion)).setText(
                 getString(R.string.about_version, version, BuildConfig.VERSION_CODE));
 
-        row(R.id.rowWhatsNew, R.string.about_whats_new, version,
-                v -> info(R.string.about_whats_new, R.string.about_whats_new_text));
         View updatesRow = row(R.id.rowUpdates, R.string.about_updates, "",
                 v -> onUpdatesTap());
         updateValue = updatesRow.findViewById(R.id.rowValue);
