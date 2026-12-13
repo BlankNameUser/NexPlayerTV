@@ -35,11 +35,12 @@ abstract class PrefsSettingsChunk extends PrefsKeysChunk {
     public String hwAccel() { return safeString(sp, KEY_HW, "full"); }
     public void setHwAccel(String v) { sp.edit().putString(KEY_HW, v).apply(); }
 
-    // v7: stock VLC Android's default output is AudioTrack, and
-    // OpenSL ES is deprecated on modern Android — its clock jitter can
-    // make libVLC drop video frames to stay in sync. Fresh installs
-    // now default to AudioTrack; an existing saved choice is untouched.
-    public String audioOut() { return safeString(sp, KEY_AUDIO, "audiotrack"); }
+    // 5.0.3 (TV): OpenSL ES is the default audio output for new
+    // installs / unset preference (Neel's choice for TV). An
+    // existing explicitly saved choice is preserved untouched —
+    // only the unset default changed. Settings selector reads
+    // this same value, so it shows OpenSL ES selected by default.
+    public String audioOut() { return safeString(sp, KEY_AUDIO, "opensles"); }
     public void setAudioOut(String v) { sp.edit().putString(KEY_AUDIO, v).apply(); }
 
     public String historyJson() { return safeString(sp, KEY_HISTORY, "{}"); }
