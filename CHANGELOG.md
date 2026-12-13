@@ -1,5 +1,22 @@
 # NexPlayerTV Changelog
 
+## 5.0.2 — 13 Dec 2026 (versionCode 50)
+
+APK: `nexplayer-tv-v5.0.2-release.apk` — 51,874,248 bytes,
+SHA-256 `2478e00a1e556e8ad39d8d6ad522c8010fd468aa3ac56d93b53260fb3fa30757`.
+
+### Fixed
+- Subtitles stay inside the screen during Fill.
+- Subtitles stay screen-sized while zooming.
+- Skip Forward/Back options selectable again.
+- Hardware acceleration options selectable again.
+- Subtitle size options selectable again.
+- Selected skip step persists after reopening.
+
+### Contributors
+- [Chitrarthrai](https://github.com/chitrarthrai) — 4.1 phone interface and earlier core work [kept].
+- TV port, fixes and polish on that base [modified/fixed].
+
 ## 5.0.1 — 13 Dec 2026 (versionCode 49)
 
 APK: `nexplayer-tv-v5.0.1-release.apk` — 51,874,638 bytes,
