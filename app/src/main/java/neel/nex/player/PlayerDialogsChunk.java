@@ -258,37 +258,33 @@ abstract class PlayerDialogsChunk extends PlayerControlsChunk {
         }
     }
 
-    /** Subtitles live inside the video layout, so the Fill zoom
-     *  would scale them too. Counter-scale the subtitle surface
-     *  by 1/zoom (pivot centre) so subtitles stay screen-sized
-     *  and on-screen while the picture crops. The video surface
-     *  frame fills the layout. No-op when structure differs. */
+    /** Counter-scale ONLY the subtitle surface by 1/zoom
+     *  (centre pivot, inverse pan): subtitles stay screen-sized
+     *  and anchored while Fill/zoom crops the picture — VLC's
+     *  model, overlay anchored to the visible window. The
+     *  subtitle surface is a GRANDCHILD inside VLCVideoLayout,
+     *  so a direct-children scan was a silent no-op. DFS order:
+     *  first SurfaceView = video, second = subtitles. NEVER
+     *  counter-scale video — that cancels Fill/zoom itself. */
     protected void counterScaleSubtitles(float zoom) {
         try {
-            for (int i = 0; i < videoLayout.getChildCount(); i++) {
-                android.view.View child = videoLayout.getChildAt(i);
-                if (child instanceof android.view.SurfaceView) {
-                    android.view.ViewGroup.LayoutParams lp = child.getLayoutParams();
-                    if (lp == null || lp.width != android.view.ViewGroup.LayoutParams.MATCH_PARENT
-                            || lp.height != android.view.ViewGroup.LayoutParams.MATCH_PARENT) {
-                        child.setLayoutParams(new android.widget.FrameLayout.LayoutParams(
-                                android.view.ViewGroup.LayoutParams.MATCH_PARENT,
-                                android.view.ViewGroup.LayoutParams.MATCH_PARENT,
-                                android.view.Gravity.CENTER));
-                    }
-                    float inv = zoom > 0f ? 1f / zoom : 1f;
-                    child.setPivotX(child.getWidth() / 2f);
-                    child.setPivotY(child.getHeight() / 2f);
-                    child.setScaleX(inv);
-                    child.setScaleY(inv);
-                    child.setTranslationX(-userPanX * inv);
-                    child.setTranslationY(-userPanY * inv);
-                } else if (child instanceof android.view.ViewGroup) {
-                    child.setScaleX(1f);
-                    child.setScaleY(1f);
-                }
+            android.view.SurfaceView subs = findSubtitleSurface(videoLayout);
+            if (subs == null) return;
+            if (subs.getWidth() <= 0 || subs.getHeight() <= 0) {
+                // Not laid out yet; re-apply once layout lands.
+                final float z = zoom;
+                subs.post(() -> { if (subs.getWidth() > 0)
+                    counterScaleSubtitles(z); });
+                return;
             }
-        } catch (Exception ignored) {}
+            float inv = zoom > 0f ? 1f / zoom : 1f;
+            subs.setPivotX(subs.getWidth() / 2f);
+            subs.setPivotY(subs.getHeight() / 2f);
+            subs.setScaleX(inv);
+            subs.setScaleY(inv);
+            subs.setTranslationX(-userPanX * inv);
+            subs.setTranslationY(-userPanY * inv);
+        } catch (Exception e) { NexLog.survived("subtitle counter-scale", e); }
     }
 
 /** User zoom (pinch on phone, zoom keys on TV): uniform

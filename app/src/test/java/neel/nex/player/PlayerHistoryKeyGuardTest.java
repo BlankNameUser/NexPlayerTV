@@ -129,6 +129,53 @@ public class PlayerHistoryKeyGuardTest {
         assertFalse(state.contains("SURFACE_FILL"));
     }
 
+    /** Subtitle anchoring under Fill/zoom: counter-scale must
+     *  recurse to the subtitle surface (second SurfaceView DFS,
+     *  grandchild inside VLCVideoLayout) and target ONLY it —
+     *  a direct-children scan was a silent no-op that let Fill
+     *  push subtitles below screen; counter-scaling the video
+     *  surface would cancel Fill/zoom itself. */
+    @Test public void subtitleCounterScaleTargetsSubtitleSurfaceOnly()
+            throws Exception {
+        String code = stripComments(source("PlayerDialogsChunk.java"));
+        assertTrue(code.contains("findSubtitleSurface(videoLayout)"));
+        String controls = stripComments(source("PlayerControlsChunk.java"));
+        assertTrue(controls.contains("seen[0] == 2"));
+        assertTrue(controls.contains("findSubtitleSurface(g.getChildAt(i), seen)"));
+        assertTrue(code.contains("subs.setScaleX(inv)"));
+        assertTrue(code.contains("subs.setTranslationY(-userPanY * inv)"));
+        assertFalse("direct-children subtitle scan is back",
+                code.contains("videoLayout.getChildAt(i)"));
+    }
+
+    /** Single-choice dialogs (Skip Forward/Back, Hardware
+     *  acceleration, Subtitle size): row children must NOT be
+     *  focusable/clickable — they consumed D-pad OK and the list
+     *  selection callback never fired. List owns selection. */
+    @Test public void choiceDialogRowsDoNotConsumeOk() throws Exception {
+        String[] candidates = {
+                "src/main/res/layout/item_choice_row.xml",
+                "app/src/main/res/layout/item_choice_row.xml",
+                "../app/src/main/res/layout/item_choice_row.xml",
+        };
+        String row = null;
+        for (String c : candidates) {
+            File f = new File(c);
+            if (f.isFile()) {
+                row = new String(Files.readAllBytes(f.toPath()),
+                        StandardCharsets.UTF_8);
+                break;
+            }
+        }
+        assertTrue("item_choice_row.xml not found", row != null);
+        assertTrue(row.contains("android:focusable=\"false\""));
+        assertTrue(row.contains("android:clickable=\"false\""));
+        assertFalse(row.contains("android:focusable=\"true\""));
+        assertFalse(row.contains("android:clickable=\"true\""));
+        String settings = stripComments(source("SettingsActivity.java"));
+        assertTrue(settings.contains("setItemsCanFocus(false)"));
+    }
+
     /** 16:9 fix: applyAspectMode (PlayerStateChunk, the one allowed
      *  place) sets the native "16:9" override in 16:9 mode and
      *  clears it otherwise, after setVideoScale; TV layout/re-assert

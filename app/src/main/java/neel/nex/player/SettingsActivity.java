@@ -424,7 +424,7 @@ public class SettingsActivity extends SettingsAdvancedChunk {
         for (int i = 0; i < labels.length; i++) items[i] = getString(labels[i]);
         android.widget.ArrayAdapter<String> adapter = new android.widget.ArrayAdapter<>(
                 this, R.layout.item_choice_row, items);
-        new AlertDialog.Builder(this)
+        AlertDialog dialog = new AlertDialog.Builder(this)
                 .setTitle(title)
                 .setSingleChoiceItems(adapter, checked, (d, which) -> {
                     choice.pick(which);
@@ -432,6 +432,10 @@ public class SettingsActivity extends SettingsAdvancedChunk {
                 })
                 .setNegativeButton(android.R.string.cancel, null)
                 .show();
+        // List owns D-pad selection/OK; focusable/clickable row
+        // children consumed OK and selection never fired.
+        if (dialog.getListView() != null)
+            dialog.getListView().setItemsCanFocus(false);
     }
 
     private void showLanguages() {
