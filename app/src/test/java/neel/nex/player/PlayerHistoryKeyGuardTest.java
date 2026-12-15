@@ -237,4 +237,20 @@ public class PlayerHistoryKeyGuardTest {
         assertTrue(prefs.contains(
                 "safeString(sp, KEY_AUDIO, \"opensles\")"));
     }
+
+    /** Startup-silence fix (5.0.4): startup mute must never
+     *  capture a transient 0 volume (audio output not yet
+     *  primed over SMB) and restore it on Playing; restore
+     *  re-asserts 100 unless audio is deliberately off.
+     */
+    @Test public void startupVolumeNeverCapturesZero()
+            throws Exception {
+        String start = stripComments(source("PlayerStartChunk.java"));
+        assertTrue(start.contains("startupVolume = v > 0 ? v : 100"));
+        assertFalse(start.contains("startupVolume = v >= 0"));
+        String match = stripComments(
+                source("PlayerTrackMatchChunk.java"));
+        assertTrue(match.contains("int target = audioOff ? startupVolume : 100"));
+        assertTrue(match.contains("TrackPrefs.VALUE_OFF.equals(pref)"));
+    }
 }

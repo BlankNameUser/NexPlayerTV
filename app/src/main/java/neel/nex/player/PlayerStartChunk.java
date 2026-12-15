@@ -462,8 +462,13 @@ abstract class PlayerStartChunk extends PlayerEngineChunk {
         if (muteForExactAudio) {
             try {
                 int v = player.getVolume();
-                startupVolume = v >= 0 ? v : 100;
-                if (startupVolume != 0) player.setVolume(0);
+                // 5.0.4: never capture 0 — before the audio
+                // output primes over SMB getVolume() can read a
+                // transient 0, and restoring it on Playing left
+                // silent playback (same class as the 5.0.3
+                // paused-seek fix). In-app volume is always 100.
+                startupVolume = v > 0 ? v : 100;
+                player.setVolume(0);
                 startupMuted = true;
             } catch (Exception ignored) {
                 startupMuted = false;
