@@ -11,15 +11,15 @@ It finds the server on your Wi-Fi, signs in once, remembers the login
 encrypted, and plays everything with real VLC codecs — 1080p series,
 4K HDR movies — on a clean Leanback home screen made for the TV.
 
-Package: `neel.nex.player` · Current version: **5.0.3** (Dec 2026,
-versionCode 51) · Latest release: [v5.0.3](https://github.com/BlankNameUser/NexPlayerTV/releases/tag/v5.0.3).
+Package: `neel.nex.player` · Current version: **5.0.4** (Dec 2026,
+versionCode 52) · Latest release: [v5.0.4](https://github.com/BlankNameUser/NexPlayerTV/releases/tag/v5.0.4).
 
 The phone version lives in the separate [NexPlayer](https://github.com/BlankNameUser/NexPlayer) repo.
 
-## What's new in 5.0.3
+## What's new in 5.0.4
 
-- Paused seek no longer kills audio.
-- OpenSL ES is the default audio output.
+- Intermittent no sound at playback start fixed.
+- Startup volume capture no longer stores a transient 0.
 
 Full history: [CHANGELOG.md](CHANGELOG.md).
 

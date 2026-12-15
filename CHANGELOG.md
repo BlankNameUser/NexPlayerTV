@@ -1,5 +1,22 @@
 # NexPlayerTV Changelog
 
+## 5.0.4 — 15 Dec 2026 (versionCode 52)
+
+APK: `nexplayer-tv-v5.0.4-release.apk` — 51,874,554 bytes,
+SHA-256 `eae257febeebddc642ea68321557f8294b05ce60dc05e4760ff92b2495711f0d`.
+
+### Fixed
+- Intermittent no sound at playback start.
+- Startup volume capture no longer stores a transient 0.
+- Volume re-asserted to full on playback start, unless audio is set to none.
+
+### Modified
+- Guard test added pinning startup volume never captures zero.
+
+### Contributors
+- [Chitrarthrai](https://github.com/chitrarthrai) — 4.1 phone interface and earlier core work [kept].
+- TV port, fixes and polish on that base [modified/fixed].
+
 ## 5.0.3 — 13 Dec 2026 (versionCode 51)
 
 APK: `nexplayer-tv-v5.0.3-release.apk` — 51,874,387 bytes,
